@@ -1,0 +1,70 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit service' : 'New service' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content class="fields">
+    <mat-form-field appearance="outline">
+      <mat-label>Name</mat-label>
+      <input
+        matInput
+        formControlName="name"
+        [maxlength]="rules.nameMaxLength"
+        required
+        cdkFocusInitial
+      />
+      @if (form.controls.name.hasError('required')) {
+        <mat-error>Name is required</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Description (optional)</mat-label>
+      <textarea
+        matInput
+        formControlName="description"
+        rows="3"
+        [maxlength]="rules.descriptionMaxLength"
+      ></textarea>
+    </mat-form-field>
+
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>Duration</mat-label>
+        <input
+          matInput
+          type="number"
+          formControlName="durationMinutes"
+          [step]="rules.durationStep"
+          required
+        />
+        <span matTextSuffix>min</span>
+        @if (form.controls.durationMinutes.invalid) {
+          <mat-error
+            >{{ rules.minDuration }}–{{ rules.maxDuration }} min, steps of
+            {{ rules.durationStep }}</mat-error
+          >
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Price</mat-label>
+        <input matInput type="number" formControlName="price" step="0.01" min="0" required />
+        @if (form.controls.price.hasError('decimals')) {
+          <mat-error>At most 2 decimals</mat-error>
+        } @else if (form.controls.price.invalid) {
+          <mat-error>0 – {{ rules.maxPrice }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      {{ saving() ? 'Saving…' : 'Save' }}
+    </button>
+  </mat-dialog-actions>
+</form>

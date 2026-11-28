@@ -1,0 +1,72 @@
+@use '@angular/material' as mat;
+
+// Salon brand theme (Material 3). Light / dark follows the user's OS setting.
+html {
+  height: 100%;
+  color-scheme: light dark;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$rose-palette,
+        tertiary: mat.$violet-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+
+  // Disabled ("coming soon") navigation items: dimmed text only, no grey pill.
+  @include mat.list-overrides(
+    (
+      list-item-disabled-state-layer-opacity: 0,
+    )
+  );
+}
+
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+}
+
+h1 {
+  font: var(--mat-sys-headline-small);
+  margin: 0;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+  margin: 4px 0 0;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Comfortable touch targets on phones
+@media (pointer: coarse) {
+  .mat-mdc-icon-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

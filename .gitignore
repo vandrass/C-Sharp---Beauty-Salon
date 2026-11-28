@@ -47,3 +47,6 @@ Thumbs.db
 legacy/Reports/**/*.pdf
 legacy/**/GPUCache/
 legacy/**/debug.log
+
+# Angular build copied into the API at publish time
+src/BeautySalon.Api/wwwroot/

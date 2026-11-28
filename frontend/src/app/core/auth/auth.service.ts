@@ -1,0 +1,51 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { CurrentUser, LoginRequest, Role } from './auth.models';
+
+/**
+ * Session state for the signed-in staff member.
+ * Auth uses an HttpOnly cookie set by the API (BFF pattern), so no token is ever stored in JavaScript.
+ */
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly http = inject(HttpClient);
+  private readonly user = signal<CurrentUser | null>(null);
+
+  readonly currentUser = this.user.asReadonly();
+  readonly isAuthenticated = computed(() => this.user() !== null);
+  readonly canManageCatalog = computed(() => this.hasAnyRole('Owner', 'Manager'));
+
+  /** Called once at startup: restores the session if the auth cookie is still valid. */
+  async restoreSession(): Promise<void> {
+    try {
+      this.user.set(await firstValueFrom(this.http.get<CurrentUser>('/api/auth/me')));
+    } catch {
+      this.user.set(null);
+    }
+  }
+
+  async login(request: LoginRequest): Promise<CurrentUser> {
+    const user = await firstValueFrom(this.http.post<CurrentUser>('/api/auth/login', request));
+    this.user.set(user);
+    return user;
+  }
+
+  async logout(): Promise<void> {
+    try {
+      await firstValueFrom(this.http.post<void>('/api/auth/logout', {}));
+    } finally {
+      this.user.set(null);
+    }
+  }
+
+  /** Used by the 401 interceptor when the session expires. */
+  clearSession(): void {
+    this.user.set(null);
+  }
+
+  hasAnyRole(...roles: Role[]): boolean {
+    const current = this.user();
+    return current !== null && current.roles.some((r) => roles.includes(r));
+  }
+}

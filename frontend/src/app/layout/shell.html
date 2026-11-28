@@ -1,0 +1,76 @@
+<mat-sidenav-container class="shell">
+  <mat-sidenav
+    [mode]="isDesktop() ? 'side' : 'over'"
+    [opened]="isDesktop()"
+    [fixedInViewport]="!isDesktop()"
+    class="shell__nav"
+    #sidenav
+  >
+    <div class="shell__brand">
+      <mat-icon class="shell__logo" aria-hidden="true">spa</mat-icon>
+      <span>Beauty Salon</span>
+    </div>
+
+    <mat-nav-list aria-label="Main navigation">
+      @for (item of nav; track item.link) {
+        @if (item.comingSoon) {
+          <a mat-list-item disabled [attr.aria-disabled]="true">
+            <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+            <span matListItemTitle>{{ item.label }}</span>
+            <span matListItemMeta class="shell__soon">soon</span>
+          </a>
+        } @else {
+          <a
+            mat-list-item
+            [routerLink]="item.link"
+            routerLinkActive
+            #rla="routerLinkActive"
+            [routerLinkActiveOptions]="{ exact: item.link === '/' }"
+            [activated]="rla.isActive"
+            (click)="closeOnMobile()"
+          >
+            <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+            <span matListItemTitle>{{ item.label }}</span>
+          </a>
+        }
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="shell__content">
+    <mat-toolbar class="shell__toolbar">
+      @if (!isDesktop()) {
+        <button mat-icon-button (click)="sidenav.toggle()" aria-label="Open navigation">
+          <mat-icon>menu</mat-icon>
+        </button>
+        <span class="shell__toolbar-title">Beauty Salon</span>
+      }
+      <span class="spacer"></span>
+      <button
+        mat-button
+        [matMenuTriggerFor]="userMenu"
+        class="shell__user"
+        aria-label="Account menu"
+      >
+        <span class="shell__avatar" aria-hidden="true">{{ initials() }}</span>
+        @if (isDesktop()) {
+          <span>{{ user()?.displayName }}</span>
+        }
+      </button>
+      <mat-menu #userMenu="matMenu" xPosition="before">
+        <div class="shell__menu-header" mat-menu-item disabled>
+          <span>{{ user()?.email }}</span>
+          <small>{{ user()?.roles?.join(', ') }}</small>
+        </div>
+        <button mat-menu-item (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Sign out</span>
+        </button>
+      </mat-menu>
+    </mat-toolbar>
+
+    <main class="shell__main">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>
