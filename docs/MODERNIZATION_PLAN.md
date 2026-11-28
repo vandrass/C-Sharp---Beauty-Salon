@@ -13,7 +13,7 @@ The current app is a **.NET Framework 4.6.1 WinForms desktop client that talks d
 | Layer | Choice |
 |---|---|
 | Backend | ASP.NET Core 10 (Minimal APIs + vertical slices), EF Core 10 |
-| UI | Blazor Web App (Interactive Server + WASM "Auto") with MudBlazor — back-office **and** a public online-booking page |
+| UI | **React 19 + TypeScript** (Vite SPA) with TanStack Router/Query, shadcn/ui + Tailwind CSS. Covers the back office **and** a public online-booking page (see §4.9) |
 | Database | PostgreSQL 17+ (exclusion constraints stop double-booking at the DB level) |
 | Auth | ASP.NET Core Identity (roles + passkeys), replacing unsalted MD5 |
 | PDF / Excel | QuestPDF / ClosedXML (replacing AGPL iTextSharp 5 + half-migrated iText 7) |
@@ -95,12 +95,12 @@ Do **Phase 0 (security fixes) now**, whatever happens to the rest of this plan.
 | Option | What | Pros | Cons |
 |---|---|---|---|
 | **A. Lift to .NET 10 WinForms** | Upgrade the csproj to SDK-style, replace packages, put Dapper/EF behind repositories | Cheapest, same UX | Still one PC, still direct DB access, no online booking, WinForms has limited future |
-| **B. Web modular monolith (recommended)** | ASP.NET Core 10 + Blazor + PostgreSQL | Any device, real auth, the server owns the business rules, online booking possible, one C# codebase | Real rewrite (≈ 10–14 dev-weeks to parity) |
+| **B. Web modular monolith (recommended)** | ASP.NET Core 10 API + React/TypeScript SPA + PostgreSQL | Any device, real auth, the server owns the business rules, online booking possible, largest frontend ecosystem and hiring pool | Real rewrite (≈ 10–14 dev-weeks to parity) |
 | C. Microservices / SPA + many services | Separate services per domain | Independent scaling | Massive overkill. The load is tiny (see §4.6) |
 
 **Choose B.** The domain is small and cohesive. A modular monolith with clear module boundaries gives clean design without distributed-systems costs, and modules can be split out later if ever needed.
 
-Optional later step: a **.NET MAUI Blazor Hybrid** tablet app for the front desk that reuses the same Razor components.
+Optional later step: make the SPA an installable **PWA** for a front-desk tablet. If native apps are ever needed, React Native/Expo can reuse the TypeScript API client and validation schemas.
 
 ---
 
@@ -116,7 +116,8 @@ flowchart LR
   Client[Customer] --> Booking[Public booking page]
   Booking --> Web
   subgraph Platform
-    Web[ASP.NET Core 10 host<br/>Blazor UI + REST API + SignalR]
+    SPA[React SPA<br/>static files on CDN] --> Web
+    Web[ASP.NET Core 10 host<br/>REST API + SignalR]
     Worker[Background worker<br/>outbox, reminders, reports]
     DB[(PostgreSQL)]
     Blob[(Object storage<br/>PDF receipts, logos)]
@@ -259,8 +260,32 @@ Conventions: `ProblemDetails` errors, FluentValidation, cursor or keyset paginat
 | Resilience | `Microsoft.Extensions.Http.Resilience` for gateway, email and SMS calls. Outbox with retries + dead-letter |
 | Privacy | PII minimization, consent flags for marketing, export/anonymize endpoints, encrypted backups, retention policy. Follow applicable law (GDPR / local privacy law) |
 | Audit | EF Core `SaveChanges` interceptor writes to `audit_log` (actor, entity, diff, timestamp) |
-| i18n | Resource-based localization (en/he/ru UI). RTL support in MudBlazor for Hebrew |
+| i18n | Resource-based localization (en/he/ru UI). react-i18next on the frontend. RTL via Tailwind logical properties + `dir="rtl"` for Hebrew |
 | Accessibility | WCAG 2.2 AA for the public booking page |
+
+### 4.9 Frontend architecture
+
+**Why React:** it has the largest ecosystem (calendars, scheduling widgets, UI kits), the most developers, mature tooling, and a fit for both the admin app and the public booking page. Vue or Svelte are fine technically, but they have smaller ecosystems for the scheduling and calendar widgets this app depends on.
+
+| Concern | Choice |
+|---|---|
+| Language / build | TypeScript (strict), Vite, pnpm |
+| Routing | TanStack Router (type-safe routes and search params, for example the calendar date and staff filter in the URL) |
+| Server state | TanStack Query (caching, optimistic updates, invalidation when SignalR events arrive) |
+| API client | Generated from the backend OpenAPI document with orval, so types never drift from the C# contracts |
+| UI kit | shadcn/ui (Radix primitives) + Tailwind CSS. Accessible, themeable with salon branding |
+| Forms / validation | React Hook Form + Zod. The server still validates everything |
+| Calendar | react-big-calendar (free, per-staff "resource" day view, drag-and-drop), or FullCalendar Premium if the budget allows |
+| Tables | TanStack Table (customers, services, reports) |
+| Charts | Recharts |
+| Real-time | `@microsoft/signalr` client. Events invalidate TanStack Query caches |
+| i18n | react-i18next (en/he/ru), RTL layout for Hebrew |
+| Auth | **Backend-for-frontend (BFF)**: ASP.NET Core issues secure, HttpOnly, SameSite cookies, and the SPA is served from the same domain. No tokens in `localStorage`. CSRF protection via antiforgery header |
+| Quality | ESLint + Prettier, Vitest, Playwright, Storybook |
+
+**Public booking page:** the same app at `/book/...` keeps the first release simple. If search ranking and first-load speed on phones become important, split it into a small **Next.js** (or Astro) site that calls the same API, without changing the back office.
+
+**Hosting:** `vite build` produces static files, served by ASP.NET Core (simplest, one deployment) or by a CDN in front of the API.
 
 ---
 
@@ -271,12 +296,16 @@ Conventions: `ProblemDetails` errors, FluentValidation, cursor or keyset paginat
   src/
     BeautySalon.AppHost/            .NET Aspire orchestration (Postgres, Mailpit, web, worker)
     BeautySalon.ServiceDefaults/    OTel, health checks, resilience
-    BeautySalon.Web/                ASP.NET Core host: API endpoints, Blazor UI, SignalR
-    BeautySalon.Web.Client/         Blazor WASM components (interactive "Auto")
+    BeautySalon.Web/                ASP.NET Core host: API endpoints, SignalR, auth (BFF)
     BeautySalon.Modules/            Domain + features per module (folders as above)
     BeautySalon.Infrastructure/     EF Core DbContext, migrations, gateways, storage
     BeautySalon.Worker/             Outbox processor, reminders, PDF generation
     BeautySalon.LegacyMigrator/     One-off ETL from MariaDB "nails" → Postgres
+  frontend/                         React + TypeScript (pnpm, Vite)
+    src/app/                        routes (TanStack Router), layout, auth guard
+    src/features/<module>/          pages, components, hooks per module (mirrors backend modules)
+    src/api/                        client generated from OpenAPI (orval) + TanStack Query hooks
+    src/components/ui/              shadcn/ui components
   tests/
     BeautySalon.UnitTests/          xUnit v3 (domain: pricing, tax, availability, state machine)
     BeautySalon.IntegrationTests/   WebApplicationFactory + Testcontainers (Postgres)
@@ -318,13 +347,13 @@ Validation: row counts per table, revenue totals per month (legacy vs new), rand
 | Phase | Duration (1 dev) | Deliverables | Exit criteria |
 |---|---|---|---|
 | **0. Stop the bleeding** | 1–2 days | Revoke the Gmail app password. Move secrets to config. Fix the 4 SQL injections with parameters. Add `.gitignore`. Remove `bin/obj/packages/.vs`, PII PDFs and `md5_passwd.txt`. Optionally purge history with `git filter-repo`. Create a non-root DB user with a password | Secret scan clean. App still runs |
-| **1. Foundation** | 1.5 weeks | Solution skeleton, Aspire, CI, Postgres + EF migrations, Identity + roles, app shell, settings module | Login works. CI green. Deploys to staging |
+| **1. Foundation** | 1.5 weeks | Solution skeleton, Aspire, CI, Postgres + EF migrations, Identity + roles, React app shell (routing, auth, layout), generated API client, settings module | Login works. CI green. Deploys to staging |
 | **2. Master data** | 1.5 weeks | Catalog, Staff (+ schedules, time off, skills), Customers (search, archive, anonymize) | Parity with Customer/Employee/Service forms |
 | **3. Scheduling** | 2.5 weeks | Availability engine, calendar UI (day/week, per staff, drag-and-drop), state machine, exclusion constraint, SignalR live updates, front-desk dashboard | Concurrency test proves no double-booking. Parity with Scueduling/Home |
 | **4. Billing** | 2 weeks | Invoices with snapshots, discounts, effective-dated VAT, cash/card payments, receipt PDF, email via outbox | Totals match a hand-calculated test matrix |
 | **5. Reporting** | 1 week | Revenue/service/staff/customer reports, charts, CSV/XLSX/PDF export | Matches legacy reports on migrated data (where legacy was correct) |
 | **6. Migration & cutover** | 1 week | LegacyMigrator, dry runs, reconciliation, training, go-live, legacy read-only for 30 days | Owner sign-off |
-| **7. Growth (post-parity)** | ongoing | Public online booking + slot holds, online payments + webhooks, SMS/email reminders (reduce no-shows), customer portal, MAUI Hybrid tablet app, multi-location/SaaS | — |
+| **7. Growth (post-parity)** | ongoing | Public online booking + slot holds, online payments + webhooks, SMS/email reminders (reduce no-shows), customer portal, PWA tablet mode, multi-location/SaaS | — |
 
 Total to parity: **about 10–12 weeks for one developer**, about 6–7 with two working in parallel (for example scheduling and billing).
 
@@ -334,7 +363,7 @@ Total to parity: **about 10–12 weeks for one developer**, about 6–7 with two
 
 - **Unit**: pricing/tax/discount math (table-driven, `decimal`), availability engine (property-based tests with FsCheck: no slot overlaps a busy interval; every slot fits inside working hours), state machine transitions.
 - **Integration**: API endpoints against real Postgres (Testcontainers). Exclusion-constraint race test (N parallel bookings of the same slot → exactly 1 succeeds). Webhook idempotency.
-- **Component**: bUnit for key Blazor components (calendar, checkout).
+- **Frontend**: Vitest + React Testing Library for components and hooks, MSW to mock the API, Storybook for the calendar/checkout components.
 - **E2E**: Playwright, covering book → check-in → complete → invoice → pay → receipt email (Mailpit).
 - **Migration**: golden-file reconciliation tests on a copy of `nails.sql`.
 
@@ -348,7 +377,7 @@ Total to parity: **about 10–12 weeks for one developer**, about 6–7 with two
 | 2 | Country / legal receipt requirements? | Invoice numbering, tax-invoice rules, payment provider choice |
 | 3 | Is customer online booking in scope for v1? | Moves Phase 7 items into the critical path |
 | 4 | Hosting budget and who runs it | Choice between a managed cloud and a VPS |
-| 5 | Must the front desk work offline? | If yes, consider the MAUI Hybrid app with a local queue. Otherwise web-only is simpler |
+| 5 | Must the front desk work offline? | If yes, consider a PWA with offline storage (IndexedDB) and a sync queue. Otherwise web-only is simpler |
 | 6 | Historical check line prices cannot be reconstructed exactly | Imported legacy invoices are flagged. Line amounts are scaled to the stored totals |
 | 7 | Rewrite scope creep | Freeze scope at parity (Phases 1–6). Track growth features separately |
 
