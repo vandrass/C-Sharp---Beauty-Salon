@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.angular/
+**/wwwroot/
+.git/
+.github/
+.vs/
+.idea/
+legacy/
+docs/
+tests/
+**/*.md

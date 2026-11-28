@@ -1,6 +1,6 @@
 # Beauty Salon — Modernization & System Design Plan
 
-> Status: proposal · Date: 2026-11-28 · Scope: full rewrite/migration of the `Final project - Salon` WinForms application
+> Status: accepted, Phases 0–1 done · Date: 2026-11-28 · Decisions are recorded in [docs/adr](adr) · Scope: full rewrite/migration of the `Final project - Salon` WinForms application
 
 ---
 
@@ -13,14 +13,14 @@ The current app is a **.NET Framework 4.6.1 WinForms desktop client that talks d
 | Layer | Choice |
 |---|---|
 | Backend | ASP.NET Core 10 (Minimal APIs + vertical slices), EF Core 10 |
-| UI | **React 19 + TypeScript** (Vite SPA) with TanStack Router/Query, shadcn/ui + Tailwind CSS. Covers the back office **and** a public online-booking page (see §4.9) |
+| UI | **Angular 22** (standalone components, signals, zoneless) + Angular Material 3. Covers the back office **and** a public online-booking page (see §4.9, [ADR 0003](adr/0003-angular.md)) |
 | Database | PostgreSQL 17+ (exclusion constraints stop double-booking at the DB level) |
 | Auth | ASP.NET Core Identity (roles + passkeys), replacing unsalted MD5 |
 | PDF / Excel | QuestPDF / ClosedXML (replacing AGPL iTextSharp 5 + half-migrated iText 7) |
 | Real-time | SignalR (live calendar for the front desk) |
 | Jobs / Email | Background worker + transactional outbox; MailKit or an email provider. No credentials in code |
 | Payments | Server-side gateway abstraction (PayPal Orders v2 / local provider) + webhooks. Replaces the static PayPal buttons in CefSharp |
-| Dev / Ops | .NET Aspire for local orchestration, Docker, GitHub Actions, OpenTelemetry + Serilog |
+| Dev / Ops | Docker Compose locally, GitHub Actions, GHCR, Render + Neon free tiers ([ADR 0005](adr/0005-free-hosting.md)), OpenTelemetry later |
 
 Do **Phase 0 (security fixes) now**, whatever happens to the rest of this plan.
 
@@ -95,12 +95,12 @@ Do **Phase 0 (security fixes) now**, whatever happens to the rest of this plan.
 | Option | What | Pros | Cons |
 |---|---|---|---|
 | **A. Lift to .NET 10 WinForms** | Upgrade the csproj to SDK-style, replace packages, put Dapper/EF behind repositories | Cheapest, same UX | Still one PC, still direct DB access, no online booking, WinForms has limited future |
-| **B. Web modular monolith (recommended)** | ASP.NET Core 10 API + React/TypeScript SPA + PostgreSQL | Any device, real auth, the server owns the business rules, online booking possible, largest frontend ecosystem and hiring pool | Real rewrite (≈ 10–14 dev-weeks to parity) |
+| **B. Web modular monolith (recommended)** | ASP.NET Core 10 API + Angular SPA + PostgreSQL | Any device, real auth, the server owns the business rules, online booking possible, a frontend familiar to .NET developers | Real rewrite (≈ 10–14 dev-weeks to parity) |
 | C. Microservices / SPA + many services | Separate services per domain | Independent scaling | Massive overkill. The load is tiny (see §4.6) |
 
 **Choose B.** The domain is small and cohesive. A modular monolith with clear module boundaries gives clean design without distributed-systems costs, and modules can be split out later if ever needed.
 
-Optional later step: make the SPA an installable **PWA** for a front-desk tablet. If native apps are ever needed, React Native/Expo can reuse the TypeScript API client and validation schemas.
+Optional later step: make the SPA an installable **PWA** for a front-desk tablet. If native apps are ever needed, Ionic/Capacitor can wrap the Angular app, or a separate mobile app can use the same API.
 
 ---
 
@@ -116,7 +116,7 @@ flowchart LR
   Client[Customer] --> Booking[Public booking page]
   Booking --> Web
   subgraph Platform
-    SPA[React SPA<br/>static files on CDN] --> Web
+    SPA[Angular SPA<br/>static files served by the API] --> Web
     Web[ASP.NET Core 10 host<br/>REST API + SignalR]
     Worker[Background worker<br/>outbox, reminders, reports]
     DB[(PostgreSQL)]
@@ -256,69 +256,66 @@ Conventions: `ProblemDetails` errors, FluentValidation, cursor or keyset paginat
 |---|---|
 | AuthZ | Policy-based (`CanManageStaff`, `CanSeeSalaries`, `CanRefund`…), resource checks for `salon_id`. Staff see only their own calendar unless granted more |
 | Secrets | `dotnet user-secrets` locally, Key Vault / platform secrets in prod. Secret scanning in CI (gitleaks) |
-| Observability | OpenTelemetry traces/metrics/logs (Aspire dashboard locally), Serilog structured logs, health checks `/health/live` and `/health/ready` |
+| Observability | OpenTelemetry traces/metrics/logs , Serilog structured logs, health checks `/health/live` and `/health/ready` |
 | Resilience | `Microsoft.Extensions.Http.Resilience` for gateway, email and SMS calls. Outbox with retries + dead-letter |
 | Privacy | PII minimization, consent flags for marketing, export/anonymize endpoints, encrypted backups, retention policy. Follow applicable law (GDPR / local privacy law) |
 | Audit | EF Core `SaveChanges` interceptor writes to `audit_log` (actor, entity, diff, timestamp) |
-| i18n | Resource-based localization (en/he/ru UI). react-i18next on the frontend. RTL via Tailwind logical properties + `dir="rtl"` for Hebrew |
+| i18n | Resource-based localization (en/he/ru UI). `@angular/localize` (or Transloco) on the frontend. RTL via CSS logical properties + `dir="rtl"` for Hebrew |
 | Accessibility | WCAG 2.2 AA for the public booking page |
 
 ### 4.9 Frontend architecture
 
-**Why React:** it has the largest ecosystem (calendars, scheduling widgets, UI kits), the most developers, mature tooling, and a fit for both the admin app and the public booking page. Vue or Svelte are fine technically, but they have smaller ecosystems for the scheduling and calendar widgets this app depends on.
+**Why Angular** ([ADR 0003](adr/0003-angular.md)): dependency injection, services and classes feel familiar to C# developers; routing, forms, HTTP and testing are built in; it is widely used in .NET companies.
 
 | Concern | Choice |
 |---|---|
-| Language / build | TypeScript (strict), Vite, pnpm |
-| Routing | TanStack Router (type-safe routes and search params, for example the calendar date and staff filter in the URL) |
-| Server state | TanStack Query (caching, optimistic updates, invalidation when SignalR events arrive) |
-| API client | Generated from the backend OpenAPI document with orval, so types never drift from the C# contracts |
-| UI kit | shadcn/ui (Radix primitives) + Tailwind CSS. Accessible, themeable with salon branding |
-| Forms / validation | React Hook Form + Zod. The server still validates everything |
-| Calendar | react-big-calendar (free, per-staff "resource" day view, drag-and-drop), or FullCalendar Premium if the budget allows |
-| Tables | TanStack Table (customers, services, reports) |
-| Charts | Recharts |
-| Real-time | `@microsoft/signalr` client. Events invalidate TanStack Query caches |
-| i18n | react-i18next (en/he/ru), RTL layout for Hebrew |
-| Auth | **Backend-for-frontend (BFF)**: ASP.NET Core issues secure, HttpOnly, SameSite cookies, and the SPA is served from the same domain. No tokens in `localStorage`. CSRF protection via antiforgery header |
-| Quality | ESLint + Prettier, Vitest, Playwright, Storybook |
+| Framework | Angular 22: standalone components, signals, zoneless change detection, `OnPush` everywhere |
+| Build / packages | Angular CLI (esbuild), npm |
+| UI kit | Angular Material 3 with a salon theme (rose/violet), light/dark from the OS setting |
+| Layout | CDK `BreakpointObserver`: side navigation on desktop, slide-over on tablet/phone; tables become cards under 768px |
+| Server state | Typed API services (`HttpClient`) + signals (`toSignal`) per page. Later: generate the client from OpenAPI |
+| Forms / validation | Reactive forms mirroring the domain rules. The server still validates everything |
+| Auth | HttpOnly `SameSite=Strict` cookie (BFF), session restored at startup, `authGuard`, 401 interceptor ([ADR 0004](adr/0004-cookie-auth-bff.md)) |
+| Calendar (Sprint 3) | FullCalendar's Angular package (resource views need a licence) or a custom CSS-grid day view per staff member |
+| Charts (Sprint 5) | ng2-charts (Chart.js) or ngx-echarts |
+| Real-time (Sprint 3) | `@microsoft/signalr` client updating page signals |
+| Quality | angular-eslint, Prettier, Vitest; Playwright end-to-end later |
 
-**Public booking page:** the same app at `/book/...` keeps the first release simple. If search ranking and first-load speed on phones become important, split it into a small **Next.js** (or Astro) site that calls the same API, without changing the back office.
+**Public booking page:** a lazy-loaded `/book` area of the same app first. If search ranking and phone load speed start to matter, add Angular SSR/prerendering for those routes only.
 
-**Hosting:** `vite build` produces static files, served by ASP.NET Core (simplest, one deployment) or by a CDN in front of the API.
+**Hosting:** `ng build` produces static files, copied into the API image (`wwwroot`) and served from the same origin.
 
 ---
 
 ## 5. Tooling and project layout
 
+As built in Sprint 1 (deliberately smaller than the full target; projects are added when a sprint needs them):
+
 ```
-/BeautySalon.sln (or .slnx)
+BeautySalon.slnx
   src/
-    BeautySalon.AppHost/            .NET Aspire orchestration (Postgres, Mailpit, web, worker)
-    BeautySalon.ServiceDefaults/    OTel, health checks, resilience
-    BeautySalon.Web/                ASP.NET Core host: API endpoints, SignalR, auth (BFF)
-    BeautySalon.Modules/            Domain + features per module (folders as above)
-    BeautySalon.Infrastructure/     EF Core DbContext, migrations, gateways, storage
-    BeautySalon.Worker/             Outbox processor, reminders, PDF generation
-    BeautySalon.LegacyMigrator/     One-off ETL from MariaDB "nails" → Postgres
-  frontend/                         React + TypeScript (pnpm, Vite)
-    src/app/                        routes (TanStack Router), layout, auth guard
-    src/features/<module>/          pages, components, hooks per module (mirrors backend modules)
-    src/api/                        client generated from OpenAPI (orval) + TanStack Query hooks
-    src/components/ui/              shadcn/ui components
+    BeautySalon.Domain/            entities and business rules (no framework dependencies)
+    BeautySalon.Infrastructure/    EF Core DbContext, migrations, Identity, seeding
+    BeautySalon.Api/               ASP.NET Core host: endpoints per feature (vertical slices), auth (BFF), SPA hosting
+    (later) BeautySalon.Worker/    outbox processor, reminders, PDF generation
+    (later) BeautySalon.LegacyMigrator/  one-off ETL from MariaDB "nails" → PostgreSQL
+  frontend/                        Angular 22 app
+    src/app/core/                  auth (service, guard), HTTP (interceptor, problem details)
+    src/app/layout/                responsive shell
+    src/app/features/<feature>/    pages, dialogs, API services per feature (mirrors backend modules)
   tests/
-    BeautySalon.UnitTests/          xUnit v3 (domain: pricing, tax, availability, state machine)
-    BeautySalon.IntegrationTests/   WebApplicationFactory + Testcontainers (Postgres)
-    BeautySalon.ArchitectureTests/  Module boundary rules
-    BeautySalon.E2E/                Playwright (booking, checkout, reports)
-  Directory.Build.props, Directory.Packages.props (central package management), .editorconfig, global.json
-  .github/workflows/ci.yml          build, test, format check, gitleaks, container build
-  docker/ compose.yaml              for self-hosting
+    BeautySalon.UnitTests/         xUnit v3 (domain rules)
+    BeautySalon.IntegrationTests/  WebApplicationFactory + real PostgreSQL (Testcontainers or TEST_DATABASE_URL)
+    BeautySalon.ArchitectureTests/ layer rules (NetArchTest)
+  Directory.Build.props, Directory.Packages.props, .editorconfig, global.json
+  Dockerfile, compose.yaml         production image; local PostgreSQL + Mailpit
+  .github/workflows/ci.yml, cd.yml build/test/scan → GHCR → Render staging/production
+  legacy/                          original WinForms app (reference + data migration source)
 ```
 
 Quality gates: nullable reference types on, warnings as errors, `dotnet format`, analyzers, coverage reported (target ≥ 80% on domain logic: pricing, tax, availability).
 
-Hosting options: Azure Container Apps or App Service + Azure Database for PostgreSQL, or a low-cost VPS running Docker Compose (Caddy reverse proxy + Postgres + daily `pg_dump` offsite). Choose based on budget. The design is the same either way.
+Hosting (free tier, [ADR 0005](adr/0005-free-hosting.md), [deployment guide](deployment.md)): GitHub Actions builds one Docker image per commit and pushes it to GHCR; `main` deploys it to a Render staging service, a `v*` tag promotes the same image to production after manual approval. PostgreSQL runs on Neon. Paid alternatives for later: Azure Container Apps + Azure Database for PostgreSQL, or a VPS with Docker Compose.
 
 ---
 
@@ -346,8 +343,8 @@ Validation: row counts per table, revenue totals per month (legacy vs new), rand
 
 | Phase | Duration (1 dev) | Deliverables | Exit criteria |
 |---|---|---|---|
-| **0. Stop the bleeding** | 1–2 days | Revoke the Gmail app password. Move secrets to config. Fix the 4 SQL injections with parameters. Add `.gitignore`. Remove `bin/obj/packages/.vs`, PII PDFs and `md5_passwd.txt`. Optionally purge history with `git filter-repo`. Create a non-root DB user with a password | Secret scan clean. App still runs |
-| **1. Foundation** | 1.5 weeks | Solution skeleton, Aspire, CI, Postgres + EF migrations, Identity + roles, React app shell (routing, auth, layout), generated API client, settings module | Login works. CI green. Deploys to staging |
+| **0. Stop the bleeding** ✅ done (revoking the Gmail password is still on you) | 1–2 days | Revoke the Gmail app password. Move secrets to config. Fix the 4 SQL injections with parameters. Add `.gitignore`. Remove `bin/obj/packages/.vs`, PII PDFs and `md5_passwd.txt`. Optionally purge history with `git filter-repo`. Create a non-root DB user with a password | Secret scan clean. App still runs |
+| **1. Foundation** | 1.5 weeks | Solution skeleton, CI/CD, Postgres + EF migrations, Identity + roles, Angular app shell (routing, auth, responsive layout), Services catalog ✅ done | Login works. CI green. Deploys to staging |
 | **2. Master data** | 1.5 weeks | Catalog, Staff (+ schedules, time off, skills), Customers (search, archive, anonymize) | Parity with Customer/Employee/Service forms |
 | **3. Scheduling** | 2.5 weeks | Availability engine, calendar UI (day/week, per staff, drag-and-drop), state machine, exclusion constraint, SignalR live updates, front-desk dashboard | Concurrency test proves no double-booking. Parity with Scueduling/Home |
 | **4. Billing** | 2 weeks | Invoices with snapshots, discounts, effective-dated VAT, cash/card payments, receipt PDF, email via outbox | Totals match a hand-calculated test matrix |
@@ -363,7 +360,7 @@ Total to parity: **about 10–12 weeks for one developer**, about 6–7 with two
 
 - **Unit**: pricing/tax/discount math (table-driven, `decimal`), availability engine (property-based tests with FsCheck: no slot overlaps a busy interval; every slot fits inside working hours), state machine transitions.
 - **Integration**: API endpoints against real Postgres (Testcontainers). Exclusion-constraint race test (N parallel bookings of the same slot → exactly 1 succeeds). Webhook idempotency.
-- **Frontend**: Vitest + React Testing Library for components and hooks, MSW to mock the API, Storybook for the calendar/checkout components.
+- **Frontend**: Vitest + Angular TestBed with `HttpTestingController` for services and components; Playwright for end-to-end flows.
 - **E2E**: Playwright, covering book → check-in → complete → invoice → pay → receipt email (Mailpit).
 - **Migration**: golden-file reconciliation tests on a copy of `nails.sql`.
 
@@ -385,7 +382,6 @@ Total to parity: **about 10–12 weeks for one developer**, about 6–7 with two
 
 ## 10. Immediate next steps
 
-1. Revoke the Gmail app password (today).
-2. Approve Option B and answer the open questions in §9.
-3. Run Phase 0 as a small PR on the legacy repo.
-4. Scaffold the new solution (Phase 1) in a new folder or repo and set up CI.
+1. Revoke the Gmail app password (it is still in git history).
+2. Push this branch, open a PR, protect `main` and set up the free hosting ([deployment guide](deployment.md)).
+3. Create GitHub issues from the [backlog](backlog.md) and plan Sprint 2 (staff, customers, settings).

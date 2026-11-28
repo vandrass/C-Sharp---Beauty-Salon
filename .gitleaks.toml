@@ -1,0 +1,12 @@
+# Secret scanning config (used by the CI "Secret scan" job).
+[extend]
+useDefault = true
+
+[allowlist]
+description = """
+Initial import of the legacy app (commit ca89a1a) contains a hard-coded Gmail app password.
+It was removed from the code in the phase-0 cleanup, but it is still in git history.
+The password MUST be revoked in the Google account; this allowlist only stops CI from failing on old history.
+Any new secret in any other commit still fails the build.
+"""
+commits = ["ca89a1a31d6c1eea6cee7bb5ddfc1ff9fe88f8b4"]
