@@ -1,5 +1,7 @@
 using BeautySalon.Domain.Catalog;
+using BeautySalon.Domain.Customers;
 using BeautySalon.Domain.Identity;
+using BeautySalon.Domain.Staff;
 using BeautySalon.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -46,6 +48,65 @@ public sealed partial class DbInitializer(
                 Service.Create("Massage (60 min)", "Relaxing full-body massage.", 60, 250m, clock));
             await db.SaveChangesAsync(ct);
         }
+
+        if (_options.DemoData && !await db.StaffMembers.AnyAsync(ct))
+        {
+            await SeedDemoStaffAndCustomersAsync(ct);
+        }
+    }
+
+    private async Task SeedDemoStaffAndCustomersAsync(CancellationToken ct)
+    {
+        var services = await db.Services.Where(s => s.ArchivedAt == null).ToListAsync(ct);
+        Guid[] Ids(params string[] names) =>
+            [.. services.Where(s => names.Any(n => s.Name.Contains(n, StringComparison.OrdinalIgnoreCase))).Select(s => s.Id)];
+
+        // Israeli work week: Sunday–Thursday full days, Friday mornings.
+        static IEnumerable<WorkingPeriod> Week(int startHour, int endHour)
+        {
+            foreach (var day in new[] { DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday })
+            {
+                yield return new WorkingPeriod(day, new TimeOnly(startHour, 0), new TimeOnly(endHour, 0));
+            }
+
+            yield return new WorkingPeriod(DayOfWeek.Friday, new TimeOnly(9, 0), new TimeOnly(14, 0));
+        }
+
+        var dana = StaffMember.Create(new StaffDetails("Dana", "Levi", "Nail technician", "050-1234567", "dana@salon.local", "#C2185B"), clock);
+        dana.SetWorkingHours(Week(9, 17), clock);
+        dana.SetServices(Ids("manicure", "pedicure"), clock);
+
+        var noa = StaffMember.Create(new StaffDetails("Noa", "Cohen", "Hair stylist", "052-7654321", "noa@salon.local", "#7B1FA2"), clock);
+        noa.SetWorkingHours(Week(10, 19), clock);
+        noa.SetServices(Ids("haircut"), clock);
+
+        var maya = StaffMember.Create(new StaffDetails("Maya", "Mizrahi", "Massage therapist", null, "maya@salon.local", "#00897B"), clock);
+        maya.SetWorkingHours(
+        [
+            new WorkingPeriod(DayOfWeek.Sunday, new TimeOnly(9, 0), new TimeOnly(13, 0)),
+            new WorkingPeriod(DayOfWeek.Sunday, new TimeOnly(15, 0), new TimeOnly(19, 0)),
+            new WorkingPeriod(DayOfWeek.Tuesday, new TimeOnly(9, 0), new TimeOnly(17, 0)),
+            new WorkingPeriod(DayOfWeek.Thursday, new TimeOnly(9, 0), new TimeOnly(17, 0)),
+        ], clock);
+        maya.SetServices(Ids("massage"), clock);
+
+        db.StaffMembers.AddRange(dana, noa, maya);
+
+        (string First, string Last, string? Phone, string? Email)[] people =
+        [
+            ("Avital", "Ben-David", "054-1112233", "avital@example.com"),
+            ("Michal", "Katz", "050-2223344", null),
+            ("Yael", "Shapiro", "052-3334455", "yael.s@example.com"),
+            ("Tamar", "Friedman", null, "tamar.f@example.com"),
+            ("Shira", "Goldberg", "053-4445566", "shira@example.com"),
+            ("Ronit", "Azulay", "058-5556677", null),
+            ("Daniel", "Peretz", "050-6667788", "daniel.p@example.com"),
+            ("Lior", "Biton", "052-7778899", null),
+        ];
+        db.Customers.AddRange(people.Select(p =>
+            Customer.Create(new CustomerDetails(p.First, p.Last, p.Phone, p.Email, null, null, MarketingConsent: false), clock)));
+
+        await db.SaveChangesAsync(ct);
     }
 
     private async Task SeedOwnerAsync()

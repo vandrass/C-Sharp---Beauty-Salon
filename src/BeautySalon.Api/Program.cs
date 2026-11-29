@@ -2,6 +2,8 @@ using System.Threading.RateLimiting;
 using BeautySalon.Api.Auth;
 using BeautySalon.Api.Common;
 using BeautySalon.Api.Features.Catalog;
+using BeautySalon.Api.Features.Customers;
+using BeautySalon.Api.Features.Staff;
 using BeautySalon.Infrastructure;
 using BeautySalon.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -36,15 +38,18 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddAuthorization(Policies.Configure);
 
+var loginPermitLimit = builder.Configuration.GetValue("RateLimiting:LoginPermitLimit", 10);
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.AddPolicy(AuthEndpoints.LoginRateLimitPolicy, http =>
         RateLimitPartition.GetFixedWindowLimiter(
             http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-            _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = loginPermitLimit, Window = TimeSpan.FromMinutes(1) }));
 });
 
+builder.Services.ConfigureHttpJsonOptions(o =>
+    o.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 builder.Services.AddValidation();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ExceptionHandler>();
@@ -93,6 +98,8 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = c => c
 
 app.MapAuthEndpoints();
 app.MapServiceEndpoints();
+app.MapCustomerEndpoints();
+app.MapStaffEndpoints();
 
 // Unknown API routes are 404s; everything else is an Angular route.
 app.Map("/api/{**path}", () => Results.Problem(statusCode: StatusCodes.Status404NotFound));

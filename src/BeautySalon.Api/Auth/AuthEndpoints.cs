@@ -10,6 +10,10 @@ public sealed record LoginRequest(
     [property: Required] string Password,
     bool RememberMe = false);
 
+public sealed record ChangePasswordRequest(
+    [property: Required] string CurrentPassword,
+    [property: Required, StringLength(128, MinimumLength = 10)] string NewPassword);
+
 public sealed record CurrentUserResponse(Guid Id, string Email, string DisplayName, IReadOnlyList<string> Roles);
 
 public static class AuthEndpoints
@@ -23,6 +27,7 @@ public static class AuthEndpoints
         group.MapPost("/login", LoginAsync).RequireRateLimiting(LoginRateLimitPolicy).AllowAnonymous();
         group.MapPost("/logout", LogoutAsync).RequireAuthorization();
         group.MapGet("/me", MeAsync).RequireAuthorization();
+        group.MapPost("/change-password", ChangePasswordAsync).RequireAuthorization().RequireRateLimiting(LoginRateLimitPolicy);
 
         return app;
     }
@@ -61,6 +66,29 @@ public static class AuthEndpoints
     {
         var user = await users.GetUserAsync(http.User);
         return user is null ? TypedResults.Unauthorized() : TypedResults.Ok(await ToResponseAsync(user, users));
+    }
+
+    internal static async Task<Results<NoContent, UnauthorizedHttpResult, ValidationProblem>> ChangePasswordAsync(
+        ChangePasswordRequest request, HttpContext http, UserManager<AppUser> users, SignInManager<AppUser> signIn)
+    {
+        var user = await users.GetUserAsync(http.User);
+        if (user is null)
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        var result = await users.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
+        if (!result.Succeeded)
+        {
+            var errors = result.Errors
+                .GroupBy(e => e.Code == "PasswordMismatch" ? nameof(request.CurrentPassword) : nameof(request.NewPassword))
+                .ToDictionary(g => g.Key, g => g.Select(e => e.Code == "PasswordMismatch" ? "Current password is incorrect." : e.Description).ToArray());
+            return TypedResults.ValidationProblem(errors);
+        }
+
+        // New security stamp invalidates other sessions; refresh this one.
+        await signIn.RefreshSignInAsync(user);
+        return TypedResults.NoContent();
     }
 
     private static async Task<CurrentUserResponse> ToResponseAsync(AppUser user, UserManager<AppUser> users)

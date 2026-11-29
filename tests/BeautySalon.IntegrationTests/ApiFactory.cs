@@ -71,11 +71,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Seed:DemoData", "false");
         builder.UseSetting("Seed:OwnerEmail", OwnerEmail);
         builder.UseSetting("Seed:OwnerPassword", Password);
+        builder.UseSetting("RateLimiting:LoginPermitLimit", "1000");
         builder.UseSetting("Logging:LogLevel:Default", "Warning");
         builder.UseSetting("Logging:LogLevel:Microsoft.EntityFrameworkCore", "Error");
     }
 
-    private async Task CreateUserAsync(string email, string role)
+    public async Task CreateUserAsync(string email, string role)
     {
         using var scope = Services.CreateScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
@@ -84,10 +85,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await users.AddToRoleAsync(user, role);
     }
 
-    private async Task<HttpClient> LoginAsync(string email)
+    public async Task<HttpClient> LoginAsync(string email, string password = Password)
     {
         var client = CreateAnonymousClient();
-        var response = await client.PostAsJsonAsync("/api/auth/login", new { email, password = Password });
+        var response = await client.PostAsJsonAsync("/api/auth/login", new { email, password });
         response.EnsureSuccessStatusCode();
         return client;
     }

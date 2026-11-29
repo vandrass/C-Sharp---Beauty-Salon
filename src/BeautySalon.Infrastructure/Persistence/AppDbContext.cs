@@ -1,4 +1,6 @@
 using BeautySalon.Domain.Catalog;
+using BeautySalon.Domain.Customers;
+using BeautySalon.Domain.Staff;
 using BeautySalon.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -12,6 +14,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public const string CaseInsensitiveCollation = "case_insensitive";
 
     public DbSet<Service> Services => Set<Service>();
+    public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<StaffMember> StaffMembers => Set<StaffMember>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
