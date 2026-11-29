@@ -27,13 +27,11 @@ import {
 } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/http/problem';
-import { DurationPipe } from './duration.pipe';
+import { DurationPipe } from '../../shared/duration.pipe';
 import { SalonService } from './service.models';
 import { ServiceDialog, ServiceDialogData } from './service-dialog';
 import { ServicesApi } from './services-api';
-
-/** Salon currency. Becomes a salon setting in a later sprint. */
-const CURRENCY = 'ILS';
+import { SALON_CURRENCY } from '../../shared/settings';
 
 @Component({
   selector: 'app-services-page',
@@ -61,7 +59,7 @@ export class ServicesPage {
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
 
-  readonly currency = CURRENCY;
+  readonly currency = SALON_CURRENCY;
   readonly canManage = inject(AuthService).canManageCatalog;
   readonly columns = ['name', 'duration', 'price', 'status', 'actions'];
 

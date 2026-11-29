@@ -3,13 +3,16 @@ import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from 
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatDialog } from '@angular/material/dialog';
 import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
 import { AuthService } from '../core/auth/auth.service';
+import { ChangePasswordDialog } from '../features/account/change-password-dialog';
 
 interface NavItem {
   label: string;
@@ -44,6 +47,8 @@ interface NavItem {
 export class Shell {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
   private readonly sidenav = viewChild.required(MatSidenav);
 
   readonly isDesktop = toSignal(
@@ -66,8 +71,8 @@ export class Shell {
   readonly nav: NavItem[] = [
     { label: 'Dashboard', icon: 'dashboard', link: '/' },
     { label: 'Calendar', icon: 'calendar_month', link: '/calendar', comingSoon: true },
-    { label: 'Customers', icon: 'groups', link: '/customers', comingSoon: true },
-    { label: 'Staff', icon: 'badge', link: '/staff', comingSoon: true },
+    { label: 'Customers', icon: 'groups', link: '/customers' },
+    { label: 'Staff', icon: 'badge', link: '/staff' },
     { label: 'Services', icon: 'spa', link: '/services' },
     { label: 'Billing', icon: 'receipt_long', link: '/billing', comingSoon: true },
     { label: 'Reports', icon: 'bar_chart', link: '/reports', comingSoon: true },
@@ -77,6 +82,16 @@ export class Shell {
     if (!this.isDesktop()) {
       void this.sidenav().close();
     }
+  }
+
+  changePassword(): void {
+    this.dialog
+      .open(ChangePasswordDialog, { width: '440px', maxWidth: '95vw' })
+      .afterClosed()
+      .subscribe(
+        (changed) =>
+          changed && this.snackBar.open('Password changed', undefined, { duration: 3000 }),
+      );
   }
 
   async logout(): Promise<void> {

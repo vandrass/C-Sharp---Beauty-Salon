@@ -1,0 +1,78 @@
+<header class="page-header">
+  <div>
+    <h1>Staff</h1>
+    <p class="muted">Who works here, when, and which services they perform.</p>
+  </div>
+  @if (canManage()) {
+    <button mat-flat-button (click)="create()">
+      <mat-icon>person_add</mat-icon>
+      New staff member
+    </button>
+  }
+</header>
+
+<div class="filters">
+  <mat-slide-toggle [checked]="includeArchived()" (change)="includeArchived.set($event.checked)">
+    Show archived
+  </mat-slide-toggle>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading staff" />
+}
+
+@if (loadError(); as message) {
+  <mat-card appearance="outlined" class="state state--error" role="alert">
+    <mat-icon>error</mat-icon>
+    <span>{{ message }}</span>
+    <button mat-button (click)="refresh()">Retry</button>
+  </mat-card>
+} @else if (!loading() && staff().length === 0) {
+  <mat-card appearance="outlined" class="state">
+    <mat-icon>badge</mat-icon>
+    <span>No staff members yet.</span>
+    @if (canManage()) {
+      <button mat-button (click)="create()">Add the first one</button>
+    }
+  </mat-card>
+} @else {
+  <ul class="grid" aria-label="Staff">
+    @for (s of staff(); track s.id) {
+      <li>
+        <a class="member" [routerLink]="['/staff', s.id]" [class.row--archived]="s.isArchived">
+          <span
+            class="member__color"
+            [style.background]="s.calendarColor"
+            aria-hidden="true"
+          ></span>
+          <span class="member__avatar" [style.background]="s.calendarColor" aria-hidden="true">
+            {{ s.firstName[0] }}{{ s.lastName[0] }}
+          </span>
+          <span class="member__body">
+            <span class="name">{{ s.fullName }}</span>
+            <span class="muted">{{ s.jobTitle || 'No job title' }}</span>
+            <span class="member__stats">
+              <span
+                ><mat-icon inline>schedule</mat-icon>
+                {{
+                  s.weeklyMinutes ? (s.weeklyMinutes | duration) + ' / week' : 'No hours set'
+                }}</span
+              >
+              <span
+                ><mat-icon inline>spa</mat-icon> {{ s.serviceCount }}
+                {{ s.serviceCount === 1 ? 'service' : 'services' }}</span
+              >
+            </span>
+            @if (s.phone) {
+              <span class="muted">{{ s.phone | phone }}</span>
+            }
+            @if (s.isArchived) {
+              <span class="chip chip--archived">Archived</span>
+            }
+          </span>
+          <mat-icon class="member__chevron" aria-hidden="true">chevron_right</mat-icon>
+        </a>
+      </li>
+    }
+  </ul>
+}

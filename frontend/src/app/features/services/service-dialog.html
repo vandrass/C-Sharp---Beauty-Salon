@@ -1,7 +1,7 @@
 <h2 mat-dialog-title>{{ isEdit ? 'Edit service' : 'New service' }}</h2>
 
 <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-  <mat-dialog-content class="fields">
+  <mat-dialog-content class="form-fields">
     <mat-form-field appearance="outline">
       <mat-label>Name</mat-label>
       <input
@@ -26,7 +26,7 @@
       ></textarea>
     </mat-form-field>
 
-    <div class="row">
+    <div class="form-row">
       <mat-form-field appearance="outline">
         <mat-label>Duration</mat-label>
         <input
@@ -57,7 +57,7 @@
     </div>
 
     @if (error(); as message) {
-      <p class="error" role="alert">{{ message }}</p>
+      <p class="form-error" role="alert">{{ message }}</p>
     }
   </mat-dialog-content>
 

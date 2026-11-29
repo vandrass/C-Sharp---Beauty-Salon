@@ -62,6 +62,10 @@
           <span>{{ user()?.email }}</span>
           <small>{{ user()?.roles?.join(', ') }}</small>
         </div>
+        <button mat-menu-item (click)="changePassword()">
+          <mat-icon>key</mat-icon>
+          <span>Change password</span>
+        </button>
         <button mat-menu-item (click)="logout()">
           <mat-icon>logout</mat-icon>
           <span>Sign out</span>

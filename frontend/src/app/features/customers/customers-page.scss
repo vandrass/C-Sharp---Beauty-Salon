@@ -1,0 +1,27 @@
+.note-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  vertical-align: text-bottom;
+  margin-left: 4px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.contact {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--mat-sys-primary);
+  text-decoration: none;
+  min-height: 32px; // easier to tap
+}
+
+.notes {
+  margin-top: 8px;
+}
+
+mat-paginator {
+  margin-top: 12px;
+  background: transparent;
+}

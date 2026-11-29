@@ -5,6 +5,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 
+interface ReadyCard {
+  icon: string;
+  title: string;
+  text: string;
+  link: string;
+  action: string;
+}
+
 interface RoadmapCard {
   icon: string;
   title: string;
@@ -21,6 +29,30 @@ interface RoadmapCard {
 })
 export class DashboardPage {
   readonly user = inject(AuthService).currentUser;
+
+  readonly ready: ReadyCard[] = [
+    {
+      icon: 'groups',
+      title: 'Customers',
+      text: 'Contact details, notes and search by name, phone or email.',
+      link: '/customers',
+      action: 'Open customers',
+    },
+    {
+      icon: 'badge',
+      title: 'Staff',
+      text: 'Team members, weekly working hours and the services they perform.',
+      link: '/staff',
+      action: 'Open staff',
+    },
+    {
+      icon: 'spa',
+      title: 'Services',
+      text: 'The service catalog: names, durations and prices.',
+      link: '/services',
+      action: 'Open services',
+    },
+  ];
 
   readonly upcoming: RoadmapCard[] = [
     {

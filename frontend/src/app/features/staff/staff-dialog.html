@@ -1,0 +1,73 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit staff member' : 'New staff member' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content class="form-fields">
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>First name</mat-label>
+        <input matInput formControlName="firstName" autocomplete="off" required cdkFocusInitial />
+        @if (form.controls.firstName.hasError('required')) {
+          <mat-error>Required</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Last name</mat-label>
+        <input matInput formControlName="lastName" autocomplete="off" required />
+        @if (form.controls.lastName.hasError('required')) {
+          <mat-error>Required</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Job title (optional)</mat-label>
+      <input matInput formControlName="jobTitle" placeholder="Nail technician" />
+    </mat-form-field>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Phone (optional)</mat-label>
+        <input matInput type="tel" formControlName="phone" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Email (optional)</mat-label>
+        <input matInput type="email" formControlName="email" />
+        @if (form.controls.email.hasError('email')) {
+          <mat-error>Not a valid email</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <fieldset class="colors">
+      <legend>Calendar colour</legend>
+      <div class="colors__list" role="radiogroup" aria-label="Calendar colour">
+        @for (color of colors; track color) {
+          <button
+            type="button"
+            class="swatch"
+            role="radio"
+            [style.background]="color"
+            [attr.aria-checked]="form.controls.calendarColor.value === color"
+            [attr.aria-label]="color"
+            (click)="form.controls.calendarColor.setValue(color)"
+          >
+            @if (form.controls.calendarColor.value === color) {
+              <mat-icon>check</mat-icon>
+            }
+          </button>
+        }
+      </div>
+    </fieldset>
+
+    @if (error(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      {{ saving() ? 'Saving…' : 'Save' }}
+    </button>
+  </mat-dialog-actions>
+</form>

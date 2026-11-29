@@ -1,0 +1,39 @@
+@if (services().length === 0) {
+  <p class="muted">No services in the catalog yet.</p>
+} @else {
+  @if (!readonly()) {
+    <mat-checkbox
+      class="all"
+      [checked]="allSelected()"
+      [indeterminate]="selected().size > 0 && !allSelected()"
+      (change)="toggleAll($event.checked)"
+    >
+      All services
+    </mat-checkbox>
+  }
+  <ul class="list">
+    @for (s of services(); track s.id) {
+      <li>
+        <mat-checkbox
+          [checked]="selected().has(s.id)"
+          [disabled]="readonly()"
+          (change)="toggle(s.id, $event.checked)"
+        >
+          <span class="name">{{ s.name }}</span>
+          <span class="muted meta"
+            >{{ s.durationMinutes | duration }} · {{ s.price | currency: currency }}</span
+          >
+        </mat-checkbox>
+      </li>
+    }
+  </ul>
+  @if (!readonly()) {
+    <div class="footer">
+      <span class="muted">{{ selected().size }} selected</span>
+      <span class="spacer"></span>
+      <button mat-flat-button type="button" (click)="save()" [disabled]="!dirty() || saving()">
+        {{ saving() ? 'Saving…' : 'Save services' }}
+      </button>
+    </div>
+  }
+}

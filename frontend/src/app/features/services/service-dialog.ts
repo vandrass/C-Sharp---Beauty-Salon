@@ -34,7 +34,6 @@ const maxTwoDecimals: ValidatorFn = (control) =>
     MatButtonModule,
   ],
   templateUrl: './service-dialog.html',
-  styleUrl: './service-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ServiceDialog {

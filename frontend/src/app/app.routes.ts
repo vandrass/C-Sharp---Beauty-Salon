@@ -20,6 +20,23 @@ export const routes: Routes = [
           import('./features/dashboard/dashboard-page').then((m) => m.DashboardPage),
       },
       {
+        path: 'customers',
+        title: 'Customers · Beauty Salon',
+        loadComponent: () =>
+          import('./features/customers/customers-page').then((m) => m.CustomersPage),
+      },
+      {
+        path: 'staff',
+        title: 'Staff · Beauty Salon',
+        loadComponent: () => import('./features/staff/staff-page').then((m) => m.StaffPage),
+      },
+      {
+        path: 'staff/:id',
+        title: 'Staff member · Beauty Salon',
+        loadComponent: () =>
+          import('./features/staff/staff-detail-page').then((m) => m.StaffDetailPage),
+      },
+      {
         path: 'services',
         title: 'Services · Beauty Salon',
         loadComponent: () =>

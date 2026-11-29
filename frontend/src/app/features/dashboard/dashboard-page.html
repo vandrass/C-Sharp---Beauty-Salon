@@ -1,22 +1,24 @@
 <header class="page-header">
   <div>
     <h1>Welcome, {{ user()?.displayName }}</h1>
-    <p class="muted">Here's what's available in this first release.</p>
+    <p class="muted">Here's what you can do so far.</p>
   </div>
 </header>
 
 <section class="cards" aria-label="Overview">
-  <mat-card appearance="outlined" class="cards__item cards__item--ready">
-    <mat-card-header>
-      <mat-icon mat-card-avatar aria-hidden="true">spa</mat-icon>
-      <mat-card-title>Services</mat-card-title>
-      <mat-card-subtitle>Ready</mat-card-subtitle>
-    </mat-card-header>
-    <mat-card-content>Manage the service catalog: names, durations and prices.</mat-card-content>
-    <mat-card-actions>
-      <a mat-button routerLink="/services">Open services</a>
-    </mat-card-actions>
-  </mat-card>
+  @for (card of ready; track card.title) {
+    <mat-card appearance="outlined" class="cards__item cards__item--ready">
+      <mat-card-header>
+        <mat-icon mat-card-avatar aria-hidden="true">{{ card.icon }}</mat-icon>
+        <mat-card-title>{{ card.title }}</mat-card-title>
+        <mat-card-subtitle>Ready</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>{{ card.text }}</mat-card-content>
+      <mat-card-actions>
+        <a mat-button [routerLink]="card.link">{{ card.action }}</a>
+      </mat-card-actions>
+    </mat-card>
+  }
 
   @for (card of upcoming; track card.title) {
     <mat-card appearance="outlined" class="cards__item">
