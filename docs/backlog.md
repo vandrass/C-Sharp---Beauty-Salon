@@ -20,7 +20,14 @@ Roles: **Owner**, **Manager**, **Receptionist**, **Staff** (stylist / technician
 
 ---
 
-## Epic E1: Identity and settings (Sprint 2)
+## Sprint 2: Staff and customers ✅ done (see [sprint notes](sprints/sprint-2.md))
+
+Done: E2-1, E2-2, E2-4, E3-1, E3-2, E3-3, and E1-2 (change password). Carried over: E2-3 → Sprint 3; E1-1, E1-2 reset,
+E1-3, E1-4 → Sprint 4; E3-4 → Sprint 5.
+
+---
+
+## Epic E1: Identity and settings
 
 - **E1-1** As an owner, I want to invite staff members by email with a role, so they get their own accounts. *(5)*
   - Given I invite `anna@salon.com` as Receptionist, an invitation email is sent (Mailpit locally) and the link
@@ -29,18 +36,18 @@ Roles: **Owner**, **Manager**, **Receptionist**, **Staff** (stylist / technician
 - **E1-3** As an owner, I want to edit the salon profile (name, address, phone, logo, time zone, currency). *(3)*
 - **E1-4** As an owner, I want to set the VAT rate with a "valid from" date, so past invoices keep their old rate. *(3)*
 
-## Epic E2: Staff (Sprint 2)
+## Epic E2: Staff
 
-- **E2-1** As a manager, I want to add, edit and archive staff members. *(3)*
-- **E2-2** As a manager, I want to set each staff member's weekly working hours. *(5)*
-- **E2-3** As a manager, I want to record time off (vacation, sick day). *(3)*
-- **E2-4** As a manager, I want to choose which services each staff member can perform. *(2)*
+- **E2-1** As a manager, I want to add, edit and archive staff members. *(3)* ✅
+- **E2-2** As a manager, I want to set each staff member's weekly working hours. *(5)* ✅
+- **E2-3** As a manager, I want to record time off (vacation, sick day). *(3)* → Sprint 3
+- **E2-4** As a manager, I want to choose which services each staff member can perform. *(2)* ✅
 
-## Epic E3: Customers (Sprint 2)
+## Epic E3: Customers
 
-- **E3-1** As a receptionist, I want to add and edit customers (name, phone, email, birthday, notes). *(3)*
-- **E3-2** As a receptionist, I want to search customers by name, phone or email as I type. *(3)*
-- **E3-3** As an owner, I want to archive a customer without losing their visit history. *(2)*
+- **E3-1** As a receptionist, I want to add and edit customers (name, phone, email, birthday, notes). *(3)* ✅
+- **E3-2** As a receptionist, I want to search customers by name, phone or email as I type. *(3)* ✅
+- **E3-3** As an owner, I want to archive a customer without losing their visit history. *(2)* ✅
 - **E3-4** As an owner, I want to export or anonymize a customer's data on request (privacy law). *(3)*
 
 ## Epic E4: Scheduling (Sprint 3, the core)
@@ -87,7 +94,7 @@ Roles: **Owner**, **Manager**, **Receptionist**, **Staff** (stylist / technician
 
 ## Technical backlog
 
-- Generate the Angular API client from the OpenAPI document (instead of hand-written services)
+- Generate the Angular API client from the OpenAPI document (instead of hand-written services) → Sprint 3
 - Playwright end-to-end tests in CI against the Docker image
 - OpenTelemetry tracing + free Grafana Cloud / Sentry error tracking
 - Self-host fonts (no Google Fonts requests) for privacy

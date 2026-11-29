@@ -17,8 +17,9 @@ Deployment: [docs/deployment.md](docs/deployment.md)
 
 ## Status
 
-**Sprint 1 – walking skeleton** ✅ sign-in with roles, responsive app shell, Services catalog (create, edit, archive),
-CI/CD pipeline. Next: customers & staff (Sprint 2), appointment calendar (Sprint 3).
+- **Sprint 1, walking skeleton** ✅ sign-in with roles, responsive app shell, Services catalog, CI/CD pipeline.
+- **Sprint 2, staff and customers** ✅ customers with search, staff with weekly working hours and services, change password.
+- **Next, Sprint 3:** time off, availability and the appointment calendar.
 
 ## Run it locally
 
