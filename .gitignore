@@ -53,3 +53,6 @@ src/BeautySalon.Api/wwwroot/
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Development email pickup folder
+.mail/

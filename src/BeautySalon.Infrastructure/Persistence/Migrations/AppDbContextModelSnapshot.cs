@@ -112,6 +112,11 @@ namespace BeautySalon.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("prices_include_tax");
 
+                    b.Property<decimal>("RefundedAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("refunded_amount");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -179,6 +184,8 @@ namespace BeautySalon.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_invoices_amounts", "total >= 0 AND paid_amount >= 0 AND paid_amount <= total");
 
                             t.HasCheckConstraint("ck_invoices_number", "(status = 'Draft') = (number IS NULL)");
+
+                            t.HasCheckConstraint("ck_invoices_refunds", "refunded_amount >= 0 AND refunded_amount <= paid_amount");
                         });
                 });
 
@@ -630,6 +637,58 @@ namespace BeautySalon.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BeautySalon.Infrastructure.Email.OutboxMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("FailedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("failed_at");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("last_error");
+
+                    b.Property<DateTimeOffset>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_attempt_at");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("payload");
+
+                    b.Property<DateTimeOffset?>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_outbox_messages");
+
+                    b.HasIndex("NextAttemptAt")
+                        .HasDatabaseName("ix_outbox_messages_next_attempt_at")
+                        .HasFilter("sent_at IS NULL AND failed_at IS NULL");
+
+                    b.ToTable("outbox_messages", (string)null);
+                });
+
             modelBuilder.Entity("BeautySalon.Infrastructure.Identity.AppUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -648,7 +707,8 @@ namespace BeautySalon.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("DisplayName")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(101)
+                        .HasColumnType("character varying(101)")
                         .HasColumnName("display_name");
 
                     b.Property<string>("Email")
@@ -694,6 +754,10 @@ namespace BeautySalon.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("security_stamp");
 
+                    b.Property<Guid?>("StaffMemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("staff_member_id");
+
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("boolean")
                         .HasColumnName("two_factor_enabled");
@@ -713,6 +777,11 @@ namespace BeautySalon.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex");
 
+                    b.HasIndex("StaffMemberId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_asp_net_users_staff_member_id")
+                        .HasFilter("staff_member_id IS NOT NULL");
+
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
@@ -730,6 +799,29 @@ namespace BeautySalon.Infrastructure.Persistence.Migrations
                         .HasName("pk_invoice_counters");
 
                     b.ToTable("invoice_counters", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FriendlyName")
+                        .HasColumnType("text")
+                        .HasColumnName("friendly_name");
+
+                    b.Property<string>("Xml")
+                        .HasColumnType("text")
+                        .HasColumnName("xml");
+
+                    b.HasKey("Id")
+                        .HasName("pk_data_protection_keys");
+
+                    b.ToTable("data_protection_keys", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
@@ -1009,9 +1101,58 @@ namespace BeautySalon.Infrastructure.Persistence.Migrations
                                 .HasConstraintName("fk_invoice_payments_invoices_invoice_id");
                         });
 
+                    b.OwnsMany("BeautySalon.Domain.Billing.Refund", "Refunds", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<decimal>("Amount")
+                                .HasPrecision(12, 2)
+                                .HasColumnType("numeric(12,2)")
+                                .HasColumnName("amount");
+
+                            b1.Property<string>("Method")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)")
+                                .HasColumnName("method");
+
+                            b1.Property<string>("Reason")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)")
+                                .HasColumnName("reason");
+
+                            b1.Property<DateTimeOffset>("RefundedAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("refunded_at");
+
+                            b1.Property<Guid>("invoice_id")
+                                .HasColumnType("uuid")
+                                .HasColumnName("invoice_id");
+
+                            b1.HasKey("Id")
+                                .HasName("pk_invoice_refunds");
+
+                            b1.HasIndex("invoice_id")
+                                .HasDatabaseName("ix_invoice_refunds_invoice_id");
+
+                            b1.ToTable("invoice_refunds", null, t =>
+                                {
+                                    t.HasCheckConstraint("ck_invoice_refunds_amount", "amount > 0");
+                                });
+
+                            b1.WithOwner()
+                                .HasForeignKey("invoice_id")
+                                .HasConstraintName("fk_invoice_refunds_invoices_invoice_id");
+                        });
+
                     b.Navigation("Lines");
 
                     b.Navigation("Payments");
+
+                    b.Navigation("Refunds");
                 });
 
             modelBuilder.Entity("BeautySalon.Domain.Scheduling.Appointment", b =>
@@ -1124,6 +1265,15 @@ namespace BeautySalon.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_staff_time_off_staff_members_staff_member_id");
+                });
+
+            modelBuilder.Entity("BeautySalon.Infrastructure.Identity.AppUser", b =>
+                {
+                    b.HasOne("BeautySalon.Domain.Staff.StaffMember", null)
+                        .WithMany()
+                        .HasForeignKey("StaffMemberId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_asp_net_users_staff_members_staff_member_id");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

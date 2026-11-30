@@ -102,10 +102,12 @@ app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => fa
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = c => c.Tags.Contains("ready") });
 
 app.MapAuthEndpoints();
+app.MapAccountEndpoints();
 app.MapServiceEndpoints();
 app.MapCustomerEndpoints();
 app.MapStaffEndpoints();
 app.MapTimeOffEndpoints();
+app.MapInvitationEndpoints();
 app.MapSchedulingEndpoints();
 app.MapBillingEndpoints();
 app.MapSettingsEndpoints();

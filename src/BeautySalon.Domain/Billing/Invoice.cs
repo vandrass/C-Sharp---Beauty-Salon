@@ -15,6 +15,7 @@ public sealed class Invoice : Entity
 
     private readonly List<InvoiceLine> _lines = [];
     private readonly List<Payment> _payments = [];
+    private readonly List<Refund> _refunds = [];
 
     private Invoice() { } // EF Core
 
@@ -45,6 +46,9 @@ public sealed class Invoice : Entity
     public decimal Total { get; private set; }
     public decimal PaidAmount { get; private set; }
 
+    /// <summary>Money given back. A refund also credits the invoice, so revenue = Total − RefundedAmount.</summary>
+    public decimal RefundedAmount { get; private set; }
+
     public DateOnly? IssueDate { get; private set; }
     public DateTimeOffset? IssuedAt { get; private set; }
     public DateTimeOffset? VoidedAt { get; private set; }
@@ -54,11 +58,18 @@ public sealed class Invoice : Entity
 
     public IReadOnlyList<InvoiceLine> Lines => _lines;
     public IReadOnlyList<Payment> Payments => _payments;
+    public IReadOnlyList<Refund> Refunds => _refunds;
+
+    /// <summary>What can still be refunded.</summary>
+    public decimal RefundableAmount => PaidAmount - RefundedAmount;
 
     public decimal Balance => Total - PaidAmount;
 
     public PaymentStatus PaymentStatus =>
-        PaidAmount <= 0 ? PaymentStatus.Unpaid : PaidAmount >= Total ? PaymentStatus.Paid : PaymentStatus.PartiallyPaid;
+        RefundedAmount > 0 && RefundedAmount >= PaidAmount ? PaymentStatus.Refunded
+        : PaidAmount <= 0 ? PaymentStatus.Unpaid
+        : PaidAmount >= Total ? PaymentStatus.Paid
+        : PaymentStatus.PartiallyPaid;
 
     /// <summary>Draft invoice for completed appointments of one customer.</summary>
     public static Invoice CreateDraft(
@@ -170,14 +181,43 @@ public sealed class Invoice : Entity
         return payment;
     }
 
-    /// <summary>Cancels an issued invoice without payments. Its number stays used (no gaps); appointments become billable again.</summary>
+    /// <summary>
+    /// Gives money back (e.g. a complaint). The refund also credits the invoice by the same amount, so the balance
+    /// is unchanged and revenue is <c>Total − RefundedAmount</c>.
+    /// </summary>
+    public Refund RecordRefund(PaymentMethod method, decimal amount, string reason, TimeProvider clock)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        EnsureStatus("refund", InvoiceStatus.Issued);
+
+        if (amount <= 0 || decimal.Round(amount, 2) != amount)
+        {
+            throw new DomainException("refund.invalid_amount", "Enter an amount above 0 with at most two decimals.");
+        }
+
+        if (amount > RefundableAmount)
+        {
+            throw new DomainException("refund.too_much", $"Only {RefundableAmount:0.00} was paid and not yet refunded.");
+        }
+
+        var refund = Refund.Create(method, amount, reason, clock);
+        _refunds.Add(refund);
+        RefundedAmount += amount;
+        UpdatedAt = refund.RefundedAt;
+        return refund;
+    }
+
+    /// <summary>
+    /// Cancels an issued invoice that holds no money (nothing paid, or everything refunded).
+    /// Its number stays used (no gaps); appointments become billable again.
+    /// </summary>
     public void Void(string? reason, TimeProvider clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
         EnsureStatus("void", InvoiceStatus.Issued);
-        if (_payments.Count > 0)
+        if (RefundableAmount > 0)
         {
-            throw new DomainException("invoice.has_payments", "An invoice with payments cannot be voided. Refund the payments first.");
+            throw new DomainException("invoice.has_payments", "This invoice still holds payments. Refund them first.");
         }
 
         Status = InvoiceStatus.Void;
@@ -272,6 +312,28 @@ public sealed class InvoiceLine
     }
 
     internal void Release() => Active = false;
+}
+
+/// <summary>Money given back to the customer.</summary>
+public sealed class Refund
+{
+    public const int ReasonMaxLength = 200;
+
+    private Refund() { } // EF Core
+
+    public Guid Id { get; private set; } = Guid.CreateVersion7();
+    public PaymentMethod Method { get; private set; }
+    public decimal Amount { get; private set; }
+    public string Reason { get; private set; } = string.Empty;
+    public DateTimeOffset RefundedAt { get; private set; }
+
+    internal static Refund Create(PaymentMethod method, decimal amount, string reason, TimeProvider clock) => new()
+    {
+        Method = method,
+        Amount = amount,
+        Reason = Guard.RequiredText(reason, ReasonMaxLength, "refund.reason", "Reason"),
+        RefundedAt = clock.GetUtcNow(),
+    };
 }
 
 public sealed class Payment

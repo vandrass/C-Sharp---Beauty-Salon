@@ -14,7 +14,7 @@ public sealed record ChangePasswordRequest(
     [property: Required] string CurrentPassword,
     [property: Required, StringLength(128, MinimumLength = 10)] string NewPassword);
 
-public sealed record CurrentUserResponse(Guid Id, string Email, string DisplayName, IReadOnlyList<string> Roles);
+public sealed record CurrentUserResponse(Guid Id, string Email, string DisplayName, IReadOnlyList<string> Roles, Guid? StaffMemberId = null);
 
 public static class AuthEndpoints
 {
@@ -94,6 +94,6 @@ public static class AuthEndpoints
     private static async Task<CurrentUserResponse> ToResponseAsync(AppUser user, UserManager<AppUser> users)
     {
         var roles = await users.GetRolesAsync(user);
-        return new CurrentUserResponse(user.Id, user.Email!, user.DisplayName, [.. roles]);
+        return new CurrentUserResponse(user.Id, user.Email!, user.DisplayName, [.. roles], user.StaffMemberId);
     }
 }
