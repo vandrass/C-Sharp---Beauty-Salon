@@ -44,7 +44,9 @@ Look at every screenshot. Things that have broken before in this project:
 - dialog action buttons squeezed on phones;
 - text clipped in short calendar blocks;
 - global CSS losing to Material's specificity (borders, widths);
-- an inline `mat-icon` pushing text out of line.
+- an inline `mat-icon` pushing text out of line;
+- a global class (`.actions`, `.num` in `styles.scss`) clashing with a page's own class of the same name: give page
+  elements page-specific names (`invoice-actions`) and scope global helpers (`table.table .num`).
 
 Also exercise the flow you changed (click, fill, save) and assert on the result, not just the screenshot.
 Use data that is free in the demo set (e.g. a date a week ahead) so the script doesn't depend on seeded bookings.

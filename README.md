@@ -22,7 +22,9 @@ Working with Claude Code: [docs/claude-code.md](docs/claude-code.md)
 - **Sprint 2, staff and customers** ✅ customers with search, staff with weekly working hours and services, change password.
 - **Sprint 3, scheduling** ✅ live day calendar per staff member, free-slot booking, reschedule, check-in/complete/
   cancel/no-show, time off; double-booking prevented by PostgreSQL exclusion constraints.
-- **Next, Sprint 4:** billing (invoices, payments, receipts), salon settings and staff invitations.
+- **Sprint 4, billing** ✅ invoices from completed appointments, discounts, effective-dated VAT, gapless numbers,
+  payments and PDF receipts; salon settings.
+- **Next, Sprint 5:** email (receipts, staff invitations, password reset), refunds, end-to-end tests in CI.
 
 ## Run it locally
 
