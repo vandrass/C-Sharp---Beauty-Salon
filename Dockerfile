@@ -9,7 +9,7 @@ COPY frontend/ ./
 RUN npx ng build --configuration production
 
 # ---------- 2. Build and publish the API ----------
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS api
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS api
 WORKDIR /src
 COPY global.json Directory.Build.props Directory.Packages.props .editorconfig BeautySalon.slnx ./
 COPY src/BeautySalon.Domain/BeautySalon.Domain.csproj src/BeautySalon.Domain/
