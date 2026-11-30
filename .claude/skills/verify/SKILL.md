@@ -1,0 +1,54 @@
+---
+name: verify
+description: Run the same quality gates as CI (format, build, tests, lint) and check UI changes in a real browser at desktop and phone width. Use before every commit/PR and whenever asked to verify, test or check a change.
+---
+
+# Verify a change
+
+## 1. Quality gates (same as `.github/workflows/ci.yml`)
+```bash
+dotnet format --verify-no-changes     # fix with: dotnet format
+dotnet build -c Release               # warnings are errors
+dotnet test -c Release                # Docker (Testcontainers) or TEST_DATABASE_URL, see CLAUDE.md
+cd frontend
+npm run lint                          # angular-eslint, incl. template accessibility rules
+npm run format:check                  # fix with: npm run format
+npm test                              # Vitest
+npx ng build --configuration production
+```
+Report failures with their output. Never skip, disable or weaken a test to get green.
+
+## 2. Browser check (any UI change)
+Start the app production-like (see `run-app`, build the SPA into `wwwroot`). Then drive it with Playwright
+(preinstalled in cloud sessions: `require('playwright')`; elsewhere `npx playwright install chromium`):
+```js
+const { chromium, devices } = require('playwright');
+(async () => {
+  const browser = await chromium.launch();
+  for (const [name, opts] of [['desktop', { viewport: { width: 1440, height: 900 } }], ['phone', devices['iPhone 13']]]) {
+    const page = await (await browser.newContext(opts)).newPage();
+    page.on('pageerror', e => console.log(name, 'pageerror', e.message));
+    await page.goto('http://localhost:5065/login');
+    await page.getByLabel('Email').fill('owner@salon.local');
+    await page.getByLabel('Password', { exact: true }).fill('ChangeMe-Dev-123');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.getByText('Welcome').waitFor();
+    await page.goto('http://localhost:5065/calendar');           // the page you changed
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `/tmp/${name}.png`, fullPage: true });
+  }
+  await browser.close();
+})();
+```
+Look at every screenshot. Things that have broken before in this project:
+- dialog action buttons squeezed on phones;
+- text clipped in short calendar blocks;
+- global CSS losing to Material's specificity (borders, widths);
+- an inline `mat-icon` pushing text out of line.
+
+Also exercise the flow you changed (click, fill, save) and assert on the result, not just the screenshot.
+Use data that is free in the demo set (e.g. a date a week ahead) so the script doesn't depend on seeded bookings.
+
+## 3. Done means
+All gates green, screenshots reviewed at both widths, and the docs touched by the change (backlog, sprint notes,
+ADR) are updated.

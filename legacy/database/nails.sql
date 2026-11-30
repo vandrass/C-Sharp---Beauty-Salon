@@ -1411,7 +1411,7 @@ CREATE TABLE `comp_info` (
 --
 
 INSERT INTO `comp_info` (`comp_id`, `comp_name`, `comp_email`, `comp_phone`, `comp_address`, `comp_license`) VALUES
-(1, 'Beauty Salon', 'vandrass@gmail.com', '0505555555', 'Haifa, Atsmaut steet 50, Index 54585424', 111222333);
+(1, 'Beauty Salon', 'salon@example.com', '0500000000', 'Haifa, Example street 1', 100000000);
 
 -- --------------------------------------------------------
 
@@ -1438,19 +1438,19 @@ CREATE TABLE `customers` (
 --
 
 INSERT INTO `customers` (`customer_id`, `first_name`, `last_name`, `birth_date`, `city`, `street`, `house`, `appartment`, `phone`, `mail`, `deleted`) VALUES
-(12, 'Dima', 'Bobkov', '2005-03-23', 'Tirat HaCarmel', 'Zvika', 123, 3, '523450981', 'bobok@mail.com', 0),
-(101, 'Oliver', 'David', '1990-10-19', 'Haifa', 'Peer', 50, 18, '542273211', 'olive@mail.com', 0),
-(102, 'Benjamin', 'Franc', '1995-05-20', 'Moscow', 'Beluga', 87, 103, '0549284564', 'Ben@mail.com', 0),
-(103, 'Melisa', 'Alkov', '1988-02-09', 'Jerusalem', 'Nordau', 20, 10, '945563263', 'Gold@mail.com', 0),
-(106, 'Gal', 'Avraam', '2008-01-25', 'Kityat Haim', 'AhiEilat', 87, 3, '523450981', 'gal@mail.com', 0),
-(107, 'Sara', 'Cohen', '1988-02-08', 'Nesher', 'Tzahal', 12, 3, '523450981', 'sara@mail.com', 0),
-(123, 'Den', 'Dudu', '1970-10-19', 'Kiryat Bialik', 'Sapir', 50, 18, '525967420', 'dudu@gmail.com', 0),
-(131, 'Stefani', 'Feldman', '1999-10-19', 'Haifa', 'HaNassi', 12, 3, '0525967420', 'stef@gmail.com', 0),
-(132, 'Ivan', 'Goncharov', '1992-01-19', 'Haifa', 'Yagur', 12, 5, '0523450981', 'vandrass@Gmail.com', 0),
-(134, 'Adam', 'Dror', '2001-04-01', 'Akko', 'HaAtsmaut', 2, 3, '05555555', 'Mail@mail.com', 0),
-(137, 'Polina', 'Sirkin', '1998-04-01', 'Haifa', 'HaHaluts', 12, 5, '0525489789', 'Mail@mail.com', 0),
-(140, 'Viki', 'Loran', '1985-10-19', 'Haifa', 'HaHagana', 122, 32, '0525967420', 'viki@mail.com', 0),
-(142, 'Denis', 'Tsymbalenko', '1994-04-01', 'Haifa', 'Havatselet ', 7, 5, '0548965324', 'den4.tsymbalenko@gmail.com', 0);
+(12, 'Dima', 'Bobkov', '2005-03-23', 'Tirat HaCarmel', 'Zvika', 123, 3, '0520000012', 'c12@example.com', 0),
+(101, 'Oliver', 'David', '1990-10-19', 'Haifa', 'Peer', 50, 18, '0520000101', 'c101@example.com', 0),
+(102, 'Benjamin', 'Franc', '1995-05-20', 'Moscow', 'Beluga', 87, 103, '0520000102', 'c102@example.com', 0),
+(103, 'Melisa', 'Alkov', '1988-02-09', 'Jerusalem', 'Nordau', 20, 10, '0520000103', 'c103@example.com', 0),
+(106, 'Gal', 'Avraam', '2008-01-25', 'Kityat Haim', 'AhiEilat', 87, 3, '0520000106', 'c106@example.com', 0),
+(107, 'Sara', 'Cohen', '1988-02-08', 'Nesher', 'Tzahal', 12, 3, '0520000107', 'c107@example.com', 0),
+(123, 'Den', 'Dudu', '1970-10-19', 'Kiryat Bialik', 'Sapir', 50, 18, '0520000123', 'c123@example.com', 0),
+(131, 'Stefani', 'Feldman', '1999-10-19', 'Haifa', 'HaNassi', 12, 3, '0520000131', 'c131@example.com', 0),
+(132, 'Test', 'Owner', '1992-01-19', 'Haifa', 'Yagur', 12, 5, '0520000132', 'c132@example.com', 0),
+(134, 'Adam', 'Dror', '2001-04-01', 'Akko', 'HaAtsmaut', 2, 3, '0520000134', 'c134@example.com', 0),
+(137, 'Polina', 'Sirkin', '1998-04-01', 'Haifa', 'HaHaluts', 12, 5, '0520000137', 'c137@example.com', 0),
+(140, 'Viki', 'Loran', '1985-10-19', 'Haifa', 'HaHagana', 122, 32, '0520000140', 'c140@example.com', 0),
+(142, 'Lior', 'Mizrahi', '1994-04-01', 'Haifa', 'Example', 7, 5, '0520000142', 'c142@example.com', 0);
 
 -- --------------------------------------------------------
 
@@ -1479,11 +1479,11 @@ CREATE TABLE `employees` (
 --
 
 INSERT INTO `employees` (`employee_id`, `first_name`, `last_name`, `salary`, `birth_date`, `city`, `house`, `street`, `appartment`, `phone`, `start_work_date`, `mail`, `deleted`) VALUES
-(1, 'William', 'Ava', 15000, '1990-01-03', 'London', 30, 'Big Ben', 277, '525633551', '2016-10-06', 'Ava@mail.com', 0),
-(2, 'Denis', 'Denis', 12000, '1994-04-09', 'Nesher', 7, 'Havatzelet', 29, '525967420', '2019-08-08', 'Den@den.com', 0),
-(3, 'Noah', 'Olivia', 8000, '1980-01-15', 'Haifa', 50, 'Vardya', 3, '0528788888', '2015-09-20', 'Noah@mail.com', 0),
-(4, 'James', 'Timbalake', 5000, '1964-03-07', 'Haifa', 12, 'Geula', 15, '0523450981', '2003-02-07', 'Trem@mail.mail', 0),
-(5, 'ivan', 'ivan', 1234, '2002-06-19', 'hh', 21, 'hh', 12, '123123', '2021-04-01', 'ad@gssd.sd', 1);
+(1, 'William', 'Ava', 15000, '1990-01-03', 'London', 30, 'Big Ben', 277, '0530000001', '2016-10-06', 'e1@example.com', 0),
+(2, 'Dan', 'Levi', 12000, '1994-04-09', 'Nesher', 7, 'Example', 29, '0530000002', '2019-08-08', 'e2@example.com', 0),
+(3, 'Noah', 'Olivia', 8000, '1980-01-15', 'Haifa', 50, 'Vardya', 3, '0530000003', '2015-09-20', 'e3@example.com', 0),
+(4, 'James', 'Timbalake', 5000, '1964-03-07', 'Haifa', 12, 'Geula', 15, '0530000004', '2003-02-07', 'e4@example.com', 0),
+(5, 'Test', 'Deleted', 1234, '2002-06-19', 'hh', 21, 'hh', 12, '0530000005', '2021-04-01', 'e5@example.com', 1);
 
 -- --------------------------------------------------------
 

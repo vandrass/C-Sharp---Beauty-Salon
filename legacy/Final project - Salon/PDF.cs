@@ -20,7 +20,7 @@ namespace Final_project___Salon
        // private PdfDocument pdf;
 
 
-        public PDF() : this("C:\\Users\\Ivan\\Desktop\\salon\\salonNewPdfFile.pdf"){}
+        public PDF() : this(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "salon", "salonNewPdfFile.pdf")){}
         public  PDF(string path)
         {
             var exportFolder = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);

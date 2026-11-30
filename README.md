@@ -13,7 +13,8 @@ project that follows a full development process: backlog, sprints, pull requests
 
 Plan and design: [docs/MODERNIZATION_PLAN.md](docs/MODERNIZATION_PLAN.md) · Decisions: [docs/adr](docs/adr) ·
 Backlog: [docs/backlog.md](docs/backlog.md) · How we work: [CONTRIBUTING.md](CONTRIBUTING.md) ·
-Deployment: [docs/deployment.md](docs/deployment.md)
+Deployment: [docs/deployment.md](docs/deployment.md) · Security: [docs/security.md](docs/security.md) ·
+Working with Claude Code: [docs/claude-code.md](docs/claude-code.md)
 
 ## Status
 
@@ -71,7 +72,8 @@ src/
   BeautySalon.Api/             HTTP endpoints (vertical slices per feature), auth, hosting
 tests/                         unit, integration and architecture tests
 frontend/                      Angular app (src/app/core, layout, features/<feature>)
-legacy/                        original WinForms app, kept for reference and data migration
+legacy/                        original WinForms app, kept for reference and data migration (see legacy/README.md)
+.claude/skills/                Claude Code skills for this repo (run, verify, add feature, migrations, sprint, release)
 docs/                          plan, ADRs, backlog, deployment guide
 ```
 
