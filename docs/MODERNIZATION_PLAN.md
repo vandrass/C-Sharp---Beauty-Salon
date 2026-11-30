@@ -315,7 +315,7 @@ BeautySalon.slnx
 
 Quality gates: nullable reference types on, warnings as errors, `dotnet format`, analyzers, coverage reported (target ≥ 80% on domain logic: pricing, tax, availability).
 
-Hosting (free tier, [ADR 0005](adr/0005-free-hosting.md), [deployment guide](deployment.md)): GitHub Actions builds one Docker image per commit and pushes it to GHCR; `main` deploys it to a Render staging service, a `v*` tag promotes the same image to production after manual approval. PostgreSQL runs on Neon. Paid alternatives for later: Azure Container Apps + Azure Database for PostgreSQL, or a VPS with Docker Compose.
+Hosting (free tier, [ADR 0005](adr/0005-free-hosting.md), [deployment guide](deployment.md)): GitHub Actions builds one Docker image per commit and pushes it to GHCR; `master` deploys it to a Render staging service, a `v*` tag promotes the same image to production after manual approval. PostgreSQL runs on Neon. Paid alternatives for later: Azure Container Apps + Azure Database for PostgreSQL, or a VPS with Docker Compose.
 
 ---
 
@@ -383,5 +383,5 @@ Total to parity: **about 10–12 weeks for one developer**, about 6–7 with two
 ## 10. Immediate next steps
 
 1. Revoke the Gmail app password (it is still in git history).
-2. Push this branch, open a PR, protect `main` and set up the free hosting ([deployment guide](deployment.md)).
+2. Push this branch, open a PR, protect `master` and set up the free hosting ([deployment guide](deployment.md)).
 3. Create GitHub issues from the [backlog](backlog.md) and plan Sprint 2 (staff, customers, settings).

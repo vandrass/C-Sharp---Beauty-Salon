@@ -16,7 +16,7 @@ Roles: **Owner**, **Manager**, **Receptionist**, **Staff** (stylist / technician
 | S1-3 | As a user, I want the app to work on desktop, tablet and phone | 3 |
 | S1-4 | As an owner, I want to create, edit and archive services (name, duration, price) | 5 |
 | S1-5 | As a receptionist, I want to see the services list but not change it | 2 |
-| S1-6 | As a developer, I want every merge to `main` deployed to staging | 3 |
+| S1-6 | As a developer, I want every merge to `master` deployed to staging | 3 |
 
 ---
 

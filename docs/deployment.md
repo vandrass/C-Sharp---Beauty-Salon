@@ -1,7 +1,7 @@
 # Deployment guide (free tier)
 
 ```
-push to main ──► CI ──► image ghcr.io/<owner>/beauty-salon:sha-<commit> ──► Render STAGING  (automatic)
+push to master ──► CI ──► image ghcr.io/<owner>/beauty-salon:sha-<commit> ──► Render STAGING  (automatic)
 tag v1.2.3   ──► CI ──► same image                                    ──► Render PRODUCTION (manual approval)
 ```
 
@@ -9,14 +9,14 @@ tag v1.2.3   ──► CI ──► same image                                  
 
 1. **GitHub**
    - Make the repository public (unlimited free Actions minutes) or watch the free-minute quota.
-   - Settings → Branches: protect `main` (require PR, 1 approval, status checks `Backend (.NET)`,
+   - Settings → Branches: protect `master` (require PR, 1 approval, status checks `Backend (.NET)`,
      `Frontend (Angular)`, `Secret scan`, `Docker image builds`).
    - Settings → Environments: create `staging` and `production`. On `production` add yourself as a required reviewer.
    - After the first CD run, make the `beauty-salon` package public (Packages → package settings) so Render can pull it.
 2. **Neon** (https://neon.tech): create a project, then two databases/branches: `staging` and `production`.
    Copy each connection string (`postgres://...?...sslmode=require`).
 3. **Render** (https://render.com): create two *Web Services* → "Deploy an existing image" →
-   `ghcr.io/<owner>/beauty-salon:main`, instance type *Free*, port `8080`, health check path `/health/ready`.
+   `ghcr.io/<owner>/beauty-salon:master`, instance type *Free*, port `8080`, health check path `/health/ready`.
    Environment variables for each:
 
    | Variable | Staging | Production |
@@ -34,7 +34,7 @@ tag v1.2.3   ──► CI ──► same image                                  
 
 ## Releasing
 ```bash
-git switch main && git pull
+git switch master && git pull
 git tag v0.1.0 -m "Sprint 1: walking skeleton"
 git push origin v0.1.0     # approve the production deployment in the Actions tab
 ```

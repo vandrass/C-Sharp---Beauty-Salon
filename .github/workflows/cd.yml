@@ -1,12 +1,12 @@
 name: CD
 
-# main      → build image, push to GHCR, deploy to STAGING automatically
+# master    → build image, push to GHCR, deploy to STAGING automatically
 # tag v*.*.* → deploy the SAME image to PRODUCTION after manual approval
 #              (configure required reviewers on the "production" environment in GitHub settings)
 
 on:
   push:
-    branches: [main]
+    branches: [master]
     tags: ["v*.*.*"]
 
 permissions:
@@ -45,7 +45,7 @@ jobs:
           tags: |
             type=sha,format=long
             type=semver,pattern={{version}}
-            type=raw,value=main,enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=master,enable=${{ github.ref == 'refs/heads/master' }}
       - uses: docker/build-push-action@v6
         with:
           context: .
@@ -59,7 +59,7 @@ jobs:
 
   staging:
     name: Deploy to staging
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/master'
     needs: image
     runs-on: ubuntu-latest
     environment:
