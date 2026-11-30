@@ -46,7 +46,7 @@ jobs:
             type=sha,format=long
             type=semver,pattern={{version}}
             type=raw,value=master,enable=${{ github.ref == 'refs/heads/master' }}
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with:
           context: .
           push: true
