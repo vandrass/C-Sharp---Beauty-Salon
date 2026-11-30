@@ -1,8 +1,11 @@
+using BeautySalon.Domain.Billing;
 using BeautySalon.Domain.Catalog;
 using BeautySalon.Domain.Customers;
 using BeautySalon.Domain.Scheduling;
+using BeautySalon.Domain.Settings;
 using BeautySalon.Domain.Staff;
 using BeautySalon.Infrastructure.Identity;
+using BeautySalon.Infrastructure.Persistence.Configurations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +22,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<StaffMember> StaffMembers => Set<StaffMember>();
     public DbSet<TimeOff> TimeOff => Set<TimeOff>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
+    public DbSet<Invoice> Invoices => Set<Invoice>();
+    public DbSet<InvoiceCounter> InvoiceCounters => Set<InvoiceCounter>();
+    public DbSet<SalonProfile> SalonProfiles => Set<SalonProfile>();
+    public DbSet<TaxRate> TaxRates => Set<TaxRate>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

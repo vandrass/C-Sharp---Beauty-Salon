@@ -216,7 +216,14 @@ public class SchedulingTests(ApiFactory factory)
             .Build();
 
         var received = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
-        connection.On<JsonElement>("calendarChanged", e => received.TrySetResult(e));
+        // Other tests run in parallel and book on other dates: wait for the event about *our* day.
+        connection.On<JsonElement>("calendarChanged", e =>
+        {
+            if (e.GetProperty("dates").EnumerateArray().Any(d => d.GetString() == Day))
+            {
+                received.TrySetResult(e);
+            }
+        });
         await connection.StartAsync(ct);
 
         (await Book(factory.Owner, customerId, serviceId, staffId, "18:00", ct)).StatusCode.ShouldBe(HttpStatusCode.Created);

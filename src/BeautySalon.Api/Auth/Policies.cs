@@ -10,6 +10,9 @@ public static class Policies
     public const string CustomersManage = "customers.manage";
     public const string StaffManage = "staff.manage";
     public const string SchedulingManage = "scheduling.manage";
+    public const string BillingManage = "billing.manage";
+    public const string BillingVoid = "billing.void";
+    public const string SettingsManage = "settings.manage";
 
     public static void Configure(AuthorizationOptions options)
     {
@@ -17,5 +20,8 @@ public static class Policies
         options.AddPolicy(CustomersManage, p => p.RequireRole(Roles.Owner, Roles.Manager, Roles.Receptionist));
         options.AddPolicy(StaffManage, p => p.RequireRole(Roles.Owner, Roles.Manager));
         options.AddPolicy(SchedulingManage, p => p.RequireRole(Roles.Owner, Roles.Manager, Roles.Receptionist));
+        options.AddPolicy(BillingManage, p => p.RequireRole(Roles.Owner, Roles.Manager, Roles.Receptionist));
+        options.AddPolicy(BillingVoid, p => p.RequireRole(Roles.Owner, Roles.Manager));
+        options.AddPolicy(SettingsManage, p => p.RequireRole(Roles.Owner, Roles.Manager));
     }
 }
