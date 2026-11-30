@@ -3,6 +3,7 @@ using BeautySalon.Api.Auth;
 using BeautySalon.Api.Common;
 using BeautySalon.Api.Features.Catalog;
 using BeautySalon.Api.Features.Customers;
+using BeautySalon.Api.Features.Scheduling;
 using BeautySalon.Api.Features.Staff;
 using BeautySalon.Infrastructure;
 using BeautySalon.Infrastructure.Persistence;
@@ -54,6 +55,8 @@ builder.Services.AddValidation();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ExceptionHandler>();
 builder.Services.AddOpenApi();
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<ICalendarNotifier, CalendarNotifier>();
 
 var app = builder.Build();
 
@@ -100,6 +103,9 @@ app.MapAuthEndpoints();
 app.MapServiceEndpoints();
 app.MapCustomerEndpoints();
 app.MapStaffEndpoints();
+app.MapTimeOffEndpoints();
+app.MapSchedulingEndpoints();
+app.MapHub<CalendarHub>(CalendarHub.Path);
 
 // Unknown API routes are 404s; everything else is an Angular route.
 app.Map("/api/{**path}", () => Results.Problem(statusCode: StatusCodes.Status404NotFound));

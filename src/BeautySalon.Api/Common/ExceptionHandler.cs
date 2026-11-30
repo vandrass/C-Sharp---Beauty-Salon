@@ -1,4 +1,5 @@
 using BeautySalon.Domain.Common;
+using BeautySalon.Infrastructure.Persistence.Configurations;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +17,10 @@ internal sealed class ExceptionHandler(IProblemDetailsService problems) : IExcep
             DomainException e => (StatusCodes.Status400BadRequest, "Business rule violated", e.Message, e.Code),
             DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "Conflict",
                 "This record was changed by someone else. Reload and try again.", "concurrency_conflict"),
+            DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.ExclusionViolation } pg } =>
+                pg.ConstraintName == AppointmentConstraints.CustomerNoOverlap
+                    ? (StatusCodes.Status409Conflict, "Conflict", "The customer already has an appointment at that time.", "appointment.customer_busy")
+                    : (StatusCodes.Status409Conflict, "Conflict", "That time is no longer available. Pick another slot.", "appointment.slot_taken"),
             DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } } =>
                 (StatusCodes.Status409Conflict, "Conflict", "A record with the same unique value already exists.", "unique_violation"),
             _ => (0, string.Empty, string.Empty, string.Empty),

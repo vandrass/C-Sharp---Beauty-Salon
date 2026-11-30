@@ -1,6 +1,8 @@
 using BeautySalon.Domain.Catalog;
+using BeautySalon.Domain.Common;
 using BeautySalon.Domain.Customers;
 using BeautySalon.Domain.Identity;
+using BeautySalon.Domain.Scheduling;
 using BeautySalon.Domain.Staff;
 using BeautySalon.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -16,6 +18,7 @@ public sealed partial class DbInitializer(
     UserManager<AppUser> users,
     IOptions<SeedOptions> options,
     TimeProvider clock,
+    SalonTimeZone zone,
     ILogger<DbInitializer> logger)
 {
     private readonly SeedOptions _options = options.Value;
@@ -53,6 +56,68 @@ public sealed partial class DbInitializer(
         {
             await SeedDemoStaffAndCustomersAsync(ct);
         }
+
+        if (_options.DemoData && !await db.Appointments.AnyAsync(ct))
+        {
+            await SeedDemoAppointmentsAsync(ct);
+        }
+    }
+
+    /// <summary>A realistic-looking week ahead: each staff member gets a few bookings per working day.</summary>
+    private async Task SeedDemoAppointmentsAsync(CancellationToken ct)
+    {
+        var staff = await db.StaffMembers.Where(s => s.ArchivedAt == null).ToListAsync(ct);
+        var customers = await db.Customers.Where(c => c.ArchivedAt == null).OrderBy(c => c.LastName).ToListAsync(ct);
+        var services = await db.Services.Where(s => s.ArchivedAt == null).ToListAsync(ct);
+        if (staff.Count == 0 || customers.Count == 0)
+        {
+            return;
+        }
+
+        var today = zone.LocalDate(clock.GetUtcNow());
+        var booked = new List<Appointment>();
+        var customerIndex = 0;
+        TimeOnly[] times = [new(9, 0), new(10, 30), new(12, 0), new(14, 30), new(16, 0)];
+
+        for (var d = 0; d < 7; d++)
+        {
+            var date = today.AddDays(d);
+            foreach (var member in staff)
+            {
+                var memberServices = services.Where(s => member.CanPerform(s.Id)).ToList();
+                if (memberServices.Count == 0)
+                {
+                    continue;
+                }
+
+                foreach (var (time, i) in times.Select((t, i) => (t, i)).Where(x => (x.i + d + member.FirstName.Length) % 3 != 0))
+                {
+                    var customer = customers[customerIndex++ % customers.Count];
+                    var service = memberServices[(i + d) % memberServices.Count];
+                    var startsAt = zone.ToInstant(date, time);
+                    var end = startsAt.AddMinutes(service.DurationMinutes);
+                    var overlaps = booked.Exists(b =>
+                        (b.StaffMemberId == member.Id || b.CustomerId == customer.Id) && b.StartsAt < end && startsAt < b.EndsAt);
+                    try
+                    {
+                        if (overlaps)
+                        {
+                            continue;
+                        }
+
+                        BookingRules.EnsureCanBook(customer, member, service, startsAt, zone, [], clock);
+                        booked.Add(Appointment.Book(customer, member, service, startsAt, null, clock));
+                    }
+                    catch (DomainException)
+                    {
+                        // Outside this person's hours or already in the past: just skip it.
+                    }
+                }
+            }
+        }
+
+        db.Appointments.AddRange(booked);
+        await db.SaveChangesAsync(ct);
     }
 
     private async Task SeedDemoStaffAndCustomersAsync(CancellationToken ct)

@@ -1,3 +1,4 @@
+using BeautySalon.Domain.Scheduling;
 using BeautySalon.Infrastructure.Identity;
 using BeautySalon.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -36,6 +37,9 @@ public static class DependencyInjection
         services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.SectionName));
         services.AddScoped<DbInitializer>();
         services.AddSingleton(TimeProvider.System);
+
+        var salon = configuration.GetSection(SalonOptions.SectionName).Get<SalonOptions>() ?? new SalonOptions();
+        services.AddSingleton(SalonTimeZone.FromId(salon.TimeZone));
 
         return services;
     }
