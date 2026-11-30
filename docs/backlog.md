@@ -27,6 +27,13 @@ E1-3, E1-4 → Sprint 4; E3-4 → Sprint 5.
 
 ---
 
+## Sprint 3: Scheduling ✅ done (see [sprint notes](sprints/sprint-3.md))
+
+Done: E2-3, E4-1, E4-2, E4-3, E4-4 (via dialog; drag-and-drop later), E4-5 (front desk; stylist phone view needs
+linked accounts → Sprint 4), E4-6.
+
+---
+
 ## Epic E1: Identity and settings
 
 - **E1-1** As an owner, I want to invite staff members by email with a role, so they get their own accounts. *(5)*
@@ -40,7 +47,7 @@ E1-3, E1-4 → Sprint 4; E3-4 → Sprint 5.
 
 - **E2-1** As a manager, I want to add, edit and archive staff members. *(3)* ✅
 - **E2-2** As a manager, I want to set each staff member's weekly working hours. *(5)* ✅
-- **E2-3** As a manager, I want to record time off (vacation, sick day). *(3)* → Sprint 3
+- **E2-3** As a manager, I want to record time off (vacation, sick day). *(3)* ✅
 - **E2-4** As a manager, I want to choose which services each staff member can perform. *(2)* ✅
 
 ## Epic E3: Customers
@@ -50,16 +57,16 @@ E1-3, E1-4 → Sprint 4; E3-4 → Sprint 5.
 - **E3-3** As an owner, I want to archive a customer without losing their visit history. *(2)* ✅
 - **E3-4** As an owner, I want to export or anonymize a customer's data on request (privacy law). *(3)*
 
-## Epic E4: Scheduling (Sprint 3, the core)
+## Epic E4: Scheduling
 
-- **E4-1** As a receptionist, I want a day calendar with one column per staff member. *(8)*
-- **E4-2** As a receptionist, I want to see free time slots for a service and staff member. *(8)*
+- **E4-1** As a receptionist, I want a day calendar with one column per staff member. *(8)* ✅
+- **E4-2** As a receptionist, I want to see free time slots for a service and staff member. *(8)* ✅
   - Slots respect working hours, time off, existing appointments and service duration.
-- **E4-3** As a receptionist, I want to book an appointment for a customer in a free slot. *(5)*
+- **E4-3** As a receptionist, I want to book an appointment for a customer in a free slot. *(5)* ✅
   - Two people booking the same slot at the same time: exactly one succeeds (database exclusion constraint).
-- **E4-4** As a receptionist, I want to move (drag) or cancel an appointment. *(5)*
-- **E4-5** As staff, I want to see "my day" on my phone and mark appointments as checked in / completed / no-show. *(5)*
-- **E4-6** As a receptionist, I want the calendar to update live when a colleague books (SignalR). *(5)*
+- **E4-4** As a receptionist, I want to move (drag) or cancel an appointment. *(5)* ✅
+- **E4-5** As staff, I want to see "my day" on my phone and mark appointments as checked in / completed / no-show. *(5)* ✅
+- **E4-6** As a receptionist, I want the calendar to update live when a colleague books (SignalR). *(5)* ✅
 
 ## Epic E5: Billing (Sprint 4)
 
@@ -94,8 +101,9 @@ E1-3, E1-4 → Sprint 4; E3-4 → Sprint 5.
 
 ## Technical backlog
 
-- Generate the Angular API client from the OpenAPI document (instead of hand-written services) → Sprint 3
-- Playwright end-to-end tests in CI against the Docker image
+- Generate the Angular API client from the OpenAPI document (instead of hand-written services) → Sprint 4
+- Playwright end-to-end tests in CI against the Docker image (high priority)
+- Drag-and-drop rescheduling in the calendar
 - OpenTelemetry tracing + free Grafana Cloud / Sentry error tracking
 - Self-host fonts (no Google Fonts requests) for privacy
 - Audit log (who changed what)

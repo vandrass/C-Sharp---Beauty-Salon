@@ -70,7 +70,7 @@ export class Shell {
 
   readonly nav: NavItem[] = [
     { label: 'Dashboard', icon: 'dashboard', link: '/' },
-    { label: 'Calendar', icon: 'calendar_month', link: '/calendar', comingSoon: true },
+    { label: 'Calendar', icon: 'calendar_month', link: '/calendar' },
     { label: 'Customers', icon: 'groups', link: '/customers' },
     { label: 'Staff', icon: 'badge', link: '/staff' },
     { label: 'Services', icon: 'spa', link: '/services' },

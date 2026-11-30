@@ -20,6 +20,12 @@ export const routes: Routes = [
           import('./features/dashboard/dashboard-page').then((m) => m.DashboardPage),
       },
       {
+        path: 'calendar',
+        title: 'Calendar · Beauty Salon',
+        loadComponent: () =>
+          import('./features/calendar/calendar-page').then((m) => m.CalendarPage),
+      },
+      {
         path: 'customers',
         title: 'Customers · Beauty Salon',
         loadComponent: () =>

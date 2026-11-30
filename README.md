@@ -19,7 +19,9 @@ Deployment: [docs/deployment.md](docs/deployment.md)
 
 - **Sprint 1, walking skeleton** ✅ sign-in with roles, responsive app shell, Services catalog, CI/CD pipeline.
 - **Sprint 2, staff and customers** ✅ customers with search, staff with weekly working hours and services, change password.
-- **Next, Sprint 3:** time off, availability and the appointment calendar.
+- **Sprint 3, scheduling** ✅ live day calendar per staff member, free-slot booking, reschedule, check-in/complete/
+  cancel/no-show, time off; double-booking prevented by PostgreSQL exclusion constraints.
+- **Next, Sprint 4:** billing (invoices, payments, receipts), salon settings and staff invitations.
 
 ## Run it locally
 

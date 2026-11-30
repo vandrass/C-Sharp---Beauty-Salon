@@ -64,6 +64,11 @@
           />
         </div>
       </mat-tab>
+      <mat-tab label="Time off">
+        <div class="tab">
+          <app-time-off-editor [staffId]="m.id" [readonly]="!canManage() || m.isArchived" />
+        </div>
+      </mat-tab>
       <mat-tab label="Services">
         <div class="tab">
           <app-staff-services-editor

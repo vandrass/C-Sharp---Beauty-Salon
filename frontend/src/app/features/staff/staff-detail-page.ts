@@ -17,6 +17,7 @@ import { StaffApi } from './staff-api';
 import { StaffDialog, StaffDialogData } from './staff-dialog';
 import { StaffServicesEditor } from './staff-services-editor';
 import { StaffMember } from './staff.models';
+import { TimeOffEditor } from './time-off-editor';
 import { WorkingHoursEditor } from './working-hours-editor';
 
 @Component({
@@ -32,6 +33,7 @@ import { WorkingHoursEditor } from './working-hours-editor';
     MatProgressBarModule,
     WorkingHoursEditor,
     StaffServicesEditor,
+    TimeOffEditor,
   ],
   templateUrl: './staff-detail-page.html',
   styleUrl: './staff-detail-page.scss',

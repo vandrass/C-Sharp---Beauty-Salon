@@ -162,6 +162,10 @@ table.table {
   padding-top: 8px !important;
 }
 
+.form-fields > mat-form-field {
+  width: 100%;
+}
+
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;

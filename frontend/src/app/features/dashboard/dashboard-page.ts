@@ -32,6 +32,13 @@ export class DashboardPage {
 
   readonly ready: ReadyCard[] = [
     {
+      icon: 'calendar_month',
+      title: 'Calendar',
+      text: "Today's appointments per staff member, live. Click a free time to book.",
+      link: '/calendar',
+      action: 'Open calendar',
+    },
+    {
       icon: 'groups',
       title: 'Customers',
       text: 'Contact details, notes and search by name, phone or email.',
@@ -56,22 +63,16 @@ export class DashboardPage {
 
   readonly upcoming: RoadmapCard[] = [
     {
-      icon: 'calendar_month',
-      title: "Today's appointments",
-      text: 'Live calendar for the front desk.',
-      sprint: 'Sprint 3',
-    },
-    {
-      icon: 'groups',
-      title: 'Customers',
-      text: 'Profiles, visit history and notes.',
-      sprint: 'Sprint 2',
-    },
-    {
       icon: 'receipt_long',
-      title: 'Revenue today',
+      title: 'Billing',
       text: 'Invoices, payments and receipts.',
       sprint: 'Sprint 4',
+    },
+    {
+      icon: 'bar_chart',
+      title: 'Reports',
+      text: 'Revenue per day, service and staff member.',
+      sprint: 'Sprint 5',
     },
   ];
 }

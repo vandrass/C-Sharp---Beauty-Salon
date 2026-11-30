@@ -12,6 +12,8 @@ import { CustomersApi } from './customers-api';
 
 export interface CustomerDialogData {
   customer?: Customer;
+  /** Use `customer` only to prefill the form; save as a new customer. */
+  prefillOnly?: boolean;
 }
 
 /** Mirrors the domain rule: a customer needs a phone number or an email address. */
@@ -42,7 +44,7 @@ export class CustomerDialog {
   private readonly data = inject<CustomerDialogData>(MAT_DIALOG_DATA);
 
   readonly rules = CUSTOMER_RULES;
-  readonly isEdit = this.data.customer !== undefined;
+  readonly isEdit = this.data.customer !== undefined && !this.data.prefillOnly;
   readonly today = new Date().toISOString().slice(0, 10);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
@@ -85,7 +87,7 @@ export class CustomerDialog {
     this.saving.set(true);
     this.error.set(null);
     try {
-      const existing = this.data.customer;
+      const existing = this.isEdit ? this.data.customer : undefined;
       const saved = await firstValueFrom(
         existing
           ? this.api.update(existing.id, request, existing.version)

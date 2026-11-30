@@ -1,0 +1,128 @@
+<h2 mat-dialog-title>{{ moving ? 'Reschedule appointment' : 'New appointment' }}</h2>
+
+@if (loadingSlots()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Finding free times" />
+}
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content class="form-fields">
+    @if (moving) {
+      <p class="summary">
+        <strong>{{ moving.customerName }}</strong> · {{ moving.serviceName }} ({{
+          moving.durationMinutes | duration
+        }})<br />
+        <span class="muted">Currently {{ hhmm(moving.start) }} with {{ moving.staffName }}</span>
+      </p>
+    } @else {
+      <div class="customer-row">
+        <mat-form-field appearance="outline" class="grow">
+          <mat-label>Customer</mat-label>
+          <mat-icon matPrefix>person_search</mat-icon>
+          <input
+            matInput
+            formControlName="customer"
+            [matAutocomplete]="customers"
+            placeholder="Name or phone"
+            cdkFocusInitial
+          />
+          <mat-autocomplete #customers="matAutocomplete" [displayWith]="displayCustomer">
+            @for (c of customerOptions(); track c.id) {
+              <mat-option [value]="c">
+                {{ c.fullName }}
+                <span class="muted option-meta">{{ c.phone | phone }}</span>
+              </mat-option>
+            }
+          </mat-autocomplete>
+          @if (form.controls.customer.touched && !customer()) {
+            <mat-error>Choose a customer from the list</mat-error>
+          }
+        </mat-form-field>
+        <button mat-stroked-button type="button" (click)="newCustomer()" class="new-customer">
+          <mat-icon>person_add</mat-icon> New
+        </button>
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Service</mat-label>
+        <mat-select formControlName="serviceId" required>
+          @for (s of services(); track s.id) {
+            <mat-option [value]="s.id">
+              {{ s.name }} · {{ s.durationMinutes | duration }} · {{ s.price | currency: currency }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Date</mat-label>
+        <input matInput type="date" formControlName="date" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Staff</mat-label>
+        <mat-select formControlName="staffMemberId">
+          <mat-option value="">Anyone available</mat-option>
+          @for (s of availability(); track s.staffMemberId) {
+            <mat-option [value]="s.staffMemberId">{{ s.staffName }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <section class="slots" aria-label="Free times">
+      @if (!selectedService() && !moving) {
+        <p class="muted">Choose a service to see free times.</p>
+      } @else if (noSlots()) {
+        <p class="muted">No free times on this day. Try another date or staff member.</p>
+      } @else {
+        @if (requestedTimeUnavailable()) {
+          <p class="form-error">That time isn't free. Pick one of these:</p>
+        }
+        @for (group of visibleSlots(); track group.staffMemberId) {
+          @if (group.slots.length > 0) {
+            <div class="slots__group">
+              <div class="slots__staff">
+                <span class="dot" [style.background]="group.calendarColor"></span>
+                {{ group.staffName }}
+              </div>
+              <mat-chip-listbox [attr.aria-label]="'Free times with ' + group.staffName">
+                @for (time of group.slots; track time) {
+                  <mat-chip-option
+                    [selected]="isSelected(group.staffMemberId, time)"
+                    (click)="select(group.staffMemberId, time)"
+                    >{{ hhmm(time) }}</mat-chip-option
+                  >
+                }
+              </mat-chip-listbox>
+            </div>
+          }
+        }
+      }
+    </section>
+
+    @if (!moving) {
+      <mat-form-field appearance="outline">
+        <mat-label>Notes (optional)</mat-label>
+        <textarea matInput formControlName="notes" rows="2" maxlength="1000"></textarea>
+      </mat-form-field>
+    }
+
+    @if (error(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="!selection() || saving()">
+      @if (saving()) {
+        Saving…
+      } @else if (selection(); as s) {
+        {{ moving ? 'Move to' : 'Book' }} {{ hhmm(s.time) }}
+      } @else {
+        {{ moving ? 'Move' : 'Book' }}
+      }
+    </button>
+  </mat-dialog-actions>
+</form>
