@@ -20,7 +20,7 @@ COPY src/ src/
 RUN dotnet publish src/BeautySalon.Api/BeautySalon.Api.csproj -c Release -o /app --no-restore
 
 # ---------- 3. Runtime image ----------
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 WORKDIR /app
 ENV ASPNETCORE_HTTP_PORTS=8080 \
     ASPNETCORE_FORWARDEDHEADERS_ENABLED=true \
