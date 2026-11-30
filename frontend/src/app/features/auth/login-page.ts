@@ -9,6 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { SalonSettings } from '../../core/salon-settings';
 import { errorMessage } from '../../core/http/problem';
 
 @Component({
@@ -30,6 +31,7 @@ import { errorMessage } from '../../core/http/problem';
 export class LoginPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly salon = inject(SalonSettings);
 
   /** Bound from the `?returnUrl=` query parameter. */
   readonly returnUrl = input<string>();
@@ -53,6 +55,7 @@ export class LoginPage {
     this.error.set(null);
     try {
       await this.auth.login(this.form.getRawValue());
+      void this.salon.load();
       const target = this.returnUrl();
       // Only follow local paths, never absolute URLs (open-redirect protection).
       await this.router.navigateByUrl(

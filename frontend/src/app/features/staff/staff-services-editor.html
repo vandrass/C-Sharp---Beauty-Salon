@@ -21,7 +21,7 @@
         >
           <span class="name">{{ s.name }}</span>
           <span class="muted meta"
-            >{{ s.durationMinutes | duration }} · {{ s.price | currency: currency }}</span
+            >{{ s.durationMinutes | duration }} · {{ s.price | currency: currency() }}</span
           >
         </mat-checkbox>
       </li>

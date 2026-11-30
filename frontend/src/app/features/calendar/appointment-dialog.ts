@@ -1,3 +1,4 @@
+import { SalonSettings } from '../../core/salon-settings';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -12,11 +13,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Observable, firstValueFrom } from 'rxjs';
+import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { BillingApi } from '../billing/billing-api';
 import { errorMessage } from '../../core/http/problem';
 import { DurationPipe } from '../../shared/duration.pipe';
 import { PhonePipe } from '../../shared/phone.pipe';
-import { SALON_CURRENCY } from '../../shared/settings';
 import { CalendarApi, StatusAction } from './calendar-api';
 import { Appointment, STATUS_LABELS } from './calendar.models';
 import { BookingDialog, BookingDialogData } from './booking-dialog';
@@ -46,9 +48,12 @@ export class AppointmentDialog {
   private readonly dialog = inject(MatDialog);
   private readonly dialogRef = inject<MatDialogRef<AppointmentDialog, boolean>>(MatDialogRef);
 
+  private readonly billing = inject(BillingApi);
+  private readonly router = inject(Router);
   readonly appointment = signal(inject<Appointment>(MAT_DIALOG_DATA));
+  readonly canBill = inject(AuthService).canBill;
   readonly canManage = inject(AuthService).canManageSchedule;
-  readonly currency = SALON_CURRENCY;
+  readonly currency = inject(SalonSettings).currency;
   readonly labels = STATUS_LABELS;
   readonly hhmm = hhmm;
   readonly asDate = asDate;
@@ -90,6 +95,29 @@ export class AppointmentDialog {
           this.changed = true;
         }
       });
+  }
+
+  /** Draft invoice with every completed, not yet invoiced appointment of this customer on that day. */
+  async createInvoice(): Promise<void> {
+    const a = this.appointment();
+    this.busy.set(true);
+    this.error.set(null);
+    try {
+      const billable = await firstValueFrom(this.billing.billable(a.customerId, a.date));
+      const ids = billable.some((b) => b.id === a.id) ? billable.map((b) => b.id) : [a.id];
+      const invoice = await firstValueFrom(this.billing.create(ids));
+      this.dialogRef.close(true);
+      await this.router.navigate(['/billing', invoice.id]);
+    } catch (e) {
+      this.error.set(errorMessage(e));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  openInvoice(): void {
+    this.dialogRef.close(this.changed);
+    void this.router.navigate(['/billing', this.appointment().invoiceId]);
   }
 
   close(): void {

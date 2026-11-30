@@ -1,3 +1,4 @@
+import { SalonSettings } from '../../core/salon-settings';
 import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -31,7 +32,6 @@ import {
 import { errorMessage } from '../../core/http/problem';
 import { DurationPipe } from '../../shared/duration.pipe';
 import { PhonePipe } from '../../shared/phone.pipe';
-import { SALON_CURRENCY } from '../../shared/settings';
 import { CustomerDialog, CustomerDialogData } from '../customers/customer-dialog';
 import { Customer } from '../customers/customer.models';
 import { CustomersApi } from '../customers/customers-api';
@@ -84,7 +84,7 @@ export class BookingDialog {
   private readonly dialogRef = inject<MatDialogRef<BookingDialog, Appointment>>(MatDialogRef);
   readonly data = inject<BookingDialogData>(MAT_DIALOG_DATA);
 
-  readonly currency = SALON_CURRENCY;
+  readonly currency = inject(SalonSettings).currency;
   readonly hhmm = hhmm;
   readonly moving = this.data.appointment;
   readonly services = toSignal(inject(ServicesApi).list(), { initialValue: [] as SalonService[] });

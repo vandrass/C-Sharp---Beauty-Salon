@@ -34,6 +34,19 @@
           </a>
         }
       }
+      @if (canManageSettings()) {
+        <a
+          mat-list-item
+          [routerLink]="settingsNav.link"
+          routerLinkActive
+          #settingsActive="routerLinkActive"
+          [activated]="settingsActive.isActive"
+          (click)="closeOnMobile()"
+        >
+          <mat-icon matListItemIcon>{{ settingsNav.icon }}</mat-icon>
+          <span matListItemTitle>{{ settingsNav.label }}</span>
+        </a>
+      }
     </mat-nav-list>
   </mat-sidenav>
 

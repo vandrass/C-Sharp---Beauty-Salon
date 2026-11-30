@@ -1,3 +1,4 @@
+import { SalonSettings } from '../../core/salon-settings';
 import { CurrencyPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -16,7 +17,6 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { firstValueFrom } from 'rxjs';
 import { errorMessage } from '../../core/http/problem';
 import { DurationPipe } from '../../shared/duration.pipe';
-import { SALON_CURRENCY } from '../../shared/settings';
 import { SalonService } from '../services/service.models';
 import { ServicesApi } from '../services/services-api';
 import { StaffApi } from './staff-api';
@@ -38,7 +38,7 @@ export class StaffServicesEditor {
   readonly readonly = input(false);
   readonly saved = output<StaffMember>();
 
-  readonly currency = SALON_CURRENCY;
+  readonly currency = inject(SalonSettings).currency;
   readonly services = toSignal(inject(ServicesApi).list(), { initialValue: [] as SalonService[] });
   readonly selected = signal<ReadonlySet<string>>(new Set());
   readonly saving = signal(false);

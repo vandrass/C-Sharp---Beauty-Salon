@@ -1,0 +1,81 @@
+export type InvoiceStatus = 'Draft' | 'Issued' | 'Void';
+export type PaymentStatus = 'Unpaid' | 'PartiallyPaid' | 'Paid';
+export type DiscountType = 'None' | 'Percent' | 'Amount';
+export type PaymentMethod = 'Cash' | 'Card' | 'BankTransfer' | 'Other';
+
+export interface InvoiceSummary {
+  id: string;
+  number: string | null;
+  status: InvoiceStatus;
+  paymentStatus: PaymentStatus;
+  customerId: string;
+  customerName: string;
+  issueDate: string | null;
+  total: number;
+  paidAmount: number;
+  balance: number;
+  currency: string;
+  createdAt: string;
+}
+
+export interface InvoiceLine {
+  id: string;
+  appointmentId: string | null;
+  description: string;
+  serviceDate: string | null;
+  staffName: string | null;
+  quantity: number;
+  unitPrice: number;
+  amount: number;
+}
+
+export interface Payment {
+  id: string;
+  method: PaymentMethod;
+  amount: number;
+  reference: string | null;
+  paidAt: string;
+}
+
+export interface Invoice extends InvoiceSummary {
+  customerPhone: string | null;
+  customerEmail: string | null;
+  pricesIncludeTax: boolean;
+  taxPercent: number;
+  discountType: DiscountType;
+  discountValue: number;
+  subtotal: number;
+  discountAmount: number;
+  netAmount: number;
+  taxAmount: number;
+  issuedAt: string | null;
+  voidReason: string | null;
+  lines: InvoiceLine[];
+  payments: Payment[];
+  version: number;
+}
+
+export const PAYMENT_METHODS: { value: PaymentMethod; label: string; icon: string }[] = [
+  { value: 'Cash', label: 'Cash', icon: 'payments' },
+  { value: 'Card', label: 'Card', icon: 'credit_card' },
+  { value: 'BankTransfer', label: 'Bank transfer', icon: 'account_balance' },
+  { value: 'Other', label: 'Other', icon: 'more_horiz' },
+];
+
+export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  Unpaid: 'Unpaid',
+  PartiallyPaid: 'Partly paid',
+  Paid: 'Paid',
+};
+
+/** One label for the list: drafts and voids by status, issued invoices by payment state. */
+export function invoiceState(i: Pick<InvoiceSummary, 'status' | 'paymentStatus'>): {
+  label: string;
+  tone: 'draft' | 'open' | 'partial' | 'paid' | 'void';
+} {
+  if (i.status === 'Draft') return { label: 'Draft', tone: 'draft' };
+  if (i.status === 'Void') return { label: 'Void', tone: 'void' };
+  if (i.paymentStatus === 'Paid') return { label: 'Paid', tone: 'paid' };
+  if (i.paymentStatus === 'PartiallyPaid') return { label: 'Partly paid', tone: 'partial' };
+  return { label: 'Unpaid', tone: 'open' };
+}

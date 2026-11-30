@@ -74,9 +74,12 @@ export class Shell {
     { label: 'Customers', icon: 'groups', link: '/customers' },
     { label: 'Staff', icon: 'badge', link: '/staff' },
     { label: 'Services', icon: 'spa', link: '/services' },
-    { label: 'Billing', icon: 'receipt_long', link: '/billing', comingSoon: true },
+    { label: 'Billing', icon: 'receipt_long', link: '/billing' },
     { label: 'Reports', icon: 'bar_chart', link: '/reports', comingSoon: true },
   ];
+
+  readonly settingsNav: NavItem = { label: 'Settings', icon: 'settings', link: '/settings' };
+  readonly canManageSettings = this.auth.canManageSettings;
 
   closeOnMobile(): void {
     if (!this.isDesktop()) {

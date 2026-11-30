@@ -16,6 +16,9 @@ export class AuthService {
   readonly isAuthenticated = computed(() => this.user() !== null);
   readonly canManageCatalog = computed(() => this.hasAnyRole('Owner', 'Manager'));
   readonly canManageSchedule = computed(() => this.hasAnyRole('Owner', 'Manager', 'Receptionist'));
+  readonly canBill = computed(() => this.hasAnyRole('Owner', 'Manager', 'Receptionist'));
+  readonly canVoidInvoices = computed(() => this.hasAnyRole('Owner', 'Manager'));
+  readonly canManageSettings = computed(() => this.hasAnyRole('Owner', 'Manager'));
 
   /** Called once at startup: restores the session if the auth cookie is still valid. */
   async restoreSession(): Promise<void> {
