@@ -24,7 +24,9 @@ Working with Claude Code: [docs/claude-code.md](docs/claude-code.md)
   cancel/no-show, time off; double-booking prevented by PostgreSQL exclusion constraints.
 - **Sprint 4, billing** ✅ invoices from completed appointments, discounts, effective-dated VAT, gapless numbers,
   payments and PDF receipts; salon settings.
-- **Next, Sprint 5:** email (receipts, staff invitations, password reset), refunds, end-to-end tests in CI.
+- **Sprint 5, email and quality** ✅ emailed receipts, staff invitations, password reset, refunds, Hebrew PDF font,
+  Playwright end-to-end tests in CI.
+- **Next, Sprint 6:** reports and dashboard, customer data export/anonymize, stylist "my day".
 
 ## Run it locally
 

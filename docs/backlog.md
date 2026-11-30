@@ -7,7 +7,7 @@ Roles: **Owner**, **Manager**, **Receptionist**, **Staff** (stylist / technician
 
 ---
 
-## Release plan (updated after Sprint 4)
+## Release plan (updated after Sprint 5)
 
 | Sprint | Goal |
 |---|---|
@@ -51,12 +51,19 @@ Playwright E2E in CI, generated API client, Hebrew PDF font.
 
 ---
 
+## Sprint 5: Email and quality ✅ done (see [sprint notes](sprints/sprint-5.md))
+
+Done: E1-1, E1-2 reset, E5-4 email, E5-5, Playwright E2E in CI, Hebrew PDF font. Moved: generated API client →
+technical backlog.
+
+---
+
 ## Epic E1: Identity and settings
 
-- **E1-1** As an owner, I want to invite staff members by email with a role, so they get their own accounts. *(5)*
+- **E1-1** As an owner, I want to invite staff members by email with a role, so they get their own accounts. *(5)* ✅
   - Given I invite `anna@salon.com` as Receptionist, an invitation email is sent (Mailpit locally) and the link
     lets her set a password.
-- **E1-2** As a user, I want to change my password and reset it if I forget it. *(3)*
+- **E1-2** As a user, I want to change my password and reset it if I forget it. *(3)* ✅
 - **E1-3** As an owner, I want to edit the salon profile (name, address, phone, logo, time zone, currency). *(3)* ✅
 - **E1-4** As an owner, I want to set the VAT rate with a "valid from" date, so past invoices keep their old rate. *(3)* ✅
 
@@ -91,8 +98,8 @@ Playwright E2E in CI, generated API client, Hebrew PDF font.
   - Invoice lines keep the service name, price and VAT rate at the time of sale.
 - **E5-2** As a receptionist, I want to apply a discount (percent or amount) to an invoice. *(3)* ✅
 - **E5-3** As a receptionist, I want to record a payment (cash, card, PayPal sandbox). *(5)* ✅
-- **E5-4** As a customer, I want to receive a PDF receipt by email. *(5)* (PDF download ✅, email → Sprint 5)
-- **E5-5** As an owner, I want to refund a payment fully or partly. *(3)*
+- **E5-4** As a customer, I want to receive a PDF receipt by email. *(5)* ✅
+- **E5-5** As an owner, I want to refund a payment fully or partly. *(3)* ✅
 
 ## Epic E6: Reports (Sprint 6)
 
@@ -140,10 +147,8 @@ no-double-booking constraints.
 
 ## Technical backlog
 
-- Generate the Angular API client from the OpenAPI document (instead of hand-written services) → Sprint 4
-- Playwright end-to-end tests in CI against the Docker image (high priority)
+- Generate the Angular API client from the OpenAPI document (instead of hand-written services); before Sprint 8
 - Drag-and-drop rescheduling in the calendar
 - OpenTelemetry tracing + free Grafana Cloud / Sentry error tracking
 - Self-host fonts (no Google Fonts requests) for privacy
-- Hebrew-capable font in PDF receipts (Noto Sans Hebrew) → Sprint 5
 - Audit log (who changed what)

@@ -26,6 +26,11 @@ tag v1.2.3   ──► CI ──► same image                                  
    | `Seed__MigrateOnStartup` | `true` | `true` |
    | `Seed__DemoData` | `true` | `false` |
    | `Seed__OwnerEmail` / `Seed__OwnerPassword` | your test owner | the real owner (change the password after first login) |
+   | `App__PublicUrl` | staging URL | production URL (used in email links) |
+   | `Email__Mode` | `Smtp` (or `Disabled`) | `Smtp` |
+   | `Email__FromAddress` / `Email__FromName` | sender | sender |
+   | `Email__Smtp__Host` / `__Port` / `__UseStartTls` | SMTP provider (e.g. a free Brevo/Mailtrap plan) | same |
+   | `Email__Smtp__Username` / `Email__Smtp__Password` | **secret** | **secret** |
 
    Copy each service's **Deploy Hook** URL.
 4. **GitHub environment secrets/variables**
