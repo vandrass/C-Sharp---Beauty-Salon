@@ -36,8 +36,15 @@ services:
       Seed__DemoData: "true"
       Seed__OwnerEmail: owner@salon.local
       Seed__OwnerPassword: ChangeMe-Dev-123
+      # Local/E2E runs sign in many times a minute; production keeps the default of 10.
+      RateLimiting__LoginPermitLimit: "100"
     ports:
       - "8080:8080"
+    healthcheck:
+      # The aspnet image has no curl; bash's /dev/tcp is enough to see the port is up.
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /health/ready HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q \" 200 \" <&3'"]
+      interval: 5s
+      retries: 30
 
 volumes:
   pgdata:

@@ -5,6 +5,7 @@ export interface CurrentUser {
   email: string;
   displayName: string;
   roles: Role[];
+  staffMemberId?: string | null;
 }
 
 export interface LoginRequest {

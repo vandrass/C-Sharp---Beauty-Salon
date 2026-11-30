@@ -9,6 +9,25 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage),
   },
   {
+    path: 'forgot-password',
+    canActivate: [anonymousGuard],
+    title: 'Forgot password · Beauty Salon',
+    loadComponent: () =>
+      import('./features/auth/forgot-password-page').then((m) => m.ForgotPasswordPage),
+  },
+  {
+    path: 'reset-password',
+    title: 'Reset password · Beauty Salon',
+    data: { mode: 'reset' },
+    loadComponent: () => import('./features/auth/set-password-page').then((m) => m.SetPasswordPage),
+  },
+  {
+    path: 'accept-invite',
+    title: 'Accept invitation · Beauty Salon',
+    data: { mode: 'invite' },
+    loadComponent: () => import('./features/auth/set-password-page').then((m) => m.SetPasswordPage),
+  },
+  {
     path: '',
     canActivate: [authGuard],
     loadComponent: () => import('./layout/shell').then((m) => m.Shell),

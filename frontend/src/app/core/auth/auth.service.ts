@@ -18,6 +18,8 @@ export class AuthService {
   readonly canManageSchedule = computed(() => this.hasAnyRole('Owner', 'Manager', 'Receptionist'));
   readonly canBill = computed(() => this.hasAnyRole('Owner', 'Manager', 'Receptionist'));
   readonly canVoidInvoices = computed(() => this.hasAnyRole('Owner', 'Manager'));
+  readonly canRefund = computed(() => this.hasAnyRole('Owner', 'Manager'));
+  readonly isOwner = computed(() => this.hasAnyRole('Owner'));
   readonly canManageSettings = computed(() => this.hasAnyRole('Owner', 'Manager'));
 
   /** Called once at startup: restores the session if the auth cookie is still valid. */
@@ -31,6 +33,15 @@ export class AuthService {
 
   async login(request: LoginRequest): Promise<CurrentUser> {
     const user = await firstValueFrom(this.http.post<CurrentUser>('/api/auth/login', request));
+    this.user.set(user);
+    return user;
+  }
+
+  /** Signs in by accepting a staff invitation (sets the first password). */
+  async acceptInvitation(email: string, token: string, password: string): Promise<CurrentUser> {
+    const user = await firstValueFrom(
+      this.http.post<CurrentUser>('/api/auth/accept-invite', { email, token, password }),
+    );
     this.user.set(user);
     return user;
   }

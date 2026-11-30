@@ -1,5 +1,5 @@
 export type InvoiceStatus = 'Draft' | 'Issued' | 'Void';
-export type PaymentStatus = 'Unpaid' | 'PartiallyPaid' | 'Paid';
+export type PaymentStatus = 'Unpaid' | 'PartiallyPaid' | 'Paid' | 'Refunded';
 export type DiscountType = 'None' | 'Percent' | 'Amount';
 export type PaymentMethod = 'Cash' | 'Card' | 'BankTransfer' | 'Other';
 
@@ -37,6 +37,14 @@ export interface Payment {
   paidAt: string;
 }
 
+export interface Refund {
+  id: string;
+  method: PaymentMethod;
+  amount: number;
+  reason: string;
+  refundedAt: string;
+}
+
 export interface Invoice extends InvoiceSummary {
   customerPhone: string | null;
   customerEmail: string | null;
@@ -52,6 +60,9 @@ export interface Invoice extends InvoiceSummary {
   voidReason: string | null;
   lines: InvoiceLine[];
   payments: Payment[];
+  refunds: Refund[];
+  refundedAmount: number;
+  refundableAmount: number;
   version: number;
 }
 
@@ -66,15 +77,17 @@ export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   Unpaid: 'Unpaid',
   PartiallyPaid: 'Partly paid',
   Paid: 'Paid',
+  Refunded: 'Refunded',
 };
 
 /** One label for the list: drafts and voids by status, issued invoices by payment state. */
 export function invoiceState(i: Pick<InvoiceSummary, 'status' | 'paymentStatus'>): {
   label: string;
-  tone: 'draft' | 'open' | 'partial' | 'paid' | 'void';
+  tone: 'draft' | 'open' | 'partial' | 'paid' | 'void' | 'refunded';
 } {
   if (i.status === 'Draft') return { label: 'Draft', tone: 'draft' };
   if (i.status === 'Void') return { label: 'Void', tone: 'void' };
+  if (i.paymentStatus === 'Refunded') return { label: 'Refunded', tone: 'refunded' };
   if (i.paymentStatus === 'Paid') return { label: 'Paid', tone: 'paid' };
   if (i.paymentStatus === 'PartiallyPaid') return { label: 'Partly paid', tone: 'partial' };
   return { label: 'Unpaid', tone: 'open' };

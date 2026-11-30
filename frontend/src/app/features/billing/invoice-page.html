@@ -25,6 +25,9 @@
           ><mat-icon>picture_as_pdf</mat-icon> PDF</a
         >
       }
+      @if (i.status === 'Issued' && canBill()) {
+        <button mat-stroked-button (click)="startEmail()"><mat-icon>mail</mat-icon> Email</button>
+      }
       @if (canPay()) {
         <button mat-flat-button (click)="pay()">
           <mat-icon>payments</mat-icon> Record payment
@@ -43,6 +46,19 @@
 
   @if (error(); as message) {
     <p class="form-error banner" role="alert">{{ message }}</p>
+  }
+
+  @if (emailing()) {
+    <mat-card appearance="outlined" class="email-bar">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Send receipt to</mat-label>
+        <input matInput type="email" [(ngModel)]="emailTo" (keydown.enter)="sendEmail()" />
+      </mat-form-field>
+      <button mat-button (click)="emailing.set(false)">Cancel</button>
+      <button mat-flat-button (click)="sendEmail()" [disabled]="busy() || !emailTo.trim()">
+        <mat-icon>send</mat-icon> Send
+      </button>
+    </mat-card>
   }
 
   @if (i.status === 'Draft') {
@@ -109,6 +125,10 @@
           <dd>{{ i.paidAmount | currency: i.currency }}</dd>
           <dt class="balance">Balance</dt>
           <dd class="balance">{{ i.balance | currency: i.currency }}</dd>
+          @if (i.refundedAmount > 0) {
+            <dt class="refunded">Refunded</dt>
+            <dd class="refunded">−{{ i.refundedAmount | currency: i.currency }}</dd>
+          }
         }
       </dl>
     </mat-card>
@@ -167,11 +187,27 @@
                 <strong>{{ p.amount | currency: i.currency }}</strong>
               </li>
             }
+            @for (r of i.refunds; track r.id) {
+              <li class="refund">
+                <span>
+                  Refund · {{ methodLabel[r.method] }}
+                  <span class="muted"
+                    >{{ r.refundedAt | date: 'd MMM, HH:mm' }} · {{ r.reason }}</span
+                  >
+                </span>
+                <strong>−{{ r.amount | currency: i.currency }}</strong>
+              </li>
+            }
           </ul>
+          @if (canRefund() && i.status === 'Issued' && i.refundableAmount > 0) {
+            <button mat-button class="danger-text" (click)="refund()">
+              <mat-icon>undo</mat-icon> Refund…
+            </button>
+          }
         </mat-card>
       }
 
-      @if (canVoid() && i.status === 'Issued' && i.payments.length === 0) {
+      @if (canVoid() && i.status === 'Issued' && i.refundableAmount === 0) {
         <mat-card appearance="outlined" class="panel">
           @if (voiding()) {
             <mat-form-field appearance="outline" subscriptSizing="dynamic">

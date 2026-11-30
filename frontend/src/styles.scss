@@ -153,6 +153,11 @@ table.table .num {
   color: color-mix(in srgb, #2e7d32 80%, var(--mat-sys-on-surface));
 }
 
+.pill--refunded {
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-error);
+}
+
 .pill--void {
   background: var(--mat-sys-surface-container);
   color: var(--mat-sys-on-surface-variant);
