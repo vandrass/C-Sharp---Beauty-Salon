@@ -1,0 +1,50 @@
+.customer-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+
+  .grow {
+    flex: 1;
+  }
+
+  .new-customer {
+    margin-top: 8px;
+    height: 40px;
+  }
+}
+
+.option-meta {
+  margin-left: 8px;
+}
+
+.summary {
+  margin: 0 0 12px;
+}
+
+.slots {
+  margin: 0 0 12px;
+  max-height: 280px;
+  overflow-y: auto;
+
+  p {
+    margin: 4px 0 8px;
+  }
+}
+
+.slots__group + .slots__group {
+  margin-top: 12px;
+}
+
+.slots__staff {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--mat-sys-title-small);
+  margin-bottom: 4px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}

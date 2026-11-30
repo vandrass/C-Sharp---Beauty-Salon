@@ -1,0 +1,33 @@
+<header class="page-header">
+  <div>
+    <h1>Welcome, {{ user()?.displayName }}</h1>
+    <p class="muted">Here's what you can do so far.</p>
+  </div>
+</header>
+
+<section class="cards" aria-label="Overview">
+  @for (card of ready; track card.title) {
+    <mat-card appearance="outlined" class="cards__item cards__item--ready">
+      <mat-card-header>
+        <mat-icon mat-card-avatar aria-hidden="true">{{ card.icon }}</mat-icon>
+        <mat-card-title>{{ card.title }}</mat-card-title>
+        <mat-card-subtitle>Ready</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>{{ card.text }}</mat-card-content>
+      <mat-card-actions>
+        <a mat-button [routerLink]="card.link">{{ card.action }}</a>
+      </mat-card-actions>
+    </mat-card>
+  }
+
+  @for (card of upcoming; track card.title) {
+    <mat-card appearance="outlined" class="cards__item">
+      <mat-card-header>
+        <mat-icon mat-card-avatar aria-hidden="true">{{ card.icon }}</mat-icon>
+        <mat-card-title>{{ card.title }}</mat-card-title>
+        <mat-card-subtitle>Planned · {{ card.sprint }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>{{ card.text }}</mat-card-content>
+    </mat-card>
+  }
+</section>

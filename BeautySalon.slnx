@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BeautySalon.Api/BeautySalon.Api.csproj" />
+    <Project Path="src/BeautySalon.Domain/BeautySalon.Domain.csproj" />
+    <Project Path="src/BeautySalon.Infrastructure/BeautySalon.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BeautySalon.ArchitectureTests/BeautySalon.ArchitectureTests.csproj" />
+    <Project Path="tests/BeautySalon.IntegrationTests/BeautySalon.IntegrationTests.csproj" />
+    <Project Path="tests/BeautySalon.UnitTests/BeautySalon.UnitTests.csproj" />
+  </Folder>
+</Solution>

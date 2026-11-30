@@ -1,0 +1,129 @@
+using BeautySalon.Domain.Catalog;
+using BeautySalon.Domain.Common;
+using BeautySalon.Domain.Customers;
+using BeautySalon.Domain.Staff;
+
+namespace BeautySalon.Domain.Scheduling;
+
+/// <summary>
+/// One service for one customer with one staff member at a time.
+/// Service name, duration and price are copied at booking time so later catalog changes don't rewrite history.
+/// </summary>
+public sealed class Appointment : Entity
+{
+    public const int NotesMaxLength = 1000;
+    public const int CancelReasonMaxLength = 200;
+
+    private Appointment() { } // EF Core
+
+    public Guid CustomerId { get; private set; }
+    public Guid StaffMemberId { get; private set; }
+    public Guid ServiceId { get; private set; }
+
+    public string ServiceName { get; private set; } = string.Empty;
+    public int DurationMinutes { get; private set; }
+    public decimal Price { get; private set; }
+
+    public DateTimeOffset StartsAt { get; private set; }
+    public DateTimeOffset EndsAt { get; private set; }
+    public AppointmentStatus Status { get; private set; }
+    public string? Notes { get; private set; }
+
+    public DateTimeOffset CreatedAt { get; private set; }
+    public DateTimeOffset UpdatedAt { get; private set; }
+    public DateTimeOffset? CancelledAt { get; private set; }
+    public string? CancelReason { get; private set; }
+
+    /// <summary>Books an appointment. Working-hours and time-off rules are checked by <see cref="BookingRules"/>.</summary>
+    public static Appointment Book(Customer customer, StaffMember staff, Service service, DateTimeOffset startsAt, string? notes, TimeProvider clock)
+    {
+        ArgumentNullException.ThrowIfNull(customer);
+        ArgumentNullException.ThrowIfNull(staff);
+        ArgumentNullException.ThrowIfNull(service);
+        ArgumentNullException.ThrowIfNull(clock);
+
+        var now = clock.GetUtcNow();
+        var appointment = new Appointment
+        {
+            CustomerId = customer.Id,
+            StaffMemberId = staff.Id,
+            ServiceId = service.Id,
+            ServiceName = service.Name,
+            DurationMinutes = service.DurationMinutes,
+            Price = service.Price,
+            StartsAt = startsAt.ToUniversalTime(),
+            EndsAt = startsAt.ToUniversalTime().AddMinutes(service.DurationMinutes),
+            Status = AppointmentStatus.Booked,
+            Notes = Guard.OptionalText(notes, NotesMaxLength, "appointment.notes", "Notes"),
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+        return appointment;
+    }
+
+    /// <summary>Moves the appointment to another time and/or staff member (only while booked).</summary>
+    public void Reschedule(StaffMember staff, DateTimeOffset startsAt, TimeProvider clock)
+    {
+        ArgumentNullException.ThrowIfNull(staff);
+        ArgumentNullException.ThrowIfNull(clock);
+        EnsureStatus("reschedule", AppointmentStatus.Booked);
+
+        StaffMemberId = staff.Id;
+        StartsAt = startsAt.ToUniversalTime();
+        EndsAt = StartsAt.AddMinutes(DurationMinutes);
+        UpdatedAt = clock.GetUtcNow();
+    }
+
+    public void UpdateNotes(string? notes, TimeProvider clock)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        Notes = Guard.OptionalText(notes, NotesMaxLength, "appointment.notes", "Notes");
+        UpdatedAt = clock.GetUtcNow();
+    }
+
+    public void CheckIn(TimeProvider clock) => Transition("check in", AppointmentStatus.CheckedIn, clock, AppointmentStatus.Booked);
+
+    public void Complete(TimeProvider clock) =>
+        Transition("complete", AppointmentStatus.Completed, clock, AppointmentStatus.Booked, AppointmentStatus.CheckedIn);
+
+    public void MarkNoShow(TimeProvider clock)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        if (clock.GetUtcNow() < StartsAt)
+        {
+            throw new DomainException("appointment.not_started", "A no-show can only be recorded after the start time.");
+        }
+
+        Transition("mark as no-show", AppointmentStatus.NoShow, clock, AppointmentStatus.Booked);
+    }
+
+    public void Cancel(string? reason, TimeProvider clock)
+    {
+        Transition("cancel", AppointmentStatus.Cancelled, clock, AppointmentStatus.Booked, AppointmentStatus.CheckedIn);
+        CancelledAt = UpdatedAt;
+        CancelReason = Guard.OptionalText(reason, CancelReasonMaxLength, "appointment.cancel_reason", "Reason");
+    }
+
+    private void Transition(string action, AppointmentStatus to, TimeProvider clock, params AppointmentStatus[] allowedFrom)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        EnsureStatus(action, allowedFrom);
+        Status = to;
+        UpdatedAt = clock.GetUtcNow();
+    }
+
+    private void EnsureStatus(string action, params AppointmentStatus[] allowed)
+    {
+        if (!allowed.Contains(Status))
+        {
+            throw new DomainException("appointment.invalid_status", $"Cannot {action} an appointment that is {Describe(Status)}.");
+        }
+    }
+
+    private static string Describe(AppointmentStatus status) => status switch
+    {
+        AppointmentStatus.CheckedIn => "checked in",
+        AppointmentStatus.NoShow => "marked as no-show",
+        _ => status.ToString().ToLowerInvariant(),
+    };
+}

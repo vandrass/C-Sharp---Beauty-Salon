@@ -1,0 +1,55 @@
+# ---- .NET / Visual Studio ----
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userprefs
+*.DotSettings.user
+TestResults/
+*.trx
+coverage/
+*.coverage
+*.coveragexml
+packages/
+!**/packages/build/
+artifacts/
+publish/
+
+# ---- Rider / VS Code ----
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# ---- Node / Angular ----
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+pnpm-debug.log*
+.pnpm-store/
+
+# ---- Secrets / local config ----
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+*.pfx
+*.pem
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+
+# ---- Legacy app output (generated reports contain customer data) ----
+legacy/Reports/**/*.pdf
+legacy/**/GPUCache/
+legacy/**/debug.log
+
+# Angular build copied into the API at publish time
+src/BeautySalon.Api/wwwroot/
+
+# Claude Code personal settings
+.claude/settings.local.json

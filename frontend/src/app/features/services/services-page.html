@@ -1,0 +1,131 @@
+<header class="page-header">
+  <div>
+    <h1>Services</h1>
+    <p class="muted">What the salon offers, how long it takes and what it costs.</p>
+  </div>
+  @if (canManage()) {
+    <button mat-flat-button (click)="openDialog()">
+      <mat-icon>add</mat-icon>
+      New service
+    </button>
+  }
+</header>
+
+<div class="filters">
+  <mat-form-field appearance="outline" class="filters__search" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <mat-label>Search services</mat-label>
+    <input matInput [ngModel]="search()" (ngModelChange)="search.set($event)" />
+    @if (search()) {
+      <button mat-icon-button matSuffix (click)="search.set('')" aria-label="Clear search">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
+  <mat-slide-toggle [checked]="includeArchived()" (change)="includeArchived.set($event.checked)">
+    Show archived
+  </mat-slide-toggle>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading services" />
+}
+
+@if (loadError(); as message) {
+  <mat-card appearance="outlined" class="state state--error" role="alert">
+    <mat-icon>error</mat-icon>
+    <span>{{ message }}</span>
+    <button mat-button (click)="refresh()">Retry</button>
+  </mat-card>
+} @else if (!loading() && services().length === 0) {
+  <mat-card appearance="outlined" class="state">
+    <mat-icon>spa</mat-icon>
+    <span>{{ search() ? 'No services match your search.' : 'No services yet.' }}</span>
+    @if (canManage() && !search()) {
+      <button mat-button (click)="openDialog()">Add the first one</button>
+    }
+  </mat-card>
+} @else if (isWide()) {
+  <table mat-table [dataSource]="services()" class="table">
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef>Name</th>
+      <td mat-cell *matCellDef="let s">
+        <div class="name">{{ s.name }}</div>
+        @if (s.description) {
+          <div class="muted description">{{ s.description }}</div>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="duration">
+      <th mat-header-cell *matHeaderCellDef>Duration</th>
+      <td mat-cell *matCellDef="let s">{{ s.durationMinutes | duration }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="price">
+      <th mat-header-cell *matHeaderCellDef class="num">Price</th>
+      <td mat-cell *matCellDef="let s" class="num">{{ s.price | currency: currency }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef>Status</th>
+      <td mat-cell *matCellDef="let s">
+        <span class="chip" [class.chip--archived]="s.isArchived">{{
+          s.isArchived ? 'Archived' : 'Active'
+        }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Actions</span></th>
+      <td mat-cell *matCellDef="let s" class="actions">
+        @if (canManage()) {
+          <ng-container *ngTemplateOutlet="rowMenu; context: { $implicit: s }" />
+        }
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns" [class.row--archived]="row.isArchived"></tr>
+  </table>
+} @else {
+  <ul class="cards" aria-label="Services">
+    @for (s of services(); track s.id) {
+      <li>
+        <mat-card appearance="outlined" class="card" [class.row--archived]="s.isArchived">
+          <div class="card__top">
+            <div>
+              <div class="name">{{ s.name }}</div>
+              <div class="muted">
+                {{ s.durationMinutes | duration }} · {{ s.price | currency: currency }}
+              </div>
+            </div>
+            @if (canManage()) {
+              <ng-container *ngTemplateOutlet="rowMenu; context: { $implicit: s }" />
+            }
+          </div>
+          @if (s.description) {
+            <p class="muted description">{{ s.description }}</p>
+          }
+          @if (s.isArchived) {
+            <span class="chip chip--archived">Archived</span>
+          }
+        </mat-card>
+      </li>
+    }
+  </ul>
+}
+
+<ng-template #rowMenu let-s>
+  <button mat-icon-button [matMenuTriggerFor]="menu" [attr.aria-label]="'Actions for ' + s.name">
+    <mat-icon>more_vert</mat-icon>
+  </button>
+  <mat-menu #menu="matMenu" xPosition="before">
+    @if (s.isArchived) {
+      <button mat-menu-item (click)="restore(s)"><mat-icon>unarchive</mat-icon>Restore</button>
+    } @else {
+      <button mat-menu-item (click)="openDialog(s)"><mat-icon>edit</mat-icon>Edit</button>
+      <button mat-menu-item (click)="archive(s)"><mat-icon>archive</mat-icon>Archive</button>
+    }
+  </mat-menu>
+</ng-template>

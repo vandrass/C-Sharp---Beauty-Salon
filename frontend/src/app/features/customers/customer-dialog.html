@@ -1,0 +1,76 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit customer' : 'New customer' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content class="form-fields">
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>First name</mat-label>
+        <input matInput formControlName="firstName" autocomplete="off" required cdkFocusInitial />
+        @if (form.controls.firstName.hasError('required')) {
+          <mat-error>Required</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Last name</mat-label>
+        <input matInput formControlName="lastName" autocomplete="off" required />
+        @if (form.controls.lastName.hasError('required')) {
+          <mat-error>Required</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Phone</mat-label>
+        <input matInput type="tel" formControlName="phone" autocomplete="off" />
+        @if (form.controls.phone.hasError('pattern')) {
+          <mat-error>Digits, spaces and dashes only</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" autocomplete="off" />
+        @if (form.controls.email.hasError('email')) {
+          <mat-error>Not a valid email</mat-error>
+        }
+      </mat-form-field>
+    </div>
+    @if (
+      form.hasError('contactRequired') &&
+      (form.controls.phone.touched || form.controls.email.touched)
+    ) {
+      <p class="form-error hint">Enter a phone number or an email address.</p>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Birthday (optional)</mat-label>
+      <input matInput type="date" formControlName="birthDate" [max]="today" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Notes (optional)</mat-label>
+      <textarea
+        matInput
+        formControlName="notes"
+        rows="3"
+        [maxlength]="rules.notesMaxLength"
+        placeholder="Allergies, preferences…"
+      ></textarea>
+    </mat-form-field>
+
+    <mat-checkbox formControlName="marketingConsent">
+      Agrees to receive offers and news
+    </mat-checkbox>
+
+    @if (error(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      {{ saving() ? 'Saving…' : 'Save' }}
+    </button>
+  </mat-dialog-actions>
+</form>

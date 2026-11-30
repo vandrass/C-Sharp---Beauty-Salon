@@ -1,0 +1,84 @@
+@if (items().length === 0 && !adding()) {
+  <p class="muted">No upcoming time off.</p>
+}
+
+<ul class="list">
+  @for (t of items(); track t.id) {
+    <li class="item">
+      <mat-icon class="item__icon">beach_access</mat-icon>
+      <div class="item__body">
+        <div class="name">
+          @if (t.startDate === t.endDate) {
+            {{ asDate(t.startDate) | date: 'EEE, d MMM y' }}
+          } @else {
+            {{ asDate(t.startDate) | date: 'd MMM' }} – {{ asDate(t.endDate) | date: 'd MMM y' }}
+          }
+          @if (!t.allDay) {
+            · {{ hhmm(t.startTime!) }}–{{ hhmm(t.endTime!) }}
+          }
+        </div>
+        <div class="muted">{{ t.reason || (t.allDay ? 'Whole day' : 'Part of the day') }}</div>
+        @if (t.conflictingAppointments > 0) {
+          <a class="warning" routerLink="/calendar" [queryParams]="{ date: t.startDate }">
+            <mat-icon inline>warning</mat-icon>
+            {{ t.conflictingAppointments }} booked appointment(s) to move
+          </a>
+        }
+      </div>
+      @if (!readonly()) {
+        <button
+          mat-icon-button
+          (click)="remove(t)"
+          [attr.aria-label]="'Delete time off ' + t.startDate"
+        >
+          <mat-icon>delete</mat-icon>
+        </button>
+      }
+    </li>
+  }
+</ul>
+
+@if (!readonly()) {
+  @if (adding()) {
+    <form class="add" [formGroup]="form" (ngSubmit)="add()" novalidate>
+      <mat-slide-toggle formControlName="allDay">Whole days</mat-slide-toggle>
+      <div class="form-row">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>From</mat-label>
+          <input matInput type="date" formControlName="startDate" required />
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>To</mat-label>
+          <input matInput type="date" formControlName="endDate" required />
+        </mat-form-field>
+      </div>
+      @if (!form.controls.allDay.value) {
+        <div class="form-row">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Start time</mat-label>
+            <input matInput type="time" step="300" formControlName="startTime" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>End time</mat-label>
+            <input matInput type="time" step="300" formControlName="endTime" />
+          </mat-form-field>
+        </div>
+      }
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Reason (optional)</mat-label>
+        <input matInput formControlName="reason" placeholder="Vacation, doctor…" maxlength="200" />
+      </mat-form-field>
+      @if (form.hasError('range')) {
+        <p class="form-error">The end must be after the start.</p>
+      }
+      <div class="add__actions">
+        <button mat-button type="button" (click)="adding.set(false)">Cancel</button>
+        <button mat-flat-button type="submit" [disabled]="saving()">Save time off</button>
+      </div>
+    </form>
+  } @else {
+    <button mat-stroked-button (click)="adding.set(true)">
+      <mat-icon>add</mat-icon> Add time off
+    </button>
+  }
+}

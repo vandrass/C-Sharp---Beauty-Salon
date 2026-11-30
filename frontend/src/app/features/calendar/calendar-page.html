@@ -1,0 +1,154 @@
+<header class="page-header">
+  <div>
+    <h1>{{ asDate(selectedDate()) | date: 'EEEE, d MMMM y' }}</h1>
+    <p class="muted">
+      @if (day()) {
+        {{ bookedCount() }} {{ bookedCount() === 1 ? 'appointment' : 'appointments' }}
+      }
+      <span
+        class="live"
+        [class.live--on]="liveConnected()"
+        [matTooltip]="
+          liveConnected() ? 'Updates appear automatically' : 'Live updates are reconnecting'
+        "
+      >
+        <span class="live__dot"></span>{{ liveConnected() ? 'Live' : 'Offline' }}
+      </span>
+    </p>
+  </div>
+  <div class="toolbar">
+    <div class="nav" role="group" aria-label="Change day">
+      <button mat-icon-button (click)="shift(-1)" aria-label="Previous day">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <button mat-stroked-button (click)="goTo('')" [disabled]="isToday()">Today</button>
+      <button mat-icon-button (click)="shift(1)" aria-label="Next day">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+      <label class="picker">
+        <span class="visually-hidden">Pick a date</span>
+        <input type="date" [value]="selectedDate()" (change)="goTo($any($event.target).value)" />
+      </label>
+    </div>
+    @if (canManage()) {
+      <button mat-flat-button (click)="book()"><mat-icon>add</mat-icon> New appointment</button>
+    }
+  </div>
+</header>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading calendar" />
+}
+
+@if (error(); as message) {
+  <mat-card appearance="outlined" class="state state--error" role="alert">
+    <mat-icon>error</mat-icon>
+    <span>{{ message }}</span>
+    <button mat-button (click)="refresh()">Retry</button>
+  </mat-card>
+} @else if (day(); as d) {
+  @if (d.staff.length === 0) {
+    <mat-card appearance="outlined" class="state">
+      <mat-icon>badge</mat-icon>
+      <span>Add staff members and their working hours to start booking.</span>
+    </mat-card>
+  } @else {
+    @if (!isWide()) {
+      <mat-button-toggle-group
+        class="staff-picker"
+        [value]="selectedStaffId() ?? d.staff[0].id"
+        (change)="selectedStaffId.set($event.value)"
+        aria-label="Staff member"
+        hideSingleSelectionIndicator
+      >
+        @for (s of d.staff; track s.id) {
+          <mat-button-toggle [value]="s.id">
+            <span class="dot" [style.background]="s.calendarColor"></span>{{ s.firstName }}
+          </mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    }
+
+    <div class="calendar" [style.--columns]="columns().length">
+      <div class="calendar__head">
+        <div class="gutter"></div>
+        @for (col of columns(); track col.staff.id) {
+          <div class="head" [style.--color]="col.staff.calendarColor">
+            <span class="head__name">{{ col.staff.fullName }}</span>
+            <span class="head__hours muted">
+              @for (w of col.staff.workingHours; track $index) {
+                {{ hhmm(w.start) }}–{{ hhmm(w.end) }}{{ $last ? '' : ', ' }}
+              } @empty {
+                Day off
+              }
+            </span>
+          </div>
+        }
+      </div>
+
+      <div class="calendar__body" [style.height.px]="height()" [style.--hour-px]="60 * ppm">
+        <div class="gutter">
+          @for (h of hours(); track h) {
+            <span class="hour" [style.top.px]="(h - range().start) * ppm">{{ hourLabel(h) }}</span>
+          }
+        </div>
+
+        @for (col of columns(); track col.staff.id) {
+          <div
+            class="column"
+            [class.column--bookable]="canManage()"
+            (click)="onColumnClick($event, col.staff)"
+            (keydown.enter)="book({ date: selectedDate(), staffMemberId: col.staff.id })"
+            [attr.tabindex]="canManage() ? 0 : -1"
+            [attr.aria-label]="col.staff.fullName + ' schedule. Press Enter to book.'"
+          >
+            @for (w of col.working; track $index) {
+              <div class="working" [style.top.px]="w.top" [style.height.px]="w.height"></div>
+            }
+            @for (t of col.timeOff; track t.item.id) {
+              <div class="time-off" [style.top.px]="t.top" [style.height.px]="t.height">
+                <mat-icon aria-hidden="true">beach_access</mat-icon>
+                <span>{{ t.item.reason || 'Time off' }}</span>
+              </div>
+            }
+            @for (p of col.appointments; track p.item.id) {
+              <button
+                type="button"
+                class="appt appt--{{ p.item.status }}"
+                [class.appt--compact]="p.height < 44"
+                [style.top.px]="p.top"
+                [style.height.px]="p.height"
+                [style.left]="'calc(' + (100 / p.lanes) * p.lane + '% + 3px)'"
+                [style.width]="'calc(' + 100 / p.lanes + '% - 6px)'"
+                [style.--color]="p.item.staffColor"
+                (click)="open(p.item, $event)"
+                [attr.aria-label]="
+                  hhmm(p.item.start) +
+                  ' ' +
+                  p.item.customerName +
+                  ', ' +
+                  p.item.serviceName +
+                  ', ' +
+                  labels[p.item.status]
+                "
+              >
+                <span class="appt__time">{{ hhmm(p.item.start) }}–{{ hhmm(p.item.end) }}</span>
+                <span class="appt__who">{{ p.item.customerName }}</span>
+                @if (p.height >= 48) {
+                  <span class="appt__what">{{ p.item.serviceName }}</span>
+                }
+                @if (p.item.status !== 'Booked' && p.height >= 44) {
+                  <span class="appt__status">{{ labels[p.item.status] }}</span>
+                }
+              </button>
+            }
+          </div>
+        }
+
+        @if (nowTop(); as top) {
+          <div class="now" [style.top.px]="top" aria-hidden="true"></div>
+        }
+      </div>
+    </div>
+  }
+}

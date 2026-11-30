@@ -1,0 +1,83 @@
+<a mat-button routerLink="/staff" class="back"><mat-icon>arrow_back</mat-icon> All staff</a>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+}
+
+@if (loadError(); as message) {
+  <mat-card appearance="outlined" class="state state--error" role="alert">
+    <mat-icon>error</mat-icon>
+    <span>{{ message }}</span>
+  </mat-card>
+}
+
+@if (member(); as m) {
+  <header class="page-header">
+    <div class="who">
+      <span class="avatar" [style.background]="m.calendarColor" aria-hidden="true">
+        {{ m.firstName[0] }}{{ m.lastName[0] }}
+      </span>
+      <div>
+        <h1>
+          {{ m.fullName }}
+          @if (m.isArchived) {
+            <span class="chip chip--archived">Archived</span>
+          }
+        </h1>
+        <p class="muted">
+          {{ m.jobTitle || 'No job title' }}
+          @if (m.phone) {
+            · <a [href]="'tel:' + m.phone">{{ m.phone | phone }}</a>
+          }
+          @if (m.email) {
+            · <a [href]="'mailto:' + m.email">{{ m.email }}</a>
+          }
+        </p>
+      </div>
+    </div>
+    @if (canManage()) {
+      <div class="header-actions">
+        @if (!m.isArchived) {
+          <button mat-stroked-button (click)="edit()"><mat-icon>edit</mat-icon> Edit</button>
+        }
+        <button mat-icon-button [matMenuTriggerFor]="more" aria-label="More actions">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #more="matMenu" xPosition="before">
+          <button mat-menu-item (click)="archive()">
+            <mat-icon>{{ m.isArchived ? 'unarchive' : 'archive' }}</mat-icon>
+            {{ m.isArchived ? 'Restore' : 'Archive' }}
+          </button>
+        </mat-menu>
+      </div>
+    }
+  </header>
+
+  <mat-card appearance="outlined">
+    <mat-tab-group mat-stretch-tabs="false" animationDuration="150ms">
+      <mat-tab label="Working hours">
+        <div class="tab">
+          <app-working-hours-editor
+            [member]="m"
+            [readonly]="!canManage() || m.isArchived"
+            (saved)="member.set($event)"
+          />
+        </div>
+      </mat-tab>
+      <mat-tab label="Time off">
+        <div class="tab">
+          <app-time-off-editor [staffId]="m.id" [readonly]="!canManage() || m.isArchived" />
+        </div>
+      </mat-tab>
+      <mat-tab label="Services">
+        <div class="tab">
+          <app-staff-services-editor
+            [member]="m"
+            [readonly]="!canManage() || m.isArchived"
+            (saved)="member.set($event)"
+          />
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card>
+}

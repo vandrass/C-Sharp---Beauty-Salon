@@ -1,0 +1,95 @@
+@let a = appointment();
+<h2 mat-dialog-title class="title">
+  <span class="bar" [style.background]="a.staffColor"></span>
+  {{ a.serviceName }}
+</h2>
+
+<mat-dialog-content>
+  <span class="status status--{{ a.status }}">{{ labels[a.status] }}</span>
+
+  <dl class="facts">
+    <dt><mat-icon>event</mat-icon><span class="visually-hidden">When</span></dt>
+    <dd>
+      {{ asDate(a.date) | date: 'EEEE, d MMMM' }}, {{ hhmm(a.start) }}–{{ hhmm(a.end) }}
+      <span class="muted">({{ a.durationMinutes | duration }})</span>
+    </dd>
+
+    <dt><mat-icon>person</mat-icon><span class="visually-hidden">Customer</span></dt>
+    <dd>
+      {{ a.customerName }}
+      @if (a.customerPhone) {
+        · <a [href]="'tel:' + a.customerPhone">{{ a.customerPhone | phone }}</a>
+      }
+    </dd>
+
+    <dt><mat-icon>badge</mat-icon><span class="visually-hidden">Staff</span></dt>
+    <dd>{{ a.staffName }}</dd>
+
+    <dt><mat-icon>payments</mat-icon><span class="visually-hidden">Price</span></dt>
+    <dd>{{ a.price | currency: currency }}</dd>
+
+    @if (a.notes) {
+      <dt><mat-icon>sticky_note_2</mat-icon><span class="visually-hidden">Notes</span></dt>
+      <dd>{{ a.notes }}</dd>
+    }
+    @if (a.cancelReason) {
+      <dt><mat-icon>block</mat-icon><span class="visually-hidden">Cancel reason</span></dt>
+      <dd>{{ a.cancelReason }}</dd>
+    }
+  </dl>
+
+  @if (cancelling()) {
+    <div class="cancel">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Reason (optional)</mat-label>
+        <input matInput [(ngModel)]="cancelReason" maxlength="200" cdkFocusInitial />
+      </mat-form-field>
+      <div class="cancel__actions">
+        <button mat-button type="button" (click)="cancelling.set(false)">Keep appointment</button>
+        <button
+          mat-flat-button
+          type="button"
+          class="danger"
+          (click)="confirmCancel()"
+          [disabled]="busy()"
+        >
+          Cancel appointment
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  <div class="action-buttons">
+    @if (canManage() && !cancelling()) {
+      @if (a.status === 'Booked') {
+        <button mat-flat-button (click)="act('check-in')" [disabled]="busy()">
+          <mat-icon>how_to_reg</mat-icon> Check in
+        </button>
+        <button mat-stroked-button (click)="reschedule()" [disabled]="busy()">
+          <mat-icon>schedule</mat-icon> Reschedule
+        </button>
+        @if (hasStarted()) {
+          <button mat-stroked-button (click)="act('no-show')" [disabled]="busy()">
+            <mat-icon>person_off</mat-icon> No-show
+          </button>
+        }
+      }
+      @if (a.status === 'Booked' || a.status === 'CheckedIn') {
+        <button mat-stroked-button (click)="act('complete')" [disabled]="busy()">
+          <mat-icon>task_alt</mat-icon> Complete
+        </button>
+        <button mat-button class="danger-text" (click)="cancelling.set(true)" [disabled]="busy()">
+          Cancel…
+        </button>
+      }
+    }
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="close()">Close</button>
+</mat-dialog-actions>
