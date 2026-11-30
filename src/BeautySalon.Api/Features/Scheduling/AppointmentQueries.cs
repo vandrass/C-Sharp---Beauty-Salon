@@ -24,7 +24,20 @@ internal static class AppointmentQueries
                 s.CalendarColor,
             }).AsNoTracking().ToListAsync(ct);
 
-        return rows.ConvertAll(r => ToResponse(r.Appointment, r.CustomerName, r.Phone, r.StaffName, r.CalendarColor, zone));
+        var ids = rows.ConvertAll(r => r.Appointment.Id);
+        var invoices = await db.Invoices
+            .SelectMany(i => i.Lines.Where(l => l.Active && l.AppointmentId != null && ids.Contains(l.AppointmentId.Value)),
+                (i, l) => new { AppointmentId = l.AppointmentId!.Value, InvoiceId = i.Id, i.Number })
+            .ToListAsync(ct);
+        var byAppointment = invoices.ToDictionary(x => x.AppointmentId);
+
+        return rows.ConvertAll(r =>
+        {
+            var response = ToResponse(r.Appointment, r.CustomerName, r.Phone, r.StaffName, r.CalendarColor, zone);
+            return byAppointment.TryGetValue(r.Appointment.Id, out var inv)
+                ? response with { InvoiceId = inv.InvoiceId, InvoiceNumber = inv.Number }
+                : response;
+        });
     }
 
     public static async Task<AppointmentResponse?> GetAsync(AppDbContext db, SalonTimeZone zone, Guid id, CancellationToken ct) =>

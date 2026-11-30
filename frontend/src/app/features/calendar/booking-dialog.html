@@ -47,7 +47,8 @@
         <mat-select formControlName="serviceId" required>
           @for (s of services(); track s.id) {
             <mat-option [value]="s.id">
-              {{ s.name }} · {{ s.durationMinutes | duration }} · {{ s.price | currency: currency }}
+              {{ s.name }} · {{ s.durationMinutes | duration }} ·
+              {{ s.price | currency: currency() }}
             </mat-option>
           }
         </mat-select>

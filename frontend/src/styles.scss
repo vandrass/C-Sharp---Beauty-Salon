@@ -92,7 +92,8 @@ table.table {
   }
 }
 
-.num {
+.num,
+table.table .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -122,6 +123,40 @@ table.table {
 .chip--archived {
   background: var(--mat-sys-surface-container-highest);
   color: var(--mat-sys-on-surface-variant);
+}
+
+.pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font: var(--mat-sys-label-medium);
+  white-space: nowrap;
+}
+
+.pill--draft {
+  background: var(--mat-sys-surface-container-highest);
+  color: var(--mat-sys-on-surface);
+}
+
+.pill--open {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.pill--partial {
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+}
+
+.pill--paid {
+  background: color-mix(in srgb, #2e7d32 18%, var(--mat-sys-surface));
+  color: color-mix(in srgb, #2e7d32 80%, var(--mat-sys-on-surface));
+}
+
+.pill--void {
+  background: var(--mat-sys-surface-container);
+  color: var(--mat-sys-on-surface-variant);
+  text-decoration: line-through;
 }
 
 .cards {

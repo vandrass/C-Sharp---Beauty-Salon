@@ -24,7 +24,9 @@ public sealed record AppointmentResponse(
     AppointmentStatus Status,
     string? Notes,
     string? CancelReason,
-    uint Version);
+    uint Version,
+    Guid? InvoiceId = null,
+    string? InvoiceNumber = null);
 
 public sealed record LocalRange(TimeOnly Start, TimeOnly End);
 

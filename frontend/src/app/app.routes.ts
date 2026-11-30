@@ -43,6 +43,22 @@ export const routes: Routes = [
           import('./features/staff/staff-detail-page').then((m) => m.StaffDetailPage),
       },
       {
+        path: 'billing',
+        title: 'Billing · Beauty Salon',
+        loadComponent: () => import('./features/billing/billing-page').then((m) => m.BillingPage),
+      },
+      {
+        path: 'billing/:id',
+        title: 'Invoice · Beauty Salon',
+        loadComponent: () => import('./features/billing/invoice-page').then((m) => m.InvoicePage),
+      },
+      {
+        path: 'settings',
+        title: 'Settings · Beauty Salon',
+        loadComponent: () =>
+          import('./features/settings/settings-page').then((m) => m.SettingsPage),
+      },
+      {
         path: 'services',
         title: 'Services · Beauty Salon',
         loadComponent: () =>

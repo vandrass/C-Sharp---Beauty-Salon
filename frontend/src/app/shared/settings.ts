@@ -1,6 +1,3 @@
-/** Salon-wide display settings. Become editable salon settings in a later sprint. */
-export const SALON_CURRENCY = 'ILS';
-
 /** First day of the working week (0 = Sunday, as in Israel; 1 = Monday in most of Europe). */
 export const WEEK_STARTS_ON = 0;
 

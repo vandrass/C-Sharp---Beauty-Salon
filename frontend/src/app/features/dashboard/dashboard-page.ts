@@ -39,6 +39,13 @@ export class DashboardPage {
       action: 'Open calendar',
     },
     {
+      icon: 'receipt_long',
+      title: 'Billing',
+      text: 'Invoices with VAT, payments and PDF receipts.',
+      link: '/billing',
+      action: 'Open billing',
+    },
+    {
       icon: 'groups',
       title: 'Customers',
       text: 'Contact details, notes and search by name, phone or email.',
@@ -62,12 +69,6 @@ export class DashboardPage {
   ];
 
   readonly upcoming: RoadmapCard[] = [
-    {
-      icon: 'receipt_long',
-      title: 'Billing',
-      text: 'Invoices, payments and receipts.',
-      sprint: 'Sprint 4',
-    },
     {
       icon: 'bar_chart',
       title: 'Reports',

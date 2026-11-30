@@ -3,6 +3,7 @@ using BeautySalon.Domain.Common;
 using BeautySalon.Domain.Customers;
 using BeautySalon.Domain.Identity;
 using BeautySalon.Domain.Scheduling;
+using BeautySalon.Domain.Settings;
 using BeautySalon.Domain.Staff;
 using BeautySalon.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -39,6 +40,7 @@ public sealed partial class DbInitializer(
         }
 
         await SeedOwnerAsync();
+        await SeedSettingsAsync(ct);
 
         if (_options.DemoData && !await db.Services.AnyAsync(ct))
         {
@@ -170,6 +172,25 @@ public sealed partial class DbInitializer(
         ];
         db.Customers.AddRange(people.Select(p =>
             Customer.Create(new CustomerDetails(p.First, p.Last, p.Phone, p.Email, null, null, MarketingConsent: false), clock)));
+
+        await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Defaults every installation needs: a salon profile and Israeli VAT history (17% → 18% on 2025-01-01).</summary>
+    private async Task SeedSettingsAsync(CancellationToken ct)
+    {
+        if (!await db.SalonProfiles.AnyAsync(ct))
+        {
+            db.SalonProfiles.Add(SalonProfile.Create(
+                new SalonProfileDetails("Beauty Salon", null, null, null, null, "ILS", PricesIncludeTax: true, "Thank you for visiting!"), clock));
+        }
+
+        if (!await db.TaxRates.AnyAsync(ct))
+        {
+            db.TaxRates.AddRange(
+                TaxRate.Create(17m, new DateOnly(2015, 10, 1), clock),
+                TaxRate.Create(18m, new DateOnly(2025, 1, 1), clock));
+        }
 
         await db.SaveChangesAsync(ct);
     }

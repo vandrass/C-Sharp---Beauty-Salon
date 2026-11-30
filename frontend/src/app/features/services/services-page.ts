@@ -1,3 +1,4 @@
+import { SalonSettings } from '../../core/salon-settings';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { CurrencyPipe, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
@@ -31,7 +32,6 @@ import { DurationPipe } from '../../shared/duration.pipe';
 import { SalonService } from './service.models';
 import { ServiceDialog, ServiceDialogData } from './service-dialog';
 import { ServicesApi } from './services-api';
-import { SALON_CURRENCY } from '../../shared/settings';
 
 @Component({
   selector: 'app-services-page',
@@ -59,7 +59,7 @@ export class ServicesPage {
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
 
-  readonly currency = SALON_CURRENCY;
+  readonly currency = inject(SalonSettings).currency;
   readonly canManage = inject(AuthService).canManageCatalog;
   readonly columns = ['name', 'duration', 'price', 'status', 'actions'];
 

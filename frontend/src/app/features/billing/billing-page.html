@@ -1,0 +1,139 @@
+<header class="page-header">
+  <div>
+    <h1>Billing</h1>
+    <p class="muted">
+      Invoices and receipts. Create one from a completed appointment in the calendar.
+    </p>
+  </div>
+  <a mat-stroked-button routerLink="/calendar"
+    ><mat-icon>calendar_month</mat-icon> Go to calendar</a
+  >
+</header>
+
+<div class="filters">
+  <mat-button-toggle-group
+    [value]="filter()"
+    (change)="setFilter($event.value)"
+    aria-label="Show invoices"
+    hideSingleSelectionIndicator
+  >
+    <mat-button-toggle value="all">All</mat-button-toggle>
+    <mat-button-toggle value="drafts">Drafts</mat-button-toggle>
+    <mat-button-toggle value="unpaid">Unpaid</mat-button-toggle>
+    <mat-button-toggle value="void">Void</mat-button-toggle>
+  </mat-button-toggle-group>
+  <mat-form-field appearance="outline" class="filters__search" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <mat-label>Customer or invoice number</mat-label>
+    <input matInput [ngModel]="search()" (ngModelChange)="onSearch($event)" />
+  </mat-form-field>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading invoices" />
+}
+
+@if (error(); as message) {
+  <mat-card appearance="outlined" class="state state--error" role="alert">
+    <mat-icon>error</mat-icon><span>{{ message }}</span>
+  </mat-card>
+} @else if (!loading() && invoices().length === 0) {
+  <mat-card appearance="outlined" class="state">
+    <mat-icon>receipt_long</mat-icon>
+    <span>
+      @switch (filter()) {
+        @case ('unpaid') {
+          Nothing to collect. Every issued invoice is paid.
+        }
+        @case ('drafts') {
+          No drafts.
+        }
+        @default {
+          No invoices yet. Complete an appointment in the calendar, then choose "Create invoice".
+        }
+      }
+    </span>
+  </mat-card>
+} @else if (isWide()) {
+  <table mat-table [dataSource]="invoices()" class="table">
+    <ng-container matColumnDef="number">
+      <th mat-header-cell *matHeaderCellDef>Number</th>
+      <td mat-cell *matCellDef="let i">
+        <span class="name">{{ i.number ?? 'Draft' }}</span>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="customer">
+      <th mat-header-cell *matHeaderCellDef>Customer</th>
+      <td mat-cell *matCellDef="let i">{{ i.customerName }}</td>
+    </ng-container>
+    <ng-container matColumnDef="date">
+      <th mat-header-cell *matHeaderCellDef>Issued</th>
+      <td mat-cell *matCellDef="let i">
+        {{ i.issueDate ? (asDate(i.issueDate) | date: 'mediumDate') : '–' }}
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="total">
+      <th mat-header-cell *matHeaderCellDef class="num">Total</th>
+      <td mat-cell *matCellDef="let i" class="num">{{ i.total | currency: i.currency }}</td>
+    </ng-container>
+    <ng-container matColumnDef="balance">
+      <th mat-header-cell *matHeaderCellDef class="num">Balance</th>
+      <td mat-cell *matCellDef="let i" class="num">
+        {{ i.status === 'Issued' ? (i.balance | currency: i.currency) : '' }}
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="state">
+      <th mat-header-cell *matHeaderCellDef>Status</th>
+      <td mat-cell *matCellDef="let i">
+        @let s = state(i);
+        <span class="pill pill--{{ s.tone }}">{{ s.label }}</span>
+      </td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr
+      mat-row
+      *matRowDef="let row; columns: columns"
+      class="clickable"
+      (click)="open(row)"
+      (keydown.enter)="open(row)"
+      tabindex="0"
+      [attr.aria-label]="(row.number ?? 'Draft') + ', ' + row.customerName"
+    ></tr>
+  </table>
+} @else {
+  <ul class="cards" aria-label="Invoices">
+    @for (i of invoices(); track i.id) {
+      <li>
+        <a class="invoice-card" [routerLink]="['/billing', i.id]">
+          <div class="card__top">
+            <div>
+              <div class="name">{{ i.customerName }}</div>
+              <div class="muted">
+                {{ i.number ?? 'Draft' }}
+                @if (i.issueDate) {
+                  · {{ asDate(i.issueDate) | date: 'd MMM' }}
+                }
+              </div>
+            </div>
+            <div class="amount">
+              <div>{{ i.total | currency: i.currency }}</div>
+              @let s = state(i);
+              <span class="pill pill--{{ s.tone }}">{{ s.label }}</span>
+            </div>
+          </div>
+        </a>
+      </li>
+    }
+  </ul>
+}
+
+@if (result().total > result().pageSize || page() > 1) {
+  <mat-paginator
+    [length]="result().total"
+    [pageIndex]="page() - 1"
+    [pageSize]="pageSize()"
+    [pageSizeOptions]="[10, 25, 50, 100]"
+    (page)="onPage($event)"
+    aria-label="Select page of invoices"
+  />
+}

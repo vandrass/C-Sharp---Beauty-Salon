@@ -1,0 +1,201 @@
+<a mat-button routerLink="/billing" class="back"><mat-icon>arrow_back</mat-icon> All invoices</a>
+
+@if (loading() || busy()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Working" />
+}
+
+@if (invoice(); as i) {
+  @let s = state(i);
+  <header class="page-header">
+    <div>
+      <h1>
+        {{ i.number ? 'Invoice ' + i.number : 'Draft invoice' }}
+        <span class="pill pill--{{ s.tone }}">{{ s.label }}</span>
+      </h1>
+      <p class="muted">
+        {{ i.customerName }}
+        @if (i.issueDate) {
+          · issued {{ asDate(i.issueDate) | date: 'd MMMM y' }}
+        }
+      </p>
+    </div>
+    <div class="invoice-actions">
+      @if (i.status !== 'Draft') {
+        <a mat-stroked-button [href]="pdfUrl()" target="_blank" rel="noopener"
+          ><mat-icon>picture_as_pdf</mat-icon> PDF</a
+        >
+      }
+      @if (canPay()) {
+        <button mat-flat-button (click)="pay()">
+          <mat-icon>payments</mat-icon> Record payment
+        </button>
+      }
+      @if (canEdit()) {
+        <button mat-button class="danger-text" (click)="deleteDraft()" [disabled]="busy()">
+          Delete draft
+        </button>
+        <button mat-flat-button (click)="issue()" [disabled]="busy()">
+          <mat-icon>verified</mat-icon> Issue invoice
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (error(); as message) {
+    <p class="form-error banner" role="alert">{{ message }}</p>
+  }
+
+  @if (i.status === 'Draft') {
+    <p class="hint muted">
+      <mat-icon inline>info</mat-icon>
+      A draft can still change. Issuing gives it the next invoice number and freezes the amounts.
+    </p>
+  }
+  @if (i.status === 'Void') {
+    <p class="form-error banner">
+      Voided{{ i.voidReason ? ': ' + i.voidReason : '' }}. The number stays used.
+    </p>
+  }
+
+  <div class="layout">
+    <mat-card appearance="outlined" class="lines">
+      <table class="lines__table">
+        <thead>
+          <tr>
+            <th>Service</th>
+            <th class="hide-phone">Date</th>
+            <th class="hide-phone">Staff</th>
+            <th class="num">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of i.lines; track l.id) {
+            <tr>
+              <td>
+                {{ l.description }}
+                <div class="muted show-phone">
+                  {{ l.serviceDate ? (asDate(l.serviceDate) | date: 'd MMM') : '' }} ·
+                  {{ l.staffName }}
+                </div>
+              </td>
+              <td class="hide-phone">
+                {{ l.serviceDate ? (asDate(l.serviceDate) | date: 'd MMM y') : '' }}
+              </td>
+              <td class="hide-phone">{{ l.staffName }}</td>
+              <td class="num">{{ l.amount | currency: i.currency }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <dl class="totals">
+        <dt>Subtotal</dt>
+        <dd>{{ i.subtotal | currency: i.currency }}</dd>
+        @if (i.discountAmount > 0) {
+          <dt>Discount{{ i.discountType === 'Percent' ? ' (' + i.discountValue + '%)' : '' }}</dt>
+          <dd>−{{ i.discountAmount | currency: i.currency }}</dd>
+        }
+        <dt>Before VAT</dt>
+        <dd>{{ i.netAmount | currency: i.currency }}</dd>
+        <dt>
+          VAT {{ i.taxPercent / 100 | percent: '1.0-2'
+          }}{{ i.pricesIncludeTax ? ' (included)' : '' }}
+        </dt>
+        <dd>{{ i.taxAmount | currency: i.currency }}</dd>
+        <dt class="total">Total</dt>
+        <dd class="total">{{ i.total | currency: i.currency }}</dd>
+        @if (i.status === 'Issued') {
+          <dt>Paid</dt>
+          <dd>{{ i.paidAmount | currency: i.currency }}</dd>
+          <dt class="balance">Balance</dt>
+          <dd class="balance">{{ i.balance | currency: i.currency }}</dd>
+        }
+      </dl>
+    </mat-card>
+
+    <aside class="side">
+      <mat-card appearance="outlined" class="panel">
+        <h2>Customer</h2>
+        <p>{{ i.customerName }}</p>
+        @if (i.customerPhone) {
+          <p>
+            <a [href]="'tel:' + i.customerPhone">{{ i.customerPhone | phone }}</a>
+          </p>
+        }
+        @if (i.customerEmail) {
+          <p>
+            <a [href]="'mailto:' + i.customerEmail">{{ i.customerEmail }}</a>
+          </p>
+        }
+      </mat-card>
+
+      @if (canEdit()) {
+        <mat-card appearance="outlined" class="panel">
+          <h2>Discount</h2>
+          <mat-button-toggle-group
+            [(ngModel)]="discountType"
+            aria-label="Discount type"
+            hideSingleSelectionIndicator
+          >
+            <mat-button-toggle value="None">None</mat-button-toggle>
+            <mat-button-toggle value="Percent">%</mat-button-toggle>
+            <mat-button-toggle value="Amount">{{ i.currency }}</mat-button-toggle>
+          </mat-button-toggle-group>
+          @if (discountType !== 'None') {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="discount-value">
+              <mat-label>{{ discountType === 'Percent' ? 'Percent' : 'Amount' }}</mat-label>
+              <input matInput type="number" min="0" step="0.01" [(ngModel)]="discountValue" />
+            </mat-form-field>
+          }
+          <button mat-stroked-button (click)="applyDiscount()" [disabled]="busy()">Apply</button>
+        </mat-card>
+      }
+
+      @if (i.payments.length > 0) {
+        <mat-card appearance="outlined" class="panel">
+          <h2>Payments</h2>
+          <ul class="payments">
+            @for (p of i.payments; track p.id) {
+              <li>
+                <span>
+                  {{ methodLabel[p.method] }}
+                  <span class="muted"
+                    >{{ p.paidAt | date: 'd MMM, HH:mm'
+                    }}{{ p.reference ? ' · ' + p.reference : '' }}</span
+                  >
+                </span>
+                <strong>{{ p.amount | currency: i.currency }}</strong>
+              </li>
+            }
+          </ul>
+        </mat-card>
+      }
+
+      @if (canVoid() && i.status === 'Issued' && i.payments.length === 0) {
+        <mat-card appearance="outlined" class="panel">
+          @if (voiding()) {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Reason (optional)</mat-label>
+              <input matInput [(ngModel)]="voidReason" maxlength="200" />
+            </mat-form-field>
+            <div class="row-actions">
+              <button mat-button (click)="voiding.set(false)">Keep</button>
+              <button mat-flat-button class="danger" (click)="confirmVoid()" [disabled]="busy()">
+                Void invoice
+              </button>
+            </div>
+          } @else {
+            <button mat-button class="danger-text" (click)="voiding.set(true)">
+              <mat-icon>block</mat-icon> Void invoice…
+            </button>
+            <p class="muted small">Use when it was issued by mistake. The number stays used.</p>
+          }
+        </mat-card>
+      }
+    </aside>
+  </div>
+} @else if (!loading()) {
+  <mat-card appearance="outlined" class="state state--error" role="alert">
+    <mat-icon>error</mat-icon><span>{{ error() ?? 'Invoice not found.' }}</span>
+  </mat-card>
+}

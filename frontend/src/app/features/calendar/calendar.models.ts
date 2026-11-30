@@ -22,6 +22,8 @@ export interface Appointment {
   notes: string | null;
   cancelReason: string | null;
   version: number;
+  invoiceId?: string | null;
+  invoiceNumber?: string | null;
 }
 
 export interface LocalRange {
