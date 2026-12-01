@@ -1,3 +1,5 @@
+using BeautySalon.Domain.Customers;
+using BeautySalon.Domain.Settings;
 using BeautySalon.Domain.Staff;
 using BeautySalon.Infrastructure.Email;
 using BeautySalon.Infrastructure.Identity;
@@ -35,6 +37,8 @@ internal sealed class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
         builder.Property(u => u.DisplayName).HasMaxLength(101);
         builder.HasOne<StaffMember>().WithMany().HasForeignKey(u => u.StaffMemberId).OnDelete(DeleteBehavior.SetNull);
         builder.HasIndex(u => u.StaffMemberId).IsUnique().HasFilter("staff_member_id IS NOT NULL");
+        builder.HasOne<Customer>().WithMany().HasForeignKey(u => u.CustomerId).OnDelete(DeleteBehavior.SetNull);
+        builder.HasIndex(u => u.CustomerId).IsUnique().HasFilter("customer_id IS NOT NULL");
     }
 }
 
@@ -58,5 +62,16 @@ internal sealed class LegacyImportRunConfiguration : IEntityTypeConfiguration<Le
         builder.Property(r => r.Id).ValueGeneratedNever();
         builder.Property(r => r.SourceFile).HasMaxLength(260);
         builder.Property(r => r.Report).HasColumnType("jsonb").IsRequired();
+    }
+}
+
+internal sealed class OnlineBookingPolicyConfiguration : IEntityTypeConfiguration<OnlineBookingPolicy>
+{
+    public void Configure(EntityTypeBuilder<OnlineBookingPolicy> builder)
+    {
+        builder.ToTable("online_booking_policy");
+        builder.HasKey(p => p.Id);
+        builder.Property(p => p.Id).ValueGeneratedNever();
+        builder.Property(p => p.Version).IsRowVersion();
     }
 }

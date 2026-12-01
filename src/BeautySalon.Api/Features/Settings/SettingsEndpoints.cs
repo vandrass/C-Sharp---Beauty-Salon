@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using BeautySalon.Api.Auth;
 using BeautySalon.Api.Common;
+using BeautySalon.Api.Features.Portal;
 using BeautySalon.Domain.Scheduling;
 using BeautySalon.Domain.Settings;
 using BeautySalon.Infrastructure.LegacyImport;
@@ -43,8 +44,24 @@ public static class SettingsEndpoints
         group.MapGet("/tax-rates", ListTaxRatesAsync).WithName("ListTaxRates");
         group.MapPost("/tax-rates", CreateTaxRateAsync).RequireAuthorization(Policies.SettingsManage).WithName("CreateTaxRate");
         group.MapDelete("/tax-rates/{id:guid}", DeleteTaxRateAsync).RequireAuthorization(Policies.SettingsManage).WithName("DeleteTaxRate");
+        group.MapGet("/online-booking", GetOnlineBookingAsync).WithName("GetOnlineBookingRules");
+        group.MapPut("/online-booking", UpdateOnlineBookingAsync).RequireAuthorization(Policies.SettingsManage).WithName("UpdateOnlineBookingRules");
         group.MapGet("/data-import", LatestImportAsync).RequireAuthorization(Policies.SettingsManage).WithName("GetLatestLegacyImport");
         return app;
+    }
+
+    internal static async Task<Ok<OnlineBookingRulesResponse>> GetOnlineBookingAsync(AppDbContext db, CancellationToken ct) =>
+        TypedResults.Ok(OnlineBookingRulesResponse.From(await db.OnlineBookingPolicies.AsNoTracking().FirstAsync(ct)));
+
+    /// <summary>The owner's rules for the client portal (backlog E8-6).</summary>
+    internal static async Task<Ok<OnlineBookingRulesResponse>> UpdateOnlineBookingAsync(
+        UpdateOnlineBookingRequest request, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    {
+        var policy = await db.OnlineBookingPolicies.FirstAsync(ct);
+        db.ExpectVersion(policy, request.Version);
+        policy.Update(request.Enabled, request.MaxDaysAhead, request.MinNoticeMinutes, request.CancellationHours, request.RequiresApproval, clock);
+        await db.SaveChangesAsync(ct);
+        return TypedResults.Ok(OnlineBookingRulesResponse.From(policy));
     }
 
     /// <summary>Reconciliation report of the latest legacy import (ADR 0010), or 204 when there was none.</summary>

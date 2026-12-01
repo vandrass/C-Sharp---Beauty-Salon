@@ -92,4 +92,25 @@ public class AppointmentTests
         Should.Throw<DomainException>(() => Appointment.ImportLegacy(_f.Yael, _f.Dana, _f.Manicure, At(10), At(10), _f.Clock))
             .Code.ShouldBe("appointment.legacy_times");
     }
+
+    [Fact]
+    public void Online_request_holds_the_slot_until_the_salon_decides()
+    {
+        var requested = Appointment.BookOnline(_f.Yael, _f.Dana, _f.Manicure, At(10), requiresApproval: true, _f.Clock);
+        requested.Status.ShouldBe(AppointmentStatus.Requested);
+        requested.BookedOnline.ShouldBeTrue();
+        requested.Status.IsBlocking().ShouldBeTrue();
+        Should.Throw<DomainException>(() => requested.CheckIn(_f.Clock)).Code.ShouldBe("appointment.invalid_status");
+
+        requested.Confirm(_f.Clock);
+        requested.Status.ShouldBe(AppointmentStatus.Booked);
+
+        var declined = Appointment.BookOnline(_f.Yael, _f.Dana, _f.Manicure, At(12), requiresApproval: true, _f.Clock);
+        declined.Decline(null, _f.Clock);
+        declined.Status.ShouldBe(AppointmentStatus.Cancelled);
+        declined.CancelReason.ShouldBe("Declined by the salon");
+        Should.Throw<DomainException>(() => declined.Confirm(_f.Clock)).Code.ShouldBe("appointment.invalid_status");
+
+        Appointment.BookOnline(_f.Yael, _f.Dana, _f.Manicure, At(14), requiresApproval: false, _f.Clock).Status.ShouldBe(AppointmentStatus.Booked);
+    }
 }

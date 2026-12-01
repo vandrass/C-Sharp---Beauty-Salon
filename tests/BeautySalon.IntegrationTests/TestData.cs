@@ -15,6 +15,20 @@ internal sealed class TestData(ApiFactory factory)
         return (await Read<IdVersion>(r, ct)).Id;
     }
 
+    /// <summary>A new 100.00, 30-minute service and a staff member who performs it, working 08:00–20:00 every day.</summary>
+    public async Task<(Guid ServiceId, Guid StaffId, string ServiceName)> BookableServiceAsync(CancellationToken ct)
+    {
+        var owner = factory.Owner;
+        var serviceName = "Svc " + Unique();
+        var service = await Read<IdVersion>(await owner.PostAsJsonAsync("/api/v1/services", new { name = serviceName, durationMinutes = 30, price = 100m }, ct), ct);
+        var staff = await Read<IdVersion>(await owner.PostAsJsonAsync("/api/v1/staff", new { firstName = "Portal", lastName = Unique(), calendarColor = "#1976D2" }, ct), ct);
+        var days = new[] { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+        staff = await Read<IdVersion>(await owner.PutAsJsonAsync($"/api/v1/staff/{staff.Id}/working-hours",
+            new { periods = days.Select(d => new { day = d, start = "08:00", end = "20:00" }), version = staff.Version }, ct), ct);
+        await Read<IdVersion>(await owner.PutAsJsonAsync($"/api/v1/staff/{staff.Id}/services", new { serviceIds = new[] { service.Id }, version = staff.Version }, ct), ct);
+        return (service.Id, staff.Id, serviceName);
+    }
+
     /// <summary>A booked 100.00 appointment on <see cref="Day"/> 11:00 with a new service, staff member and customer.</summary>
     public async Task<Booked> BookedAppointmentAsync(string? customerEmail, CancellationToken ct, string? notes = null)
     {

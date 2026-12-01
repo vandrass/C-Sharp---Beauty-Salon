@@ -34,6 +34,9 @@ public sealed class Appointment : Entity
     public DateTimeOffset? CancelledAt { get; private set; }
     public string? CancelReason { get; private set; }
 
+    /// <summary>Made by the customer in the client portal (not by the front desk).</summary>
+    public bool BookedOnline { get; private set; }
+
     /// <summary>Books an appointment. Working-hours and time-off rules are checked by <see cref="BookingRules"/>.</summary>
     public static Appointment Book(Customer customer, StaffMember staff, Service service, DateTimeOffset startsAt, string? notes, TimeProvider clock)
     {
@@ -58,6 +61,19 @@ public sealed class Appointment : Entity
             CreatedAt = now,
             UpdatedAt = now,
         };
+        return appointment;
+    }
+
+    /// <summary>
+    /// The customer books in the client portal. Same rules as the front desk (<see cref="BookingRules"/>) plus the
+    /// salon's online policy (<see cref="Settings.OnlineBookingPolicy"/>). With approval required the slot is held as
+    /// <see cref="AppointmentStatus.Requested"/> until the salon confirms it.
+    /// </summary>
+    public static Appointment BookOnline(Customer customer, StaffMember staff, Service service, DateTimeOffset startsAt, bool requiresApproval, TimeProvider clock)
+    {
+        var appointment = Book(customer, staff, service, startsAt, null, clock);
+        appointment.BookedOnline = true;
+        appointment.Status = requiresApproval ? AppointmentStatus.Requested : AppointmentStatus.Booked;
         return appointment;
     }
 
@@ -126,6 +142,17 @@ public sealed class Appointment : Entity
         UpdatedAt = clock.GetUtcNow();
     }
 
+    /// <summary>The salon accepts an online request.</summary>
+    public void Confirm(TimeProvider clock) => Transition("confirm", AppointmentStatus.Booked, clock, AppointmentStatus.Requested);
+
+    /// <summary>The salon turns down an online request; the slot is freed.</summary>
+    public void Decline(string? reason, TimeProvider clock)
+    {
+        Transition("decline", AppointmentStatus.Cancelled, clock, AppointmentStatus.Requested);
+        CancelledAt = UpdatedAt;
+        CancelReason = Guard.OptionalText(reason, CancelReasonMaxLength, "appointment.cancel_reason", "Reason") ?? "Declined by the salon";
+    }
+
     public void CheckIn(TimeProvider clock) => Transition("check in", AppointmentStatus.CheckedIn, clock, AppointmentStatus.Booked);
 
     public void Complete(TimeProvider clock) =>
@@ -144,7 +171,7 @@ public sealed class Appointment : Entity
 
     public void Cancel(string? reason, TimeProvider clock)
     {
-        Transition("cancel", AppointmentStatus.Cancelled, clock, AppointmentStatus.Booked, AppointmentStatus.CheckedIn);
+        Transition("cancel", AppointmentStatus.Cancelled, clock, AppointmentStatus.Booked, AppointmentStatus.CheckedIn, AppointmentStatus.Requested);
         CancelledAt = UpdatedAt;
         CancelReason = Guard.OptionalText(reason, CancelReasonMaxLength, "appointment.cancel_reason", "Reason");
     }
@@ -169,6 +196,7 @@ public sealed class Appointment : Entity
     {
         AppointmentStatus.CheckedIn => "checked in",
         AppointmentStatus.NoShow => "marked as no-show",
+        AppointmentStatus.Requested => "waiting for confirmation",
         _ => status.ToString().ToLowerInvariant(),
     };
 }

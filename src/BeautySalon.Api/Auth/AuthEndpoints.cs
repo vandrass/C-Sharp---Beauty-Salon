@@ -14,7 +14,8 @@ public sealed record ChangePasswordRequest(
     [property: Required] string CurrentPassword,
     [property: Required, StringLength(128, MinimumLength = 10)] string NewPassword);
 
-public sealed record CurrentUserResponse(Guid Id, string Email, string DisplayName, IReadOnlyList<string> Roles, Guid? StaffMemberId = null);
+public sealed record CurrentUserResponse(
+    Guid Id, string Email, string DisplayName, IReadOnlyList<string> Roles, Guid? StaffMemberId = null, Guid? CustomerId = null);
 
 public static class AuthEndpoints
 {
@@ -38,6 +39,15 @@ public static class AuthEndpoints
         var user = await users.FindByEmailAsync(request.Email);
         if (user is not null)
         {
+            // A client-portal account must confirm its email first (only said after the right password).
+            if (!user.EmailConfirmed && await users.CheckPasswordAsync(user, request.Password))
+            {
+                return TypedResults.Problem(
+                    "Confirm your email address first: check your inbox for our link, or ask for a new one.",
+                    statusCode: StatusCodes.Status403Forbidden,
+                    extensions: new Dictionary<string, object?> { ["code"] = "account.email_not_confirmed" });
+            }
+
             var result = await signIn.PasswordSignInAsync(user, request.Password, request.RememberMe, lockoutOnFailure: true);
             if (result.Succeeded)
             {
@@ -91,9 +101,9 @@ public static class AuthEndpoints
         return TypedResults.NoContent();
     }
 
-    private static async Task<CurrentUserResponse> ToResponseAsync(AppUser user, UserManager<AppUser> users)
+    internal static async Task<CurrentUserResponse> ToResponseAsync(AppUser user, UserManager<AppUser> users)
     {
         var roles = await users.GetRolesAsync(user);
-        return new CurrentUserResponse(user.Id, user.Email!, user.DisplayName, [.. roles], user.StaffMemberId);
+        return new CurrentUserResponse(user.Id, user.Email!, user.DisplayName, [.. roles], user.StaffMemberId, user.CustomerId);
     }
 }

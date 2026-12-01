@@ -29,6 +29,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<InvoiceCounter> InvoiceCounters => Set<InvoiceCounter>();
     public DbSet<SalonProfile> SalonProfiles => Set<SalonProfile>();
     public DbSet<TaxRate> TaxRates => Set<TaxRate>();
+    public DbSet<OnlineBookingPolicy> OnlineBookingPolicies => Set<OnlineBookingPolicy>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<LegacyImportMapEntry> LegacyImportMap => Set<LegacyImportMapEntry>();
     public DbSet<LegacyImportRun> LegacyImportRuns => Set<LegacyImportRun>();

@@ -51,6 +51,79 @@ public static class EmailTemplates
         return new EmailMessage(to, name, $"You're invited to {salon.Name}", html, text);
     }
 
+    /// <summary>Client portal sign-up: confirms the address before the account can sign in.</summary>
+    public static EmailMessage ConfirmEmail(string to, string name, string link, SalonProfile salon)
+    {
+        ArgumentNullException.ThrowIfNull(salon);
+        var html = Layout(salon, $"""
+            <p>Hi {E(name)},</p>
+            <p>Welcome to {E(salon.Name)}! Confirm your email address to finish creating your account and book online:</p>
+            {Button(link, "Confirm my email")}
+            <p style="color:#666">The link works for 3 days. If you didn't sign up, ignore this email.</p>
+            """);
+        var text = $"Hi {name},\n\nConfirm your email to finish signing up at {salon.Name}: {link}\n\nThe link works for 3 days. If you didn't sign up, ignore this email.";
+        return new EmailMessage(to, name, $"Confirm your email for {salon.Name}", html, text);
+    }
+
+    /// <summary>Sent instead of a confirmation when someone signs up with an address that already has an account (no enumeration).</summary>
+    public static EmailMessage AccountAlreadyExists(string to, string name, string signInLink, string resetLink, SalonProfile salon)
+    {
+        ArgumentNullException.ThrowIfNull(salon);
+        var html = Layout(salon, $"""
+            <p>Hi {E(name)},</p>
+            <p>Someone tried to create a {E(salon.Name)} account with this email address, but you already have one.</p>
+            {Button(signInLink, "Sign in")}
+            <p style="color:#666">Forgot your password? <a href="{E(resetLink)}">Reset it here</a>. If this wasn't you, ignore this email.</p>
+            """);
+        var text = $"Hi {name},\n\nYou already have a {salon.Name} account. Sign in: {signInLink}\nForgot your password? {resetLink}";
+        return new EmailMessage(to, name, $"You already have a {salon.Name} account", html, text);
+    }
+
+    /// <summary>Online booking received: confirmed at once, or waiting for the salon's approval.</summary>
+    public static EmailMessage BookingReceived(string to, string name, BookingSummary booking, bool requested, string manageLink, SalonProfile salon)
+    {
+        ArgumentNullException.ThrowIfNull(booking);
+        ArgumentNullException.ThrowIfNull(salon);
+        var intro = requested
+            ? "We received your booking request. We'll email you as soon as the salon confirms it."
+            : "Your appointment is booked. See you soon!";
+        var html = Layout(salon, $"""
+            <p>Hi {E(name)},</p>
+            <p>{E(intro)}</p>
+            {Details(booking)}
+            {Button(manageLink, "My appointments")}
+            """);
+        var text = $"Hi {name},\n\n{intro}\n\n{booking.Text}\n\nManage your appointments: {manageLink}";
+        return new EmailMessage(to, name, requested ? $"Booking request: {booking.ServiceName}" : $"Booked: {booking.ServiceName}, {booking.When}", html, text);
+    }
+
+    /// <summary>The salon confirmed or declined an online request.</summary>
+    public static EmailMessage BookingDecision(string to, string name, BookingSummary booking, bool confirmed, string? reason, string manageLink, SalonProfile salon)
+    {
+        ArgumentNullException.ThrowIfNull(booking);
+        ArgumentNullException.ThrowIfNull(salon);
+        var intro = confirmed
+            ? "Good news: the salon confirmed your appointment."
+            : $"Sorry, the salon couldn't accept your booking request{(string.IsNullOrWhiteSpace(reason) ? "." : $": {reason}")} Please choose another time.";
+        var html = Layout(salon, $"""
+            <p>Hi {E(name)},</p>
+            <p>{E(intro)}</p>
+            {Details(booking)}
+            {Button(manageLink, confirmed ? "My appointments" : "Book another time")}
+            """);
+        var text = $"Hi {name},\n\n{intro}\n\n{booking.Text}\n\n{manageLink}";
+        return new EmailMessage(to, name, confirmed ? $"Confirmed: {booking.ServiceName}, {booking.When}" : $"Not confirmed: {booking.ServiceName}", html, text);
+    }
+
+    private static string Details(BookingSummary b) => $"""
+        <table style="border-collapse:collapse;margin:12px 0">
+          <tr><td style="padding:4px 12px 4px 0;color:#666">Service</td><td><strong>{E(b.ServiceName)}</strong></td></tr>
+          <tr><td style="padding:4px 12px 4px 0;color:#666">When</td><td>{E(b.When)}</td></tr>
+          <tr><td style="padding:4px 12px 4px 0;color:#666">With</td><td>{E(b.StaffName)}</td></tr>
+          <tr><td style="padding:4px 12px 4px 0;color:#666">Price</td><td>{E(b.PriceText)}</td></tr>
+        </table>
+        """;
+
     private static string Layout(SalonProfile salon, string content) => $"""
         <!doctype html>
         <html><body style="margin:0;padding:24px;background:#fdf7f8;font-family:Arial,Helvetica,sans-serif;color:#222">
@@ -68,4 +141,14 @@ public static class EmailTemplates
         $"""<p><a href="{E(link)}" style="display:inline-block;background:#b0004a;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none">{E(label)}</a></p>""";
 
     private static string E(string? value) => WebUtility.HtmlEncode(value ?? string.Empty);
+}
+
+/// <summary>What an appointment email shows, already formatted in salon-local time.</summary>
+public sealed record BookingSummary(string ServiceName, DateTimeOffset LocalStart, string StaffName, decimal Price, string Currency)
+{
+    public string When => LocalStart.ToString("dddd d MMMM yyyy, HH:mm", CultureInfo.InvariantCulture);
+
+    public string PriceText => $"{Price.ToString("N2", CultureInfo.InvariantCulture)} {Currency}";
+
+    public string Text => $"{ServiceName}\n{When}\nWith {StaffName}\n{PriceText}";
 }
