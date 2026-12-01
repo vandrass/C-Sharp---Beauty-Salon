@@ -14,6 +14,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/http/problem';
 import { SalonProfile, SalonSettings } from '../../core/salon-settings';
 import { asDate, today } from '../calendar/time';
+import { DataImportPanel } from './data-import-panel';
 
 interface TaxRate {
   id: string;
@@ -26,6 +27,7 @@ interface TaxRate {
 @Component({
   selector: 'app-settings-page',
   imports: [
+    DataImportPanel,
     DatePipe,
     ReactiveFormsModule,
     MatCardModule,

@@ -16,6 +16,8 @@ export interface InvoiceSummary {
   balance: number;
   currency: string;
   createdAt: string;
+  /** Receipt imported from the old app ("L-38"); see Settings → Data import. */
+  isLegacy?: boolean;
 }
 
 export interface InvoiceLine {

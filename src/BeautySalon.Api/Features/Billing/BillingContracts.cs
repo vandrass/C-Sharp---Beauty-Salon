@@ -5,11 +5,12 @@ namespace BeautySalon.Api.Features.Billing;
 
 public sealed record InvoiceSummaryResponse(
     Guid Id, string? Number, InvoiceStatus Status, PaymentStatus PaymentStatus, Guid CustomerId, string CustomerName,
-    DateOnly? IssueDate, decimal Total, decimal PaidAmount, decimal Balance, string Currency, DateTimeOffset CreatedAt)
+    DateOnly? IssueDate, decimal Total, decimal PaidAmount, decimal Balance, string Currency, DateTimeOffset CreatedAt,
+    bool IsLegacy = false)
 {
     public static InvoiceSummaryResponse From(Invoice i) => new(
         i.Id, i.Number, i.Status, i.PaymentStatus, i.CustomerId, i.CustomerName, i.IssueDate, i.Total, i.PaidAmount,
-        i.Balance, i.Currency, i.CreatedAt);
+        i.Balance, i.Currency, i.CreatedAt, i.IsLegacy);
 }
 
 public sealed record InvoiceLineResponse(
@@ -27,7 +28,8 @@ public sealed record InvoiceResponse(
     decimal Subtotal, decimal DiscountAmount, decimal NetAmount, decimal TaxAmount, decimal Total, decimal PaidAmount, decimal Balance,
     decimal RefundedAmount, decimal RefundableAmount,
     DateOnly? IssueDate, DateTimeOffset? IssuedAt, string? VoidReason,
-    IReadOnlyList<InvoiceLineResponse> Lines, IReadOnlyList<PaymentResponse> Payments, IReadOnlyList<RefundResponse> Refunds, uint Version)
+    IReadOnlyList<InvoiceLineResponse> Lines, IReadOnlyList<PaymentResponse> Payments, IReadOnlyList<RefundResponse> Refunds, uint Version,
+    bool IsLegacy = false)
 {
     public static InvoiceResponse From(Invoice i) => new(
         i.Id, i.Number, i.Status, i.PaymentStatus, i.CustomerId, i.CustomerName, i.CustomerPhone, i.CustomerEmail,
@@ -38,7 +40,7 @@ public sealed record InvoiceResponse(
         [.. i.Lines.Select(l => new InvoiceLineResponse(l.Id, l.AppointmentId, l.Description, l.ServiceDate, l.StaffName, l.Quantity, l.UnitPrice, l.Amount))],
         [.. i.Payments.OrderBy(p => p.PaidAt).Select(p => new PaymentResponse(p.Id, p.Method, p.Amount, p.Reference, p.PaidAt))],
         [.. i.Refunds.OrderBy(r => r.RefundedAt).Select(r => new RefundResponse(r.Id, r.Method, r.Amount, r.Reason, r.RefundedAt))],
-        i.Version);
+        i.Version, i.IsLegacy);
 }
 
 public sealed record CreateInvoiceRequest([property: Required, MinLength(1)] IReadOnlyList<Guid> AppointmentIds);

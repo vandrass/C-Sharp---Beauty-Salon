@@ -1,7 +1,7 @@
 <header class="page-header">
   <div>
     <h1>Settings</h1>
-    <p class="muted">Salon details printed on receipts, and VAT.</p>
+    <p class="muted">Salon details printed on receipts, VAT, and the import from the old app.</p>
   </div>
 </header>
 
@@ -102,3 +102,7 @@
     }
   </mat-card>
 </div>
+
+@if (canEdit()) {
+  <app-data-import-panel />
+}

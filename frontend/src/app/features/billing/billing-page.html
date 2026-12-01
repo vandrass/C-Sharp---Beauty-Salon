@@ -87,6 +87,9 @@
       <td mat-cell *matCellDef="let i">
         @let s = state(i);
         <span class="pill pill--{{ s.tone }}">{{ s.label }}</span>
+        @if (i.isLegacy) {
+          <span class="pill pill--legacy" title="Imported from the old app">Legacy</span>
+        }
       </td>
     </ng-container>
     <tr mat-header-row *matHeaderRowDef="columns"></tr>
@@ -119,6 +122,9 @@
               <div>{{ i.total | currency: i.currency }}</div>
               @let s = state(i);
               <span class="pill pill--{{ s.tone }}">{{ s.label }}</span>
+              @if (i.isLegacy) {
+                <span class="pill pill--legacy" title="Imported from the old app">Legacy</span>
+              }
             </div>
           </div>
         </a>

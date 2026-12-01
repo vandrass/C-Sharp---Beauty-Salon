@@ -7,7 +7,7 @@ Roles: **Owner**, **Manager**, **Receptionist**, **Staff** (stylist / technician
 
 ---
 
-## Release plan (updated after Sprint 6)
+## Release plan (updated after Sprint 7)
 
 | Sprint | Goal |
 |---|---|
@@ -65,6 +65,13 @@ Done: E6-1, E6-2, E6-3, E6-4, E3-4, stylist "my day" (linked accounts), staff-on
 
 ---
 
+## Sprint 7: Leave the old app ✅ done (see [sprint notes](sprints/sprint-7.md))
+
+Done: E7-1, E7-2, E7-3, go-live runbook, v1.0.0 release notes. Waiting for the owner: tag `v1.0.0` (needs production
+set up), import of the real old database.
+
+---
+
 ## Epic E1: Identity and settings
 
 - **E1-1** As an owner, I want to invite staff members by email with a role, so they get their own accounts. *(5)* ✅
@@ -115,13 +122,13 @@ Done: E6-1, E6-2, E6-3, E6-4, E3-4, stylist "my day" (linked accounts), staff-on
 - **E6-3** As an owner, I want to export reports to CSV, Excel and PDF. *(3)* ✅
 - **E6-4** As an owner, I want a dashboard with today's bookings, revenue and no-shows. *(3)* ✅
 
-## Epic E7: Legacy data migration (Sprint 7)
+## Epic E7: Legacy data migration (Sprint 7) ✅
 
 Importer: `src/BeautySalon.LegacyImport` ([ADR 0010](adr/0010-legacy-import.md), [go-live runbook](go-live.md)).
 
-- **E7-1** As an owner, I want my old customers, staff, services and appointments imported from the old database. *(8)*
-- **E7-2** As an owner, I want old receipts imported and marked as "legacy" with their original totals. *(5)*
-- **E7-3** As an owner, I want a reconciliation report (counts and totals, old vs new) before go-live. *(3)*
+- **E7-1** As an owner, I want my old customers, staff, services and appointments imported from the old database. *(8)* ✅
+- **E7-2** As an owner, I want old receipts imported and marked as "legacy" with their original totals. *(5)* ✅
+- **E7-3** As an owner, I want a reconciliation report (counts and totals, old vs new) before go-live. *(3)* ✅
 
 ## Epic E8: Client portal (Sprint 8)
 

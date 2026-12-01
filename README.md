@@ -28,7 +28,9 @@ Working with Claude Code: [docs/claude-code.md](docs/claude-code.md)
   Playwright end-to-end tests in CI.
 - **Sprint 6, reports and privacy** ✅ dashboard with real figures, revenue reports with chart and CSV/Excel/PDF
   export, customer data export/anonymize, stylist "my day", staff-only back office.
-- **Next, Sprint 7:** legacy data migration and reconciliation, go-live → `v1.0.0`.
+- **Sprint 7, leave the old app** ✅ legacy data importer with reconciliation report, go-live runbook, `v1.0.0`
+  release notes.
+- **Next, Sprint 8:** client portal: customers sign up, log in and book online.
 
 ## Run it locally
 

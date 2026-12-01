@@ -3,6 +3,7 @@ using BeautySalon.Api.Auth;
 using BeautySalon.Api.Common;
 using BeautySalon.Domain.Scheduling;
 using BeautySalon.Domain.Settings;
+using BeautySalon.Infrastructure.LegacyImport;
 using BeautySalon.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -42,8 +43,13 @@ public static class SettingsEndpoints
         group.MapGet("/tax-rates", ListTaxRatesAsync).WithName("ListTaxRates");
         group.MapPost("/tax-rates", CreateTaxRateAsync).RequireAuthorization(Policies.SettingsManage).WithName("CreateTaxRate");
         group.MapDelete("/tax-rates/{id:guid}", DeleteTaxRateAsync).RequireAuthorization(Policies.SettingsManage).WithName("DeleteTaxRate");
+        group.MapGet("/data-import", LatestImportAsync).RequireAuthorization(Policies.SettingsManage).WithName("GetLatestLegacyImport");
         return app;
     }
+
+    /// <summary>Reconciliation report of the latest legacy import (ADR 0010), or 204 when there was none.</summary>
+    internal static async Task<Results<Ok<ImportReport>, NoContent>> LatestImportAsync(AppDbContext db, CancellationToken ct) =>
+        await LegacyImporter.LatestAsync(db, ct) is { } report ? TypedResults.Ok(report) : TypedResults.NoContent();
 
     internal static async Task<Ok<SalonProfileResponse>> GetSalonAsync(AppDbContext db, SalonTimeZone zone, CancellationToken ct) =>
         TypedResults.Ok(SalonProfileResponse.From(await db.SalonProfiles.AsNoTracking().FirstAsync(ct), zone));
