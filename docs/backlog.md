@@ -7,7 +7,7 @@ Roles: **Owner**, **Manager**, **Receptionist**, **Staff** (stylist / technician
 
 ---
 
-## Release plan (updated after Sprint 5)
+## Release plan (updated after Sprint 6)
 
 | Sprint | Goal |
 |---|---|
@@ -58,6 +58,13 @@ technical backlog.
 
 ---
 
+## Sprint 6: Reports and privacy ✅ done (see [sprint notes](sprints/sprint-6.md))
+
+Done: E6-1, E6-2, E6-3, E6-4, E3-4, stylist "my day" (linked accounts), staff-only access for the back office
+(prerequisite for E8).
+
+---
+
 ## Epic E1: Identity and settings
 
 - **E1-1** As an owner, I want to invite staff members by email with a role, so they get their own accounts. *(5)* ✅
@@ -79,7 +86,7 @@ technical backlog.
 - **E3-1** As a receptionist, I want to add and edit customers (name, phone, email, birthday, notes). *(3)* ✅
 - **E3-2** As a receptionist, I want to search customers by name, phone or email as I type. *(3)* ✅
 - **E3-3** As an owner, I want to archive a customer without losing their visit history. *(2)* ✅
-- **E3-4** As an owner, I want to export or anonymize a customer's data on request (privacy law). *(3)*
+- **E3-4** As an owner, I want to export or anonymize a customer's data on request (privacy law). *(3)* ✅
 
 ## Epic E4: Scheduling
 
@@ -101,12 +108,12 @@ technical backlog.
 - **E5-4** As a customer, I want to receive a PDF receipt by email. *(5)* ✅
 - **E5-5** As an owner, I want to refund a payment fully or partly. *(3)* ✅
 
-## Epic E6: Reports (Sprint 6)
+## Epic E6: Reports (Sprint 6) ✅
 
-- **E6-1** As an owner, I want revenue by day / week / month with a chart. *(5)*
-- **E6-2** As an owner, I want revenue and counts per service and per staff member. *(5)*
-- **E6-3** As an owner, I want to export reports to CSV, Excel and PDF. *(3)*
-- **E6-4** As an owner, I want a dashboard with today's bookings, revenue and no-shows. *(3)*
+- **E6-1** As an owner, I want revenue by day / week / month with a chart. *(5)* ✅
+- **E6-2** As an owner, I want revenue and counts per service and per staff member. *(5)* ✅
+- **E6-3** As an owner, I want to export reports to CSV, Excel and PDF. *(3)* ✅
+- **E6-4** As an owner, I want a dashboard with today's bookings, revenue and no-shows. *(3)* ✅
 
 ## Epic E7: Legacy data migration (Sprint 7)
 
@@ -116,7 +123,7 @@ technical backlog.
 
 ## Epic E8: Client portal (Sprint 8)
 
-Prerequisite: back-office endpoints require a staff role (today some only require "signed in"), and customer
+Prerequisite done in Sprint 6: back-office endpoints require a staff role (`backoffice` policy). Customer
 accounts get their own `Customer` role and policies. Booking reuses the availability engine and the
 no-double-booking constraints.
 

@@ -15,11 +15,21 @@ test('book an appointment, complete it, invoice it and take payment', async ({ p
   await dialog.getByLabel('Service').click();
   await page.getByRole('option', { name: /Classic manicure/ }).click();
   await dialog.locator('mat-chip-option').first().click();
-  await dialog.getByRole('button', { name: /^Book / }).click();
+  // Read the booked time from the API, so we open this booking even if earlier runs left others on that day.
+  const [response] = await Promise.all([
+    page.waitForResponse(
+      (r) => r.url().endsWith('/api/v1/appointments') && r.request().method() === 'POST',
+    ),
+    dialog.getByRole('button', { name: /^Book / }).click(),
+  ]);
+  const time = ((await response.json()) as { start: string }).start.slice(0, 5);
   await expect(dialog).toBeHidden();
 
   // Complete it and create the invoice
-  await page.locator('.appt', { hasText: 'Shira Goldberg' }).first().click();
+  await page
+    .locator('.appt.appt--Booked', { hasText: 'Shira Goldberg' })
+    .filter({ hasText: `${time}–` })
+    .click();
   await page.getByRole('button', { name: 'Complete' }).click();
   await page.getByRole('button', { name: 'Create invoice' }).click();
   await expect(page).toHaveURL(/\/billing\//);
