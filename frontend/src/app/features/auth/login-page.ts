@@ -10,7 +10,9 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { SalonSettings } from '../../core/salon-settings';
-import { errorMessage } from '../../core/http/problem';
+import { errorMessage, problemCode } from '../../core/http/problem';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-login-page',
@@ -33,6 +35,7 @@ export class LoginPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly salon = inject(SalonSettings);
+  private readonly http = inject(HttpClient);
 
   /** Bound from the `?returnUrl=` query parameter. */
   readonly returnUrl = input<string>();
@@ -46,6 +49,16 @@ export class LoginPage {
   readonly submitting = signal(false);
   readonly error = signal<string | null>(null);
   readonly hidePassword = signal(true);
+  /** A client-portal account that hasn't confirmed its email yet: offer to send the link again. */
+  readonly unconfirmed = signal(false);
+  readonly resent = signal(false);
+
+  async resendConfirmation(): Promise<void> {
+    await firstValueFrom(
+      this.http.post('/api/portal/resend-confirmation', { email: this.form.controls.email.value }),
+    ).catch(() => undefined);
+    this.resent.set(true);
+  }
 
   async submit(): Promise<void> {
     if (this.form.invalid || this.submitting()) {
@@ -56,13 +69,16 @@ export class LoginPage {
     this.error.set(null);
     try {
       await this.auth.login(this.form.getRawValue());
-      void this.salon.load();
+      if (!this.auth.isCustomer()) {
+        void this.salon.load();
+      }
       const target = this.returnUrl();
       // Only follow local paths, never absolute URLs (open-redirect protection).
       await this.router.navigateByUrl(
-        target?.startsWith('/') && !target.startsWith('//') ? target : '/',
+        target?.startsWith('/') && !target.startsWith('//') ? target : this.auth.home(),
       );
     } catch (e) {
+      this.unconfirmed.set(problemCode(e) === 'account.email_not_confirmed');
       this.error.set(errorMessage(e, 'Sign in failed.'));
     } finally {
       this.submitting.set(false);

@@ -1,0 +1,180 @@
+@if (welcome()) {
+  <p class="welcome" role="status">
+    <mat-icon inline>celebration</mat-icon> Your email is confirmed. Welcome! Choose a service to
+    book.
+  </p>
+}
+
+@if (salon$ | async; as s) {
+  <header class="book-hero">
+    <h1>Book at {{ s.name }}</h1>
+    <p class="muted">
+      @if (s.address) {
+        {{ s.address }} ·
+      }
+      @if (s.phone) {
+        <a [href]="'tel:' + s.phone">{{ s.phone }}</a>
+      }
+    </p>
+    @if (s.openingHours.length) {
+      <details class="hours">
+        <summary>Opening hours</summary>
+        <ul>
+          @for (h of s.openingHours; track h.day) {
+            <li>
+              <span>{{ h.day }}</span><span>{{ hhmm(h.opens) }}–{{ hhmm(h.closes) }}</span>
+            </li>
+          }
+        </ul>
+      </details>
+    }
+  </header>
+
+  @if (!s.booking.enabled) {
+    <p class="notice" role="status">
+      <mat-icon inline>info</mat-icon> Online booking is closed at the moment. Please call the
+      salon.
+    </p>
+  }
+}
+
+<section class="step" aria-labelledby="step-service">
+  <h2 id="step-service"><span class="step__no">1</span> Choose a service</h2>
+  @if (services() === null) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading services" />
+  } @else if (services()!.length === 0) {
+    <p class="muted">No services can be booked online right now.</p>
+  } @else {
+    <ul class="services" role="list">
+      @for (svc of selectedService() ? [selectedService()!] : services(); track svc.id) {
+        <li>
+          <button
+            type="button"
+            class="service"
+            [class.service--selected]="svc.id === service()"
+            [attr.aria-pressed]="svc.id === service()"
+            (click)="chooseService(svc.id)"
+          >
+            <span class="service__name">{{ svc.name }}</span>
+            <span class="service__price">{{
+              svc.price | currency: salon()?.currency ?? 'ILS' : 'symbol' : '1.0-2'
+            }}</span>
+            <span class="service__meta muted">{{ svc.durationMinutes | duration }}</span>
+            @if (svc.description) {
+              <span class="service__desc muted">{{ svc.description }}</span>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+    @if (selectedService()) {
+      <button
+        mat-button
+        type="button"
+        class="change"
+        (click)="choose({ service: null, staff: null, time: null })"
+      >
+        <mat-icon>swap_horiz</mat-icon> Change service
+      </button>
+    }
+  }
+</section>
+
+@if (selectedService(); as svc) {
+  <section class="step" aria-labelledby="step-staff">
+    <h2 id="step-staff"><span class="step__no">2</span> With</h2>
+    <!-- (change) fires only for user choices; option selectionChange also fires on load and would clear the time. -->
+    <mat-chip-listbox
+      aria-label="Staff member"
+      [value]="staffId() ?? 'anyone'"
+      (change)="chooseStaff($event.value)"
+      hideSingleSelectionIndicator
+    >
+      <mat-chip-option value="anyone">Anyone</mat-chip-option>
+      @for (m of svc.staff; track m.id) {
+        <mat-chip-option [value]="m.id">{{ m.firstName }}</mat-chip-option>
+      }
+    </mat-chip-listbox>
+  </section>
+
+  <section class="step" aria-labelledby="step-day">
+    <h2 id="step-day"><span class="step__no">3</span> Day</h2>
+    <div class="days" role="listbox" aria-label="Day">
+      @for (d of days(); track d) {
+        <button
+          type="button"
+          role="option"
+          class="day"
+          [class.day--selected]="d === day()"
+          [attr.aria-selected]="d === day()"
+          (click)="choose({ date: d, time: null })"
+        >
+          <span class="day__name">{{ asDate(d) | date: 'EEE' }}</span>
+          <span class="day__num">{{ asDate(d) | date: 'd' }}</span>
+          <span class="day__month">{{ asDate(d) | date: 'MMM' }}</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="step-time">
+    <h2 id="step-time"><span class="step__no">4</span> Time</h2>
+    @if (loadingSlots()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Loading free times" />
+    } @else if (choices().length === 0) {
+      <p class="muted">
+        No free times on this day. Try another day{{ staffId() ? ' or "Anyone"' : '' }}.
+      </p>
+    } @else {
+      @for (g of groups(); track g.label) {
+        <h3 class="part">{{ g.label }}</h3>
+        <div class="times">
+          @for (c of g.items; track c.time) {
+            <button
+              type="button"
+              class="time"
+              [class.time--selected]="c.time === time()"
+              [attr.aria-pressed]="c.time === time()"
+              (click)="choose({ time: c.time })"
+            >
+              {{ hhmm(c.time) }}
+            </button>
+          }
+        </div>
+      }
+    }
+  </section>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (chosen(); as c) {
+    <div class="summary" role="region" aria-label="Your booking">
+      <div class="summary__text">
+        <strong>{{ svc.name }}</strong>
+        <span>{{ asDate(day()) | date: 'EEE d MMM' }}, {{ hhmm(c.time) }} · {{ c.firstName }}</span>
+        <span class="muted">{{
+          svc.price | currency: salon()?.currency ?? 'ILS' : 'symbol' : '1.0-2'
+        }}</span>
+      </div>
+      @if (auth.isAuthenticated() && !auth.isCustomer()) {
+        <span class="muted">Staff accounts book in the calendar.</span>
+      } @else {
+        <button
+          mat-flat-button
+          (click)="book()"
+          [disabled]="booking() || salon()?.booking?.enabled === false"
+        >
+          @if (!auth.isAuthenticated()) {
+            Sign in to book
+          } @else if (salon()?.booking?.requiresApproval) {
+            Request booking
+          } @else {
+            Book
+          }
+        </button>
+      }
+    </div>
+  }
+}

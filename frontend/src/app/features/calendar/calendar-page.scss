@@ -211,6 +211,10 @@ $gutter: 56px;
   }
 }
 
+.appt > span {
+  flex-shrink: 0; // lines that don't fit are clipped at the bottom, never squashed into each other
+}
+
 .appt__time {
   font: var(--mat-sys-label-small);
   color: var(--mat-sys-on-surface-variant);
@@ -250,6 +254,13 @@ $gutter: 56px;
 
 .appt--CheckedIn {
   background: color-mix(in srgb, var(--color) 40%, var(--mat-sys-surface));
+}
+
+.appt--Requested {
+  // A request waiting for confirmation: dashed outline, plain light fill so the text stays readable.
+  background: var(--mat-sys-surface);
+  outline: 2px dashed color-mix(in srgb, var(--color) 70%, transparent);
+  outline-offset: -2px;
 }
 
 .appt--Completed {

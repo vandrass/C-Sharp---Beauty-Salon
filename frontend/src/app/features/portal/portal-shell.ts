@@ -1,0 +1,123 @@
+import { AsyncPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
+import { PortalApi } from './portal-api';
+
+/** Client-portal layout: a light top bar and a single centred column, made for phones first (Epic E8). */
+@Component({
+  selector: 'app-portal-shell',
+  imports: [
+    AsyncPipe,
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    MatToolbarModule,
+    MatButtonModule,
+    MatIconModule,
+    MatMenuModule,
+  ],
+  template: `
+    <mat-toolbar class="portal-bar">
+      <a routerLink="/book" class="portal-brand">
+        <mat-icon aria-hidden="true">spa</mat-icon>
+        <span>{{ (salon$ | async)?.name ?? 'Beauty Salon' }}</span>
+      </a>
+      <span class="portal-spacer"></span>
+      <nav class="portal-nav" aria-label="Client portal">
+        <a mat-button routerLink="/book" routerLinkActive="portal-nav--active">Book</a>
+        @if (auth.isCustomer()) {
+          <a mat-button routerLink="/my/appointments" routerLinkActive="portal-nav--active"
+            >My appointments</a
+          >
+          <button mat-icon-button [matMenuTriggerFor]="account" aria-label="Account menu">
+            <mat-icon>account_circle</mat-icon>
+          </button>
+          <mat-menu #account="matMenu" xPosition="before">
+            <div class="portal-menu-name" mat-menu-item disabled>
+              {{ auth.currentUser()?.displayName }}
+            </div>
+            <button mat-menu-item (click)="logout()"><mat-icon>logout</mat-icon>Sign out</button>
+          </mat-menu>
+        } @else if (!auth.isAuthenticated()) {
+          <a mat-button routerLink="/login" [queryParams]="{ returnUrl: router.url }">Sign in</a>
+        } @else {
+          <a mat-button routerLink="/">Back office</a>
+        }
+      </nav>
+    </mat-toolbar>
+    <main class="portal-main">
+      <router-outlet />
+    </main>
+  `,
+  styles: `
+    :host {
+      display: block;
+      min-height: 100dvh;
+      background: var(--mat-sys-surface);
+    }
+    .portal-bar {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: var(--mat-sys-surface);
+      border-bottom: 1px solid var(--mat-sys-outline-variant);
+      gap: 4px;
+    }
+    .portal-brand {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      color: var(--mat-sys-primary);
+      text-decoration: none;
+      font: var(--mat-sys-title-medium);
+      min-width: 0;
+      span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+    .portal-spacer {
+      flex: 1;
+    }
+    .portal-nav {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+    }
+    .portal-nav--active {
+      background: var(--mat-sys-secondary-container);
+    }
+    .portal-main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+    @media (max-width: 599px) {
+      .portal-bar {
+        padding: 0 8px;
+      }
+      .portal-nav a[mat-button] {
+        padding: 0 8px;
+        min-width: 0;
+      }
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PortalShell {
+  readonly auth = inject(AuthService);
+  readonly router = inject(Router);
+  readonly salon$ = inject(PortalApi).salon$;
+
+  async logout(): Promise<void> {
+    await this.auth.logout();
+    await this.router.navigate(['/book']);
+  }
+}

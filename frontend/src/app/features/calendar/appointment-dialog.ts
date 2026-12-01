@@ -61,7 +61,9 @@ export class AppointmentDialog {
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
   readonly cancelling = signal(false);
+  readonly declining = signal(false);
   cancelReason = '';
+  declineReason = '';
   private changed = false;
 
   readonly status = computed(() => this.appointment().status);
@@ -72,6 +74,17 @@ export class AppointmentDialog {
 
   act(action: StatusAction): void {
     void this.run(this.api.changeStatus(this.appointment().id, action));
+  }
+
+  /** Online request: accept it (the customer is emailed). */
+  confirmRequest(): void {
+    void this.run(this.api.confirm(this.appointment().id));
+  }
+
+  declineRequest(): void {
+    void this.run(this.api.decline(this.appointment().id, this.declineReason.trim() || null)).then(
+      () => this.declining.set(false),
+    );
   }
 
   confirmCancel(): void {

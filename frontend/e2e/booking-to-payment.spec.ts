@@ -30,7 +30,7 @@ test('book an appointment, complete it, invoice it and take payment', async ({ p
     .locator('.appt.appt--Booked', { hasText: 'Shira Goldberg' })
     .filter({ hasText: `${time}–` })
     .click();
-  await page.getByRole('button', { name: 'Complete' }).click();
+  await page.getByRole('button', { name: 'Complete', exact: true }).click();
   await page.getByRole('button', { name: 'Create invoice' }).click();
   await expect(page).toHaveURL(/\/billing\//);
   await expect(page.getByRole('heading', { name: /Draft invoice/ })).toBeVisible();

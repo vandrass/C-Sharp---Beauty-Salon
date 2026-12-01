@@ -47,3 +47,13 @@
   align-self: flex-end;
   margin-top: -4px;
 }
+
+.login__portal {
+  margin: 8px 16px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+
+  a {
+    color: var(--mat-sys-primary);
+  }
+}

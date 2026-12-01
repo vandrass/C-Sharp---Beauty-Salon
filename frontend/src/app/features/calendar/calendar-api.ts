@@ -49,6 +49,16 @@ export class CalendarApi {
     return this.http.post<Appointment>(`/api/v1/appointments/${id}/${action}`, {});
   }
 
+  /** Accepts an online booking request. */
+  confirm(id: string): Observable<Appointment> {
+    return this.http.post<Appointment>(`/api/v1/appointments/${id}/confirm`, {});
+  }
+
+  /** Turns down an online booking request; the customer is emailed the reason. */
+  decline(id: string, reason: string | null): Observable<Appointment> {
+    return this.http.post<Appointment>(`/api/v1/appointments/${id}/decline`, { reason });
+  }
+
   cancel(id: string, reason: string | null): Observable<Appointment> {
     return this.http.post<Appointment>(`/api/v1/appointments/${id}/cancel`, { reason });
   }

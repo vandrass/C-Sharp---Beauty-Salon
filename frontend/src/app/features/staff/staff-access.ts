@@ -16,7 +16,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { firstValueFrom } from 'rxjs';
-import { Role } from '../../core/auth/auth.models';
+import { StaffRole } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/http/problem';
 import { StaffMember } from './staff.models';
@@ -24,14 +24,14 @@ import { StaffMember } from './staff.models';
 interface StaffAccount {
   status: 'None' | 'Invited' | 'Active';
   email: string | null;
-  role: Role | null;
+  role: StaffRole | null;
 }
 
-const ROLE_HELP: Record<Role, string> = {
+const ROLE_HELP: Record<StaffRole, string> = {
   Owner: 'Everything, including settings, refunds and inviting managers',
   Manager: 'Everything except inviting owners or managers',
   Receptionist: 'Calendar, customers and billing; no staff or settings changes',
-  Staff: 'Can view the calendar (own day view coming later)',
+  Staff: 'Their own day on the phone (My day): check in and complete their appointments',
 };
 
 /** Who can sign in as this staff member: invite by email, see status, resend. */
@@ -135,13 +135,13 @@ export class StaffAccess {
   readonly account = signal<StaffAccount | null>(null);
   readonly busy = signal(false);
   /** Only owners may grant owner or manager rights (enforced by the API too). */
-  readonly roles = computed<Role[]>(() =>
+  readonly roles = computed<StaffRole[]>(() =>
     this.auth.isOwner() ? ['Receptionist', 'Staff', 'Manager', 'Owner'] : ['Receptionist', 'Staff'],
   );
 
   readonly form = inject(FormBuilder).nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
-    role: ['Receptionist' as Role],
+    role: ['Receptionist' as StaffRole],
   });
 
   constructor() {

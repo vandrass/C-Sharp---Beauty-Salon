@@ -14,5 +14,20 @@ export const authGuard: CanActivateFn = (_route, state) => {
 /** Keeps signed-in users away from the login page. */
 export const anonymousGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
-  return auth.isAuthenticated() ? inject(Router).createUrlTree(['/']) : true;
+  return auth.isAuthenticated() ? inject(Router).createUrlTree([auth.home()]) : true;
+};
+
+/** The back office is for staff only; a customer who lands there goes to their appointments. */
+export const staffGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  return auth.isCustomer() ? inject(Router).createUrlTree([auth.home()]) : true;
+};
+
+/** Client-portal pages that need a signed-in customer (staff are sent back to the back office). */
+export const customerGuard: CanActivateFn = (_route, state) => {
+  const auth = inject(AuthService);
+  if (!auth.isAuthenticated()) {
+    return inject(Router).createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+  }
+  return auth.isCustomer() ? true : inject(Router).createUrlTree(['/']);
 };

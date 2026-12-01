@@ -134,11 +134,12 @@
               >
                 <span class="appt__time">{{ hhmm(p.item.start) }}–{{ hhmm(p.item.end) }}</span>
                 <span class="appt__who">{{ p.item.customerName }}</span>
-                @if (p.height >= 48) {
-                  <span class="appt__what">{{ p.item.serviceName }}</span>
-                }
+                <!-- Status before service: in a short block the status matters more and the service is clipped. -->
                 @if (p.item.status !== 'Booked' && p.height >= 44) {
                   <span class="appt__status">{{ labels[p.item.status] }}</span>
+                }
+                @if (p.height >= 48) {
+                  <span class="appt__what">{{ p.item.serviceName }}</span>
                 }
               </button>
             }

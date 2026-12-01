@@ -6,7 +6,7 @@
     <mat-card-header>
       <mat-icon mat-card-avatar class="login__logo" aria-hidden="true">spa</mat-icon>
       <mat-card-title>Beauty Salon</mat-card-title>
-      <mat-card-subtitle>Sign in to the back office</mat-card-subtitle>
+      <mat-card-subtitle>Sign in to book or to the back office</mat-card-subtitle>
     </mat-card-header>
 
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -50,6 +50,15 @@
         @if (error(); as message) {
           <p class="login__error" role="alert">{{ message }}</p>
         }
+        @if (unconfirmed()) {
+          @if (resent()) {
+            <p class="muted" role="status">We sent a new link. Check your inbox.</p>
+          } @else {
+            <button mat-stroked-button type="button" (click)="resendConfirmation()">
+              <mat-icon>forward_to_inbox</mat-icon> Send the link again
+            </button>
+          }
+        }
       </mat-card-content>
 
       <mat-card-actions>
@@ -58,5 +67,9 @@
         </button>
       </mat-card-actions>
     </form>
+    <p class="login__portal">
+      New here? <a routerLink="/sign-up">Create an account</a> ·
+      <a routerLink="/book">Book online</a>
+    </p>
   </mat-card>
 </div>
