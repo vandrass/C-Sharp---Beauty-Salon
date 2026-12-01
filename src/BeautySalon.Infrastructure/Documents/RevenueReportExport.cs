@@ -123,7 +123,7 @@ public static class RevenueReportExport
             {
                 col.Spacing(18);
                 col.Item().Element(c => Table(c, PeriodHeader(report.Grouping), "Invoices",
-                    [.. report.Periods.Where(p => p.Invoices > 0).Select(p => (p.Start.ToString("d MMM yyyy", Culture), p.Invoices, Money(p.Revenue)))]));
+                    [.. report.Periods.Where(p => p.Invoices > 0).Select(p => (PeriodLabel(p.Start, report.Grouping), p.Invoices, Money(p.Revenue)))]));
                 foreach (var (title, rows) in Breakdowns(report))
                 {
                     col.Item().Element(c => Table(c, title, "Count", [.. rows.Select(r => (r.Name, r.Count, Money(r.Revenue)))]));
@@ -174,6 +174,13 @@ public static class RevenueReportExport
 
     private static (string Title, IReadOnlyList<RevenueBreakdown> Rows)[] Breakdowns(RevenueReport report) =>
         [("Service", report.ByService), ("Staff member", report.ByStaff)];
+
+    private static string PeriodLabel(DateOnly start, ReportGrouping grouping) => grouping switch
+    {
+        ReportGrouping.Month => start.ToString("MMMM yyyy", Culture),
+        ReportGrouping.Week => start.ToString("d MMM yyyy", Culture),
+        _ => start.ToString("ddd d MMM yyyy", Culture),
+    };
 
     private static string PeriodHeader(ReportGrouping grouping) => grouping switch
     {

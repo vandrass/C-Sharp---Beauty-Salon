@@ -1,0 +1,122 @@
+<header class="page-header">
+  <div>
+    <h1>My day</h1>
+    <p class="muted">
+      @if (day(); as d) {
+        {{ d.staffName }} · {{ d.appointments.length }} appointment{{
+          d.appointments.length === 1 ? '' : 's'
+        }}
+        @if (d.appointments.length) {
+          · {{ done() }} done
+        }
+      } @else {
+        Your appointments
+      }
+    </p>
+  </div>
+</header>
+
+<nav class="day-nav" aria-label="Choose day">
+  <button mat-icon-button (click)="move(-1)" aria-label="Previous day">
+    <mat-icon>chevron_left</mat-icon>
+  </button>
+  <div class="day-nav__label">
+    <span class="day-nav__date">{{ asDate(date()) | date: 'EEEE, d MMM' }}</span>
+    @if (liveConnected()) {
+      <span class="day-nav__live" title="Updates live"><span aria-hidden="true">●</span> live</span>
+    }
+  </div>
+  <button mat-icon-button (click)="move(1)" aria-label="Next day">
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+  @if (!isToday()) {
+    <button mat-button (click)="move(0)">Today</button>
+  }
+</nav>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading your day" />
+}
+
+@if (error(); as message) {
+  <mat-card appearance="outlined" class="state state--error" role="alert">
+    <mat-icon>error</mat-icon><span>{{ message }}</span>
+  </mat-card>
+} @else if (day(); as d) {
+  @if (d.appointments.length === 0) {
+    <mat-card appearance="outlined" class="state">
+      <mat-icon>event_available</mat-icon><span>No appointments on this day.</span>
+    </mat-card>
+  } @else {
+    <ol class="my-list">
+      @for (a of d.appointments; track a.id) {
+        <li
+          class="my-item"
+          [class.my-item--done]="a.status === 'Completed' || a.status === 'NoShow'"
+        >
+          <div class="my-item__time">
+            <span class="my-item__start">{{ hhmm(a.start) }}</span>
+            <span class="muted">{{ hhmm(a.end) }}</span>
+          </div>
+          <div class="my-item__body">
+            <div class="my-item__who">{{ a.customerName }}</div>
+            <div class="muted">{{ a.serviceName }} · {{ a.durationMinutes }} min</div>
+            @if (a.customerPhone) {
+              <a class="my-item__phone" [href]="'tel:' + a.customerPhone">
+                <mat-icon inline>call</mat-icon> {{ a.customerPhone | phone }}
+              </a>
+            }
+            @if (a.notes) {
+              <div class="my-item__notes">
+                <mat-icon inline>sticky_note_2</mat-icon> {{ a.notes }}
+              </div>
+            }
+            <div class="my-item__actions">
+              @switch (a.status) {
+                @case ('Booked') {
+                  <button
+                    mat-flat-button
+                    (click)="act(a, 'check-in')"
+                    [disabled]="busyId() === a.id"
+                  >
+                    <mat-icon>how_to_reg</mat-icon> Check in
+                  </button>
+                  @if (hasStarted(a)) {
+                    <button
+                      mat-stroked-button
+                      (click)="act(a, 'no-show')"
+                      [disabled]="busyId() === a.id"
+                    >
+                      <mat-icon>person_off</mat-icon> No-show
+                    </button>
+                  }
+                }
+                @case ('CheckedIn') {
+                  <button
+                    mat-flat-button
+                    (click)="act(a, 'complete')"
+                    [disabled]="busyId() === a.id"
+                  >
+                    <mat-icon>task_alt</mat-icon> Complete
+                  </button>
+                }
+                @default {
+                  <span
+                    class="pill"
+                    [class.pill--paid]="a.status === 'Completed'"
+                    [class.pill--void]="a.status === 'NoShow'"
+                  >
+                    {{ labels[a.status] }}
+                  </span>
+                }
+              }
+              @if (a.status === 'CheckedIn') {
+                <span class="pill pill--partial">{{ labels[a.status] }}</span>
+              }
+            </div>
+          </div>
+        </li>
+      }
+    </ol>
+  }
+}

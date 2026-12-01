@@ -44,4 +44,13 @@ export class CustomersApi {
   restore(id: string): Observable<Customer> {
     return this.http.post<Customer>(`${this.baseUrl}/${id}/restore`, {});
   }
+
+  /** Same-origin download of everything stored about the customer (JSON). */
+  exportUrl(id: string): string {
+    return `${this.baseUrl}/${id}/export`;
+  }
+
+  anonymize(id: string): Observable<Customer> {
+    return this.http.post<Customer>(`${this.baseUrl}/${id}/anonymize`, {});
+  }
 }

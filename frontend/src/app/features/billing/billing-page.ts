@@ -12,7 +12,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   catchError,
   combineLatest,
@@ -74,7 +74,12 @@ export class BillingPage {
     { initialValue: true },
   );
 
-  readonly filter = signal<Filter>('all');
+  /** `/billing?filter=unpaid` (linked from the dashboard). */
+  readonly filter = signal<Filter>(
+    (Object.keys(FILTERS) as Filter[]).find(
+      (f) => f === inject(ActivatedRoute).snapshot.queryParamMap.get('filter'),
+    ) ?? 'all',
+  );
   readonly search = signal('');
   readonly page = signal(1);
   readonly pageSize = signal(25);

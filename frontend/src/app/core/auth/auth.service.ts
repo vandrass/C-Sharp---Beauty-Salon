@@ -21,6 +21,11 @@ export class AuthService {
   readonly canRefund = computed(() => this.hasAnyRole('Owner', 'Manager'));
   readonly isOwner = computed(() => this.hasAnyRole('Owner'));
   readonly canManageSettings = computed(() => this.hasAnyRole('Owner', 'Manager'));
+  readonly canViewReports = computed(() => this.hasAnyRole('Owner', 'Manager'));
+  /** Export / anonymize a customer's personal data (privacy requests). */
+  readonly canHandlePrivacy = computed(() => this.hasAnyRole('Owner'));
+  /** Signed-in account is linked to a staff member, so it has a "My day". */
+  readonly hasMyDay = computed(() => !!this.user()?.staffMemberId);
 
   /** Called once at startup: restores the session if the auth cookie is still valid. */
   async restoreSession(): Promise<void> {

@@ -31,7 +31,10 @@ test('book an appointment, complete it, invoice it and take payment', async ({ p
 
   // Pay in full
   await page.getByRole('button', { name: /Record payment/ }).click();
-  await page.getByRole('dialog').getByRole('button', { name: /^Record / }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^Record / })
+    .click();
   await expect(page.locator('h1 .pill')).toHaveText('Paid');
 
   // The receipt PDF is available

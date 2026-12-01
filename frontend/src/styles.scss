@@ -234,3 +234,50 @@ table.table .num {
     min-height: 44px;
   }
 }
+
+/* Headline numbers (dashboard, reports). */
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.stat-tile:hover {
+  background: var(--mat-sys-surface-container-low);
+}
+
+a.stat-tile:focus-visible {
+  outline: 3px solid var(--mat-sys-primary);
+}
+
+.stat-tile__label {
+  font: var(--mat-sys-label-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.stat-tile__value {
+  font: var(--mat-sys-headline-small);
+}
+
+.stat-tile__hint {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+/* Destructive item in a mat-menu (e.g. "Anonymize…"). */
+.mat-mdc-menu-item.menu-danger,
+.mat-mdc-menu-item.menu-danger .mat-icon {
+  color: var(--mat-sys-error);
+}

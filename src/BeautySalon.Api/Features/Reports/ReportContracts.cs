@@ -15,11 +15,14 @@ public sealed record DashboardAppointments(int Total, int Booked, int CheckedIn,
 public sealed record DashboardUpcoming(
     Guid Id, TimeOnly StartTime, TimeOnly EndTime, string CustomerName, string ServiceName, string StaffName, string StaffColor, AppointmentStatus Status);
 
-/// <summary>Only for roles that may see revenue (Owner, Manager).</summary>
+/// <summary>
+/// Only for roles that may see revenue (Owner, Manager). <see cref="RevenueLastMonthToDate"/> covers the same days of last
+/// month as this month so far (1st to today's day number), so early in the month the comparison is fair.
+/// </summary>
 public sealed record DashboardMoney(
     decimal RevenueToday,
     decimal RevenueThisMonth,
-    decimal RevenueLastMonth,
+    decimal RevenueLastMonthToDate,
     int UnpaidInvoices,
     decimal UnpaidBalance,
     IReadOnlyList<DashboardDay> Last14Days);

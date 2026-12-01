@@ -12,7 +12,7 @@
     </div>
 
     <mat-nav-list aria-label="Main navigation">
-      @for (item of nav; track item.link) {
+      @for (item of nav(); track item.link) {
         @if (item.comingSoon) {
           <a mat-list-item disabled [attr.aria-disabled]="true">
             <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>

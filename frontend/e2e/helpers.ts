@@ -7,7 +7,9 @@ export async function signIn(page: Page, user = OWNER): Promise<void> {
   await page.getByLabel('Email').fill(user.email);
   await page.getByLabel('Password', { exact: true }).fill(user.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: /Welcome/ })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: /^Good (morning|afternoon|evening)/ }),
+  ).toBeVisible();
 }
 
 /** A weekday (Sunday–Thursday: demo staff work then) at least 3 weeks ahead, varied per run. */

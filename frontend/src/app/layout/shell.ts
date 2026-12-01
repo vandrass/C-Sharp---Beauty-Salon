@@ -20,6 +20,8 @@ interface NavItem {
   link: string;
   /** Shown as "soon" until the feature ships, so the roadmap is visible in the app. */
   comingSoon?: boolean;
+  /** Hidden when false (e.g. pages the role can't use). */
+  visible?: boolean;
 }
 
 /**
@@ -68,15 +70,23 @@ export class Shell {
       .toUpperCase(),
   );
 
-  readonly nav: NavItem[] = [
-    { label: 'Dashboard', icon: 'dashboard', link: '/' },
-    { label: 'Calendar', icon: 'calendar_month', link: '/calendar' },
-    { label: 'Customers', icon: 'groups', link: '/customers' },
-    { label: 'Staff', icon: 'badge', link: '/staff' },
-    { label: 'Services', icon: 'spa', link: '/services' },
-    { label: 'Billing', icon: 'receipt_long', link: '/billing' },
-    { label: 'Reports', icon: 'bar_chart', link: '/reports', comingSoon: true },
-  ];
+  readonly nav = computed<NavItem[]>(() =>
+    [
+      { label: 'Dashboard', icon: 'dashboard', link: '/' },
+      { label: 'My day', icon: 'today', link: '/my-day', visible: this.auth.hasMyDay() },
+      { label: 'Calendar', icon: 'calendar_month', link: '/calendar' },
+      { label: 'Customers', icon: 'groups', link: '/customers' },
+      { label: 'Staff', icon: 'badge', link: '/staff' },
+      { label: 'Services', icon: 'spa', link: '/services' },
+      { label: 'Billing', icon: 'receipt_long', link: '/billing' },
+      {
+        label: 'Reports',
+        icon: 'bar_chart',
+        link: '/reports',
+        visible: this.auth.canViewReports(),
+      },
+    ].filter((item) => item.visible !== false),
+  );
 
   readonly settingsNav: NavItem = { label: 'Settings', icon: 'settings', link: '/settings' };
   readonly canManageSettings = this.auth.canManageSettings;

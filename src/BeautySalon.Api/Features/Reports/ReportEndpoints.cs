@@ -111,7 +111,7 @@ public static class ReportEndpoints
             money = new DashboardMoney(
                 Sum(today, today),
                 Sum(monthStart, today),
-                Sum(lastMonthStart, monthStart.AddDays(-1)),
+                Sum(lastMonthStart, new[] { lastMonthStart.AddDays(today.Day - 1), monthStart.AddDays(-1) }.Min()),
                 unpaid?.Count ?? 0,
                 unpaid?.Balance ?? 0m,
                 [.. Enumerable.Range(0, 14).Select(i => today.AddDays(i - 13)).Select(d => new DashboardDay(d, Sum(d, d)))]);

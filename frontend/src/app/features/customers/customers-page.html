@@ -67,7 +67,9 @@
             >
           }
         </div>
-        @if (c.isArchived) {
+        @if (c.isAnonymized) {
+          <span class="chip chip--archived">Anonymized</span>
+        } @else if (c.isArchived) {
           <span class="chip chip--archived">Archived</span>
         }
       </td>
@@ -122,7 +124,9 @@
             <p class="muted notes">{{ c.notes }}</p>
           }
           @if (c.isArchived) {
-            <span class="chip chip--archived">Archived</span>
+            <span class="chip chip--archived">{{
+              c.isAnonymized ? 'Anonymized' : 'Archived'
+            }}</span>
           }
         </mat-card>
       </li>
@@ -150,11 +154,19 @@
     <mat-icon>more_vert</mat-icon>
   </button>
   <mat-menu #menu="matMenu" xPosition="before">
-    @if (c.isArchived) {
+    @if (c.isAnonymized) {
+      <div class="menu-note" mat-menu-item disabled>Personal data erased</div>
+    } @else if (c.isArchived) {
       <button mat-menu-item (click)="restore(c)"><mat-icon>unarchive</mat-icon>Restore</button>
     } @else {
       <button mat-menu-item (click)="openDialog(c)"><mat-icon>edit</mat-icon>Edit</button>
       <button mat-menu-item (click)="archive(c)"><mat-icon>archive</mat-icon>Archive</button>
+    }
+    @if (canHandlePrivacy() && !c.isAnonymized) {
+      <a mat-menu-item [href]="exportUrl(c)" download><mat-icon>download</mat-icon>Download data</a>
+      <button mat-menu-item class="menu-danger" (click)="anonymize(c)">
+        <mat-icon>person_remove</mat-icon>Anonymize…
+      </button>
     }
   </mat-menu>
 </ng-template>

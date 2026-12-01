@@ -32,6 +32,7 @@ import { Paged } from '../../shared/paged';
 import { PhonePipe } from '../../shared/phone.pipe';
 import { Customer } from './customer.models';
 import { CustomerDialog, CustomerDialogData } from './customer-dialog';
+import { AnonymizeDialog } from './anonymize-dialog';
 import { CustomersApi } from './customers-api';
 
 const EMPTY: Paged<Customer> = { items: [], page: 1, pageSize: 25, total: 0 };
@@ -67,6 +68,7 @@ export class CustomersPage {
   private readonly auth = inject(AuthService);
 
   readonly canManage = computed(() => this.auth.hasAnyRole('Owner', 'Manager', 'Receptionist'));
+  readonly canHandlePrivacy = this.auth.canHandlePrivacy;
   readonly columns = ['name', 'phone', 'email', 'since', 'actions'];
 
   readonly isWide = toSignal(
@@ -150,6 +152,22 @@ export class CustomersPage {
       },
       error: (e: unknown) => this.snackBar.open(errorMessage(e), 'Close'),
     });
+  }
+
+  exportUrl(customer: Customer): string {
+    return this.api.exportUrl(customer.id);
+  }
+
+  anonymize(customer: Customer): void {
+    this.dialog
+      .open(AnonymizeDialog, { data: customer, width: '480px', maxWidth: '95vw' })
+      .afterClosed()
+      .subscribe((done) => {
+        if (done) {
+          this.snackBar.open('Personal data erased', undefined, { duration: 3000 });
+          this.reload.update((n) => n + 1);
+        }
+      });
   }
 
   restore(customer: Customer): void {

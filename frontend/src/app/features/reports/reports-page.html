@@ -1,0 +1,161 @@
+<header class="page-header">
+  <div>
+    <h1>Reports</h1>
+    <p class="muted">Revenue from issued invoices, minus refunds, by issue date.</p>
+  </div>
+  <button
+    mat-stroked-button
+    [matMenuTriggerFor]="exportMenu"
+    [disabled]="!report() || !!rangeError()"
+  >
+    <mat-icon>download</mat-icon> Export
+  </button>
+  <mat-menu #exportMenu="matMenu">
+    <a mat-menu-item [href]="exportUrl('xlsx')" download
+      ><mat-icon>table_view</mat-icon> Excel (.xlsx)</a
+    >
+    <a mat-menu-item [href]="exportUrl('csv')" download><mat-icon>description</mat-icon> CSV</a>
+    <a mat-menu-item [href]="exportUrl('pdf')" download><mat-icon>picture_as_pdf</mat-icon> PDF</a>
+  </mat-menu>
+</header>
+
+<div class="report-filters" role="group" aria-label="Report period">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="report-filters__preset">
+    <mat-label>Period</mat-label>
+    <mat-select [value]="preset()" (selectionChange)="setPreset($event.value)">
+      @for (p of presets; track p[0]) {
+        <mat-option [value]="p[0]">{{ p[1] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="report-filters__date">
+    <mat-label>From</mat-label>
+    <input
+      matInput
+      type="date"
+      [ngModel]="query().from"
+      (ngModelChange)="setRange('from', $event)"
+    />
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="report-filters__date">
+    <mat-label>To</mat-label>
+    <input matInput type="date" [ngModel]="query().to" (ngModelChange)="setRange('to', $event)" />
+  </mat-form-field>
+  <mat-button-toggle-group
+    [value]="query().groupBy"
+    (change)="setGrouping($event.value)"
+    aria-label="Group by"
+    hideSingleSelectionIndicator
+  >
+    <mat-button-toggle value="Day">Day</mat-button-toggle>
+    <mat-button-toggle value="Week">Week</mat-button-toggle>
+    <mat-button-toggle value="Month">Month</mat-button-toggle>
+  </mat-button-toggle-group>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading report" />
+}
+
+@if (rangeError(); as message) {
+  <p class="form-error banner" role="alert">{{ message }}</p>
+} @else if (error(); as message) {
+  <mat-card appearance="outlined" class="state state--error" role="alert">
+    <mat-icon>error</mat-icon><span>{{ message }}</span>
+  </mat-card>
+} @else if (report(); as r) {
+  <section class="stat-tiles" aria-label="Summary">
+    <div class="stat-tile">
+      <span class="stat-tile__label">Revenue</span>
+      <span class="stat-tile__value">{{ r.revenue | currency: r.currency }}</span>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-tile__label">Invoices</span>
+      <span class="stat-tile__value">{{ r.invoices }}</span>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-tile__label">Average invoice</span>
+      <span class="stat-tile__value">{{ average() | currency: r.currency }}</span>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-tile__label">Refunded</span>
+      <span class="stat-tile__value">{{ r.refunded | currency: r.currency }}</span>
+    </div>
+  </section>
+
+  <mat-card appearance="outlined" class="report-card">
+    <div class="report-card__head">
+      <h2>{{ chartTitle() }}</h2>
+      <button mat-button (click)="showTable.set(!showTable())" [attr.aria-pressed]="showTable()">
+        <mat-icon>{{ showTable() ? 'bar_chart' : 'table_rows' }}</mat-icon>
+        {{ showTable() ? 'Show chart' : 'Show table' }}
+      </button>
+    </div>
+    @if (showTable()) {
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ r.grouping === 'Week' ? 'Week starting' : r.grouping }}</th>
+            <th scope="col" class="num">Invoices</th>
+            <th scope="col" class="num">Revenue</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of r.periods; track p.start) {
+            <tr>
+              <td>{{ periodLabel(p.start, r.grouping, false) }}</td>
+              <td class="num">{{ p.invoices }}</td>
+              <td class="num">{{ p.revenue | currency: r.currency }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <app-bar-chart [data]="bars()" [format]="money" [ariaLabel]="chartTitle()" />
+    }
+  </mat-card>
+
+  <div class="breakdowns">
+    @for (
+      b of [
+        { title: 'By service', rows: r.byService },
+        { title: 'By staff member', rows: r.byStaff },
+      ];
+      track b.title
+    ) {
+      <mat-card appearance="outlined" class="report-card">
+        <h2>{{ b.title }}</h2>
+        @if (b.rows.length === 0) {
+          <p class="muted">No revenue in this period.</p>
+        } @else {
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col" class="num">Sold</th>
+                <th scope="col" class="num">Revenue</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of b.rows; track row.name) {
+                <tr>
+                  <td>
+                    <div>{{ row.name }}</div>
+                    <div class="share" aria-hidden="true">
+                      <span [style.width.%]="share(row.revenue, r.revenue)"></span>
+                    </div>
+                  </td>
+                  <td class="num">{{ row.count }}</td>
+                  <td class="num">
+                    {{ row.revenue | currency: r.currency }}
+                    <div class="muted share-label">{{ share(row.revenue, r.revenue) }}%</div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </mat-card>
+    }
+  </div>
+}
