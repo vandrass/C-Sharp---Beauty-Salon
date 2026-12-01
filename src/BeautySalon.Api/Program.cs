@@ -4,6 +4,7 @@ using BeautySalon.Api.Common;
 using BeautySalon.Api.Features.Billing;
 using BeautySalon.Api.Features.Catalog;
 using BeautySalon.Api.Features.Customers;
+using BeautySalon.Api.Features.Reports;
 using BeautySalon.Api.Features.Scheduling;
 using BeautySalon.Api.Features.Settings;
 using BeautySalon.Api.Features.Staff;
@@ -111,6 +112,7 @@ app.MapInvitationEndpoints();
 app.MapSchedulingEndpoints();
 app.MapBillingEndpoints();
 app.MapSettingsEndpoints();
+app.MapReportEndpoints();
 app.MapHub<CalendarHub>(CalendarHub.Path);
 
 // Unknown API routes are 404s; everything else is an Angular route.

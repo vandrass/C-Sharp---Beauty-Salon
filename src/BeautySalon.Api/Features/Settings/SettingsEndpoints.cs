@@ -36,7 +36,7 @@ public static class SettingsEndpoints
 {
     public static IEndpointRouteBuilder MapSettingsEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/v1/settings").WithTags("Settings").RequireAuthorization();
+        var group = app.MapGroup("/api/v1/settings").WithTags("Settings").RequireAuthorization(Policies.BackOffice);
         group.MapGet("/salon", GetSalonAsync).WithName("GetSalonProfile");
         group.MapPut("/salon", UpdateSalonAsync).RequireAuthorization(Policies.SettingsManage).WithName("UpdateSalonProfile");
         group.MapGet("/tax-rates", ListTaxRatesAsync).WithName("ListTaxRates");

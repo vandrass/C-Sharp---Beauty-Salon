@@ -59,3 +59,5 @@ public sealed record BookAppointmentRequest(
 public sealed record RescheduleRequest(Guid StaffMemberId, DateOnly Date, TimeOnly StartTime, uint Version);
 
 public sealed record CancelRequest([property: StringLength(Appointment.CancelReasonMaxLength)] string? Reason);
+
+public sealed record MyDayResponse(DateOnly Date, Guid StaffMemberId, string StaffName, IReadOnlyList<AppointmentResponse> Appointments);

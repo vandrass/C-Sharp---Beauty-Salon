@@ -24,7 +24,11 @@ public sealed class Customer : Entity
     public DateTimeOffset UpdatedAt { get; private set; }
     public DateTimeOffset? ArchivedAt { get; private set; }
 
+    /// <summary>Set when personal data was erased on request (privacy law). The record stays for visit and invoice history.</summary>
+    public DateTimeOffset? AnonymizedAt { get; private set; }
+
     public bool IsArchived => ArchivedAt is not null;
+    public bool IsAnonymized => AnonymizedAt is not null;
     public string FullName => $"{FirstName} {LastName}";
 
     public static Customer Create(CustomerDetails details, TimeProvider clock)
@@ -38,12 +42,43 @@ public sealed class Customer : Entity
     public void Update(CustomerDetails details, TimeProvider clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
+        EnsureNotAnonymized();
         if (IsArchived)
         {
             throw new DomainException("customer.archived", "An archived customer cannot be changed. Restore them first.");
         }
 
         Apply(details, clock);
+    }
+
+    /// <summary>
+    /// Erases personal data on the customer's request ("right to be forgotten"). Irreversible. The record is kept,
+    /// archived, so past appointments and invoices still add up; invoices keep the name they were issued with because
+    /// tax law requires it.
+    /// </summary>
+    public void Anonymize(TimeProvider clock)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        EnsureNotAnonymized();
+        var now = clock.GetUtcNow();
+        FirstName = "Anonymized";
+        LastName = "customer";
+        Phone = null;
+        Email = null;
+        BirthDate = null;
+        Notes = null;
+        MarketingConsent = false;
+        ArchivedAt ??= now;
+        AnonymizedAt = now;
+        UpdatedAt = now;
+    }
+
+    private void EnsureNotAnonymized()
+    {
+        if (IsAnonymized)
+        {
+            throw new DomainException("customer.anonymized", "This customer's personal data was erased; the record can't be changed.");
+        }
     }
 
     public void Archive(TimeProvider clock)
@@ -61,6 +96,7 @@ public sealed class Customer : Entity
     public void Restore(TimeProvider clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
+        EnsureNotAnonymized();
         ArchivedAt = null;
         UpdatedAt = clock.GetUtcNow();
     }

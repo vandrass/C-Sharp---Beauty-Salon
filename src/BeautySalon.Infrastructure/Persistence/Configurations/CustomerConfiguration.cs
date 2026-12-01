@@ -9,7 +9,7 @@ internal sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
     public void Configure(EntityTypeBuilder<Customer> builder)
     {
         builder.ToTable("customers", t =>
-            t.HasCheckConstraint("ck_customers_contact", "phone IS NOT NULL OR email IS NOT NULL"));
+            t.HasCheckConstraint("ck_customers_contact", "phone IS NOT NULL OR email IS NOT NULL OR anonymized_at IS NOT NULL"));
 
         builder.HasKey(c => c.Id);
         builder.Property(c => c.Id).ValueGeneratedNever();

@@ -85,13 +85,17 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.ConfigureTestServices(services => services.AddSingleton<IEmailTransport>(Emails));
     }
 
-    public async Task CreateUserAsync(string email, string role)
+    /// <param name="role">Null creates an account without any staff role (like a future client-portal customer).</param>
+    public async Task CreateUserAsync(string email, string? role, Guid? staffMemberId = null)
     {
         using var scope = Services.CreateScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
-        var user = new AppUser { UserName = email, Email = email, EmailConfirmed = true, DisplayName = role };
+        var user = new AppUser { UserName = email, Email = email, EmailConfirmed = true, DisplayName = role ?? "No role", StaffMemberId = staffMemberId };
         (await users.CreateAsync(user, Password)).Succeeded.ShouldBeTrue();
-        await users.AddToRoleAsync(user, role);
+        if (role is not null)
+        {
+            await users.AddToRoleAsync(user, role);
+        }
     }
 
     public async Task<HttpClient> LoginAsync(string email, string password = Password)

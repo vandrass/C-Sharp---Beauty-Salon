@@ -1,6 +1,9 @@
+using System.Text.Json;
 using BeautySalon.Api.Auth;
 using BeautySalon.Api.Common;
+using BeautySalon.Domain.Billing;
 using BeautySalon.Domain.Customers;
+using BeautySalon.Domain.Scheduling;
 using BeautySalon.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -11,7 +14,7 @@ public static class CustomerEndpoints
 {
     public static IEndpointRouteBuilder MapCustomerEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/v1/customers").WithTags("Customers").RequireAuthorization();
+        var group = app.MapGroup("/api/v1/customers").WithTags("Customers").RequireAuthorization(Policies.BackOffice);
 
         group.MapGet("/", ListAsync).WithName("ListCustomers");
         group.MapGet("/{id:guid}", GetAsync).WithName("GetCustomer");
@@ -19,6 +22,8 @@ public static class CustomerEndpoints
         group.MapPut("/{id:guid}", UpdateAsync).RequireAuthorization(Policies.CustomersManage).WithName("UpdateCustomer");
         group.MapPost("/{id:guid}/archive", ArchiveAsync).RequireAuthorization(Policies.CustomersManage).WithName("ArchiveCustomer");
         group.MapPost("/{id:guid}/restore", RestoreAsync).RequireAuthorization(Policies.CustomersManage).WithName("RestoreCustomer");
+        group.MapGet("/{id:guid}/export", ExportAsync).RequireAuthorization(Policies.CustomersPrivacy).WithName("ExportCustomerData");
+        group.MapPost("/{id:guid}/anonymize", AnonymizeAsync).RequireAuthorization(Policies.CustomersPrivacy).WithName("AnonymizeCustomer");
 
         return app;
     }
@@ -99,6 +104,96 @@ public static class CustomerEndpoints
 
     internal static Task<Results<Ok<CustomerResponse>, NotFound>> RestoreAsync(Guid id, AppDbContext db, TimeProvider clock, CancellationToken ct) =>
         ChangeAsync(id, db, c => c.Restore(clock), ct);
+
+    /// <summary>Right of access: the customer's profile, visits and invoices as JSON.</summary>
+    internal static async Task<Results<FileContentHttpResult, NotFound>> ExportAsync(
+        Guid id, AppDbContext db, SalonTimeZone zone, TimeProvider clock, CancellationToken ct)
+    {
+        var customer = await db.Customers.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id, ct);
+        if (customer is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        var appointments = await (
+            from a in db.Appointments.AsNoTracking()
+            where a.CustomerId == id
+            join s in db.StaffMembers on a.StaffMemberId equals s.Id
+            orderby a.StartsAt
+            select new { a.StartsAt, a.ServiceName, Staff = s.FirstName + " " + s.LastName, a.Status, a.Price, a.Notes }).ToListAsync(ct);
+
+        var invoices = await db.Invoices.AsNoTracking()
+            .Where(i => i.CustomerId == id && i.Status != InvoiceStatus.Draft)
+            .OrderBy(i => i.IssueDate)
+            .Select(i => new CustomerDataInvoice(
+                i.Number, i.IssueDate, i.Status.ToString(), i.Currency, i.Total, i.PaidAmount, i.RefundedAmount,
+                i.Lines.Select(l => l.Description).ToList()))
+            .ToListAsync(ct);
+
+        var salon = await db.SalonProfiles.AsNoTracking().Select(s => s.Name).FirstOrDefaultAsync(ct) ?? string.Empty;
+        var export = new CustomerDataExport(
+            clock.GetUtcNow(),
+            salon,
+            CustomerResponse.From(customer),
+            [.. appointments.Select(a =>
+            {
+                var local = zone.ToLocal(a.StartsAt);
+                return new CustomerDataAppointment(
+                    DateOnly.FromDateTime(local.DateTime), TimeOnly.FromDateTime(local.DateTime), a.ServiceName, a.Staff, a.Status.ToString(), a.Price, a.Notes);
+            })],
+            invoices);
+
+        var json = JsonSerializer.SerializeToUtf8Bytes(export, ExportJson);
+        return TypedResults.File(json, "application/json", $"customer-data-{id}.json");
+    }
+
+    /// <summary>
+    /// Right to erasure: removes the customer's personal data everywhere the app keeps it (profile, appointment notes,
+    /// invoice contact snapshot, queued emails) in one transaction. Issued invoices keep the name (tax law, ADR 0009).
+    /// </summary>
+    internal static async Task<Results<Ok<CustomerResponse>, NotFound>> AnonymizeAsync(
+        Guid id, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    {
+        return await db.Database.CreateExecutionStrategy().ExecuteAsync<Results<Ok<CustomerResponse>, NotFound>>(async () =>
+        {
+            db.ChangeTracker.Clear();
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+
+            var customer = await db.Customers.FirstOrDefaultAsync(c => c.Id == id, ct);
+            if (customer is null)
+            {
+                return TypedResults.NotFound();
+            }
+
+            var emails = new[] { customer.Email }
+                .Concat(await db.Invoices.Where(i => i.CustomerId == id && i.CustomerEmail != null).Select(i => i.CustomerEmail).ToListAsync(ct))
+                .OfType<string>().Select(e => e.ToLowerInvariant()).Distinct().ToList();
+
+            customer.Anonymize(clock);
+            foreach (var appointment in await db.Appointments.Where(a => a.CustomerId == id).ToListAsync(ct))
+            {
+                appointment.ErasePersonalNotes(clock);
+            }
+
+            foreach (var invoice in await db.Invoices.Where(i => i.CustomerId == id).ToListAsync(ct))
+            {
+                invoice.EraseCustomerContact(customer.FullName, clock);
+            }
+
+            await db.SaveChangesAsync(ct);
+            foreach (var email in emails)
+            {
+                // Sent and pending emails to this address hold the address, name and receipt text.
+                await db.Database.ExecuteSqlInterpolatedAsync(
+                    $"DELETE FROM outbox_messages WHERE lower(payload ->> 'To') = {email}", ct);
+            }
+
+            await tx.CommitAsync(ct);
+            return TypedResults.Ok(CustomerResponse.From(customer));
+        });
+    }
+
+    private static readonly JsonSerializerOptions ExportJson = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
     private static async Task<Results<Ok<CustomerResponse>, NotFound>> ChangeAsync(
         Guid id, AppDbContext db, Action<Customer> change, CancellationToken ct)
