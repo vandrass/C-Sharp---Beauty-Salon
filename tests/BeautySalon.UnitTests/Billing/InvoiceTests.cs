@@ -120,6 +120,26 @@ public class InvoiceTests
     }
 
     [Fact]
+    public void Refunds_credit_the_invoice_and_cannot_exceed_what_was_paid()
+    {
+        var invoice = Draft();
+        invoice.Issue(2026, 3, new DateOnly(2026, 12, 6), _f.Yael, Vat(), _f.Clock);
+        invoice.RecordPayment(PaymentMethod.Card, 90m, null, _f.Clock);
+
+        invoice.RecordRefund(PaymentMethod.Card, 30m, "Chipped polish", _f.Clock);
+
+        invoice.RefundedAmount.ShouldBe(30m);
+        invoice.RefundableAmount.ShouldBe(60m);
+        invoice.Balance.ShouldBe(0m); // credited, not owed again
+        invoice.PaymentStatus.ShouldBe(PaymentStatus.Paid);
+        Should.Throw<DomainException>(() => invoice.RecordRefund(PaymentMethod.Card, 60.01m, "x", _f.Clock)).Code.ShouldBe("refund.too_much");
+        Should.Throw<DomainException>(() => invoice.RecordRefund(PaymentMethod.Card, 1m, " ", _f.Clock)).Code.ShouldBe("refund.reason_required");
+
+        invoice.RecordRefund(PaymentMethod.Card, 60m, "Customer unhappy", _f.Clock);
+        invoice.PaymentStatus.ShouldBe(PaymentStatus.Refunded);
+    }
+
+    [Fact]
     public void Draft_cannot_take_payments()
     {
         Should.Throw<DomainException>(() => Draft().RecordPayment(PaymentMethod.Cash, 10m, null, _f.Clock)).Code.ShouldBe("invoice.invalid_status");
@@ -132,6 +152,9 @@ public class InvoiceTests
         paid.Issue(2026, 1, new DateOnly(2026, 12, 6), _f.Yael, Vat(), _f.Clock);
         paid.RecordPayment(PaymentMethod.Cash, 10m, null, _f.Clock);
         Should.Throw<DomainException>(() => paid.Void("Mistake", _f.Clock)).Code.ShouldBe("invoice.has_payments");
+        paid.RecordRefund(PaymentMethod.Cash, 10m, "Issued by mistake", _f.Clock);
+        paid.Void("Mistake", _f.Clock); // allowed once everything paid was refunded
+        paid.Status.ShouldBe(InvoiceStatus.Void);
 
         var unpaid = Draft();
         unpaid.Issue(2026, 2, new DateOnly(2026, 12, 6), _f.Yael, Vat(), _f.Clock);

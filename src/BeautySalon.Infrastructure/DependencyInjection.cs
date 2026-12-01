@@ -1,10 +1,13 @@
 using BeautySalon.Domain.Scheduling;
+using BeautySalon.Infrastructure.Email;
 using BeautySalon.Infrastructure.Identity;
 using BeautySalon.Infrastructure.Persistence;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace BeautySalon.Infrastructure;
 
@@ -31,6 +34,22 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<AppDbContext>()
             .AddSignInManager()
             .AddDefaultTokenProviders();
+
+        // Keys live in the database so cookies and emailed tokens survive restarts and work across instances.
+        services.AddDataProtection().SetApplicationName("BeautySalon").PersistKeysToDbContext<AppDbContext>();
+        services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromDays(3));
+
+        services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
+        services.Configure<AppUrlOptions>(configuration.GetSection(AppUrlOptions.SectionName));
+        services.AddScoped<IEmailOutbox, EmailOutbox>();
+        services.AddScoped<IAttachmentRenderer, AttachmentRenderer>();
+        services.AddScoped<IEmailTransport>(sp => sp.GetRequiredService<IOptions<EmailOptions>>().Value.Mode switch
+        {
+            EmailMode.Smtp => ActivatorUtilities.CreateInstance<SmtpEmailTransport>(sp),
+            EmailMode.Pickup => ActivatorUtilities.CreateInstance<PickupDirectoryTransport>(sp),
+            _ => new DisabledTransport(),
+        });
+        services.AddHostedService<OutboxProcessor>();
 
         services.AddHealthChecks().AddDbContextCheck<AppDbContext>("database", tags: ["ready"]);
 

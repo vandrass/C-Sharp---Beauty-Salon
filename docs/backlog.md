@@ -7,6 +7,16 @@ Roles: **Owner**, **Manager**, **Receptionist**, **Staff** (stylist / technician
 
 ---
 
+## Release plan (updated after Sprint 5)
+
+| Sprint | Goal |
+|---|---|
+| 5 | **Email and quality:** email outbox, emailed receipts, staff invitations, password reset, refunds, E2E tests in CI, Hebrew PDF font |
+| 6 | **Reports and privacy:** revenue reports and dashboard, export/anonymize customer, stylist "my day" |
+| 7 | **Leave the old app:** legacy data migration, reconciliation, go-live → `v1.0.0` |
+| 8 | **Client portal (E8):** customers sign up, log in and book online |
+| 9 | **Design refresh (E9):** new visual design for back office and client portal |
+
 ## Sprint 1: Walking skeleton ✅ done
 
 | ID | Story | Pts |
@@ -41,12 +51,19 @@ Playwright E2E in CI, generated API client, Hebrew PDF font.
 
 ---
 
+## Sprint 5: Email and quality ✅ done (see [sprint notes](sprints/sprint-5.md))
+
+Done: E1-1, E1-2 reset, E5-4 email, E5-5, Playwright E2E in CI, Hebrew PDF font. Moved: generated API client →
+technical backlog.
+
+---
+
 ## Epic E1: Identity and settings
 
-- **E1-1** As an owner, I want to invite staff members by email with a role, so they get their own accounts. *(5)*
+- **E1-1** As an owner, I want to invite staff members by email with a role, so they get their own accounts. *(5)* ✅
   - Given I invite `anna@salon.com` as Receptionist, an invitation email is sent (Mailpit locally) and the link
     lets her set a password.
-- **E1-2** As a user, I want to change my password and reset it if I forget it. *(3)*
+- **E1-2** As a user, I want to change my password and reset it if I forget it. *(3)* ✅
 - **E1-3** As an owner, I want to edit the salon profile (name, address, phone, logo, time zone, currency). *(3)* ✅
 - **E1-4** As an owner, I want to set the VAT rate with a "valid from" date, so past invoices keep their old rate. *(3)* ✅
 
@@ -81,37 +98,57 @@ Playwright E2E in CI, generated API client, Hebrew PDF font.
   - Invoice lines keep the service name, price and VAT rate at the time of sale.
 - **E5-2** As a receptionist, I want to apply a discount (percent or amount) to an invoice. *(3)* ✅
 - **E5-3** As a receptionist, I want to record a payment (cash, card, PayPal sandbox). *(5)* ✅
-- **E5-4** As a customer, I want to receive a PDF receipt by email. *(5)* (PDF download ✅, email → Sprint 5)
-- **E5-5** As an owner, I want to refund a payment fully or partly. *(3)*
+- **E5-4** As a customer, I want to receive a PDF receipt by email. *(5)* ✅
+- **E5-5** As an owner, I want to refund a payment fully or partly. *(3)* ✅
 
-## Epic E6: Reports (Sprint 5)
+## Epic E6: Reports (Sprint 6)
 
 - **E6-1** As an owner, I want revenue by day / week / month with a chart. *(5)*
 - **E6-2** As an owner, I want revenue and counts per service and per staff member. *(5)*
 - **E6-3** As an owner, I want to export reports to CSV, Excel and PDF. *(3)*
 - **E6-4** As an owner, I want a dashboard with today's bookings, revenue and no-shows. *(3)*
 
-## Epic E7: Legacy data migration (Sprint 6)
+## Epic E7: Legacy data migration (Sprint 7)
 
 - **E7-1** As an owner, I want my old customers, staff, services and appointments imported from the old database. *(8)*
 - **E7-2** As an owner, I want old receipts imported and marked as "legacy" with their original totals. *(5)*
 - **E7-3** As an owner, I want a reconciliation report (counts and totals, old vs new) before go-live. *(3)*
 
+## Epic E8: Client portal (Sprint 8)
+
+Prerequisite: back-office endpoints require a staff role (today some only require "signed in"), and customer
+accounts get their own `Customer` role and policies. Booking reuses the availability engine and the
+no-double-booking constraints.
+
+- **E8-1** As a visitor, I want to see the salon's services, prices and opening hours without logging in. *(3)*
+- **E8-2** As a customer, I want to sign up with email and password and confirm my email. *(5)*
+  - My account is linked to my customer record (matched by verified email or phone, or a new record is created).
+- **E8-3** As a customer, I want to log in, log out and reset a forgotten password. *(3)*
+- **E8-4** As a customer, I want to book a service: pick a service, a staff member or "anyone", a day and a free time. *(8)*
+  - Same rules as the front desk (working hours, time off, no double-booking). Booking confirmation by email.
+- **E8-5** As a customer, I want to see my upcoming and past appointments and cancel up to N hours before. *(5)*
+- **E8-6** As an owner, I want to set booking rules: how far ahead, minimum notice, cancellation window, auto-confirm or approve. *(3)*
+- **E8-7** As a customer, I want reminder emails the day before my appointment. *(3)*
+- **E8-8** As a customer, I want to edit my profile and marketing consent, and download or delete my data. *(3)*
+
+## Epic E9: Design refresh (Sprint 9)
+
+- **E9-1** Design system: brand colours, typography, spacing, components documented in Storybook. *(5)*
+- **E9-2** Client portal visual design (mobile first): landing page, service cards, booking flow, account pages. *(8)*
+- **E9-3** Back-office polish: dashboard with real figures, calendar density options, empty states and illustrations. *(5)*
+- **E9-4** Accessibility pass (WCAG 2.2 AA): contrast, focus order, screen-reader labels; dark mode review. *(3)*
+- **E9-5** Hebrew/Russian UI with right-to-left layout (moved here from "Later"). *(8)*
+
 ## Later (post-1.0)
 
-- Public online booking page for customers (with slot hold during checkout)
 - Email/SMS appointment reminders to reduce no-shows
-- Customer portal (my bookings, cancel/reschedule)
 - PWA install for a front-desk tablet
-- Hebrew / Russian UI with right-to-left layout
 - Multi-location support
 
 ## Technical backlog
 
-- Generate the Angular API client from the OpenAPI document (instead of hand-written services) → Sprint 4
-- Playwright end-to-end tests in CI against the Docker image (high priority)
+- Generate the Angular API client from the OpenAPI document (instead of hand-written services); before Sprint 8
 - Drag-and-drop rescheduling in the calendar
 - OpenTelemetry tracing + free Grafana Cloud / Sentry error tracking
 - Self-host fonts (no Google Fonts requests) for privacy
-- Hebrew-capable font in PDF receipts (Noto Sans Hebrew) → Sprint 5
 - Audit log (who changed what)

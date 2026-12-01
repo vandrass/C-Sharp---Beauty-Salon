@@ -5,6 +5,7 @@ using BeautySalon.Domain.Billing;
 using BeautySalon.Domain.Scheduling;
 using BeautySalon.Domain.Settings;
 using BeautySalon.Infrastructure.Documents;
+using BeautySalon.Infrastructure.Email;
 using BeautySalon.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +24,8 @@ public static class BillingEndpoints
         group.MapPut("/{id:guid}/discount", SetDiscountAsync).RequireAuthorization(Policies.BillingManage).WithName("SetInvoiceDiscount");
         group.MapPost("/{id:guid}/issue", IssueAsync).RequireAuthorization(Policies.BillingManage).WithName("IssueInvoice");
         group.MapPost("/{id:guid}/payments", RecordPaymentAsync).RequireAuthorization(Policies.BillingManage).WithName("RecordPayment");
+        group.MapPost("/{id:guid}/refunds", RecordRefundAsync).RequireAuthorization(Policies.BillingRefund).WithName("RecordRefund");
+        group.MapPost("/{id:guid}/email", EmailAsync).RequireAuthorization(Policies.BillingManage).WithName("EmailInvoice");
         group.MapPost("/{id:guid}/void", VoidAsync).RequireAuthorization(Policies.BillingVoid).WithName("VoidInvoice");
         group.MapDelete("/{id:guid}", DeleteDraftAsync).RequireAuthorization(Policies.BillingManage).WithName("DeleteDraftInvoice");
 
@@ -187,6 +190,48 @@ public static class BillingEndpoints
         invoice.RecordPayment(request.Method, request.Amount, request.Reference, clock);
         await db.SaveChangesAsync(ct);
         return TypedResults.Ok(InvoiceResponse.From(invoice));
+    }
+
+    internal static async Task<Results<Ok<InvoiceResponse>, NotFound>> RecordRefundAsync(
+        Guid id, RecordRefundRequest request, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    {
+        var invoice = await db.Invoices.FirstOrDefaultAsync(i => i.Id == id, ct);
+        if (invoice is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        invoice.RecordRefund(request.Method, request.Amount, request.Reason, clock);
+        await db.SaveChangesAsync(ct);
+        return TypedResults.Ok(InvoiceResponse.From(invoice));
+    }
+
+    /// <summary>Queues the receipt PDF by email (customer's address unless another is given). Sent by the outbox worker.</summary>
+    internal static async Task<Results<Accepted, NotFound, ProblemHttpResult>> EmailAsync(
+        Guid id, EmailInvoiceRequest request, AppDbContext db, IEmailOutbox outbox, CancellationToken ct)
+    {
+        var invoice = await db.Invoices.AsNoTracking().FirstOrDefaultAsync(i => i.Id == id, ct);
+        if (invoice is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        if (invoice.Status != InvoiceStatus.Issued)
+        {
+            return TypedResults.Problem("Only issued invoices can be emailed.", statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        var to = string.IsNullOrWhiteSpace(request.To) ? invoice.CustomerEmail : request.To.Trim();
+        if (to is null)
+        {
+            return TypedResults.Problem("The customer has no email address. Enter one.", statusCode: StatusCodes.Status400BadRequest,
+                extensions: new Dictionary<string, object?> { ["code"] = "invoice.no_email" });
+        }
+
+        var salon = await db.SalonProfiles.AsNoTracking().FirstAsync(ct);
+        outbox.Enqueue(EmailTemplates.InvoiceReceipt(invoice, salon, to));
+        await db.SaveChangesAsync(ct);
+        return TypedResults.Accepted($"/api/v1/invoices/{id}");
     }
 
     internal static async Task<Results<Ok<InvoiceResponse>, NotFound>> VoidAsync(

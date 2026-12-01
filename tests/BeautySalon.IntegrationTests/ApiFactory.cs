@@ -1,9 +1,11 @@
 using System.Net.Http.Json;
 using BeautySalon.Domain.Identity;
+using BeautySalon.Infrastructure.Email;
 using BeautySalon.Infrastructure.Identity;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Testcontainers.PostgreSql;
@@ -31,6 +33,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Logged-in clients, created once (login is rate limited).</summary>
     public HttpClient Owner { get; private set; } = null!;
     public HttpClient Receptionist { get; private set; } = null!;
+
+    /// <summary>Every email the app sends during the test run.</summary>
+    public CapturingEmailTransport Emails { get; } = new();
 
     public async ValueTask InitializeAsync()
     {
@@ -74,6 +79,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("RateLimiting:LoginPermitLimit", "1000");
         builder.UseSetting("Logging:LogLevel:Default", "Warning");
         builder.UseSetting("Logging:LogLevel:Microsoft.EntityFrameworkCore", "Error");
+        builder.UseSetting("Email:Mode", "Smtp"); // replaced below; must not be Disabled
+        builder.UseSetting("Email:PollInterval", "00:00:00.200");
+        builder.UseSetting("App:PublicUrl", "https://salon.test");
+        builder.ConfigureTestServices(services => services.AddSingleton<IEmailTransport>(Emails));
     }
 
     public async Task CreateUserAsync(string email, string role)

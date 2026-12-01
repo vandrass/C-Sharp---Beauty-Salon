@@ -193,3 +193,22 @@ h1 {
 .danger-text {
   color: var(--mat-sys-error);
 }
+
+.email-bar {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+
+  mat-form-field {
+    flex: 1 1 260px;
+  }
+}
+
+.totals .refunded,
+.payments .refund {
+  color: var(--mat-sys-error);
+}

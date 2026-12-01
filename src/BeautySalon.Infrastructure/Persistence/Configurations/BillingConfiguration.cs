@@ -13,6 +13,7 @@ internal sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
         builder.ToTable("invoices", t =>
         {
             t.HasCheckConstraint("ck_invoices_amounts", "total >= 0 AND paid_amount >= 0 AND paid_amount <= total");
+            t.HasCheckConstraint("ck_invoices_refunds", "refunded_amount >= 0 AND refunded_amount <= paid_amount");
             t.HasCheckConstraint("ck_invoices_number", "(status = 'Draft') = (number IS NULL)");
         });
         builder.HasKey(i => i.Id);
@@ -32,13 +33,14 @@ internal sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
         builder.Property(i => i.CustomerEmail).HasMaxLength(254);
         builder.Property(i => i.Currency).HasMaxLength(3).IsFixedLength();
         builder.Property(i => i.VoidReason).HasMaxLength(Invoice.VoidReasonMaxLength);
-        foreach (var money in new[] { nameof(Invoice.Subtotal), nameof(Invoice.DiscountAmount), nameof(Invoice.NetAmount), nameof(Invoice.TaxAmount), nameof(Invoice.Total), nameof(Invoice.PaidAmount), nameof(Invoice.DiscountValue), nameof(Invoice.TaxPercent) })
+        foreach (var money in new[] { nameof(Invoice.Subtotal), nameof(Invoice.DiscountAmount), nameof(Invoice.NetAmount), nameof(Invoice.TaxAmount), nameof(Invoice.Total), nameof(Invoice.PaidAmount), nameof(Invoice.RefundedAmount), nameof(Invoice.DiscountValue), nameof(Invoice.TaxPercent) })
         {
             builder.Property(money).HasPrecision(12, 2);
         }
 
         builder.Ignore(i => i.Balance);
         builder.Ignore(i => i.PaymentStatus);
+        builder.Ignore(i => i.RefundableAmount);
         builder.HasOne<Customer>().WithMany().HasForeignKey(i => i.CustomerId).OnDelete(DeleteBehavior.Restrict);
 
         builder.OwnsMany(i => i.Lines, line =>
@@ -70,6 +72,18 @@ internal sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
             payment.Property(p => p.Reference).HasMaxLength(Payment.ReferenceMaxLength);
         });
         builder.Navigation(i => i.Payments).HasField("_payments").UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        builder.OwnsMany(i => i.Refunds, refund =>
+        {
+            refund.ToTable("invoice_refunds", t => t.HasCheckConstraint("ck_invoice_refunds_amount", "amount > 0"));
+            refund.WithOwner().HasForeignKey("invoice_id");
+            refund.HasKey(r => r.Id);
+            refund.Property(r => r.Id).ValueGeneratedNever();
+            refund.Property(r => r.Method).HasConversion<string>().HasMaxLength(20);
+            refund.Property(r => r.Amount).HasPrecision(12, 2);
+            refund.Property(r => r.Reason).HasMaxLength(Refund.ReasonMaxLength).IsRequired();
+        });
+        builder.Navigation(i => i.Refunds).HasField("_refunds").UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }
 

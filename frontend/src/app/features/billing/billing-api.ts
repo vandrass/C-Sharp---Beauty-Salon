@@ -69,6 +69,15 @@ export class BillingApi {
     return this.http.post<Invoice>(`${this.base}/${id}/payments`, { method, amount, reference });
   }
 
+  refund(id: string, method: PaymentMethod, amount: number, reason: string): Observable<Invoice> {
+    return this.http.post<Invoice>(`${this.base}/${id}/refunds`, { method, amount, reason });
+  }
+
+  /** Queues the receipt email; `to` defaults to the customer's address. */
+  email(id: string, to: string | null): Observable<void> {
+    return this.http.post<void>(`${this.base}/${id}/email`, { to });
+  }
+
   void(id: string, reason: string | null): Observable<Invoice> {
     return this.http.post<Invoice>(`${this.base}/${id}/void`, { reason });
   }

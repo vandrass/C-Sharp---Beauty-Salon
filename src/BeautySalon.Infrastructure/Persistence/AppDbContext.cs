@@ -4,8 +4,10 @@ using BeautySalon.Domain.Customers;
 using BeautySalon.Domain.Scheduling;
 using BeautySalon.Domain.Settings;
 using BeautySalon.Domain.Staff;
+using BeautySalon.Infrastructure.Email;
 using BeautySalon.Infrastructure.Identity;
 using BeautySalon.Infrastructure.Persistence.Configurations;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -13,7 +15,7 @@ using Microsoft.EntityFrameworkCore;
 namespace BeautySalon.Infrastructure.Persistence;
 
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
-    : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>(options)
+    : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>(options), IDataProtectionKeyContext
 {
     public const string CaseInsensitiveCollation = "case_insensitive";
 
@@ -26,6 +28,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<InvoiceCounter> InvoiceCounters => Set<InvoiceCounter>();
     public DbSet<SalonProfile> SalonProfiles => Set<SalonProfile>();
     public DbSet<TaxRate> TaxRates => Set<TaxRate>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+
+    /// <summary>ASP.NET Core data-protection keys (auth cookies, invitation/reset tokens) shared by all instances and restarts.</summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

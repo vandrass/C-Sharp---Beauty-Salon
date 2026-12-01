@@ -17,6 +17,9 @@ public enum PaymentStatus
     Unpaid,
     PartiallyPaid,
     Paid,
+
+    /// <summary>Everything paid was given back.</summary>
+    Refunded,
 }
 
 public enum DiscountType

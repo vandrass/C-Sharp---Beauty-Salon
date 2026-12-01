@@ -7,6 +7,7 @@ describe('invoiceState', () => {
     ['Issued', 'PartiallyPaid', 'Partly paid', 'partial'],
     ['Issued', 'Paid', 'Paid', 'paid'],
     ['Void', 'Unpaid', 'Void', 'void'],
+    ['Issued', 'Refunded', 'Refunded', 'refunded'],
   ] as const)('%s + %s → %s', (status, paymentStatus, label, tone) => {
     expect(invoiceState({ status, paymentStatus })).toEqual({ label, tone });
   });

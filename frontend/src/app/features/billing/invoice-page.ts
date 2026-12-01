@@ -20,6 +20,7 @@ import { asDate } from '../calendar/time';
 import { BillingApi } from './billing-api';
 import { DiscountType, Invoice, PAYMENT_METHODS, invoiceState } from './billing.models';
 import { PaymentDialog } from './payment-dialog';
+import { RefundDialog } from './refund-dialog';
 
 @Component({
   selector: 'app-invoice-page',
@@ -54,6 +55,7 @@ export class InvoicePage {
 
   readonly canBill = this.auth.canBill;
   readonly canVoid = this.auth.canVoidInvoices;
+  readonly canRefund = this.auth.canRefund;
   readonly state = invoiceState;
   readonly asDate = asDate;
   readonly methodLabel = Object.fromEntries(PAYMENT_METHODS.map((m) => [m.value, m.label]));
@@ -132,6 +134,48 @@ export class InvoicePage {
           );
         }
       });
+  }
+
+  refund(): void {
+    this.dialog
+      .open<RefundDialog, Invoice, Invoice>(RefundDialog, {
+        data: this.invoice()!,
+        width: '480px',
+        maxWidth: '95vw',
+      })
+      .afterClosed()
+      .subscribe((updated) => {
+        if (updated) {
+          this.set(updated);
+          this.snackBar.open('Refund recorded', undefined, { duration: 3000 });
+        }
+      });
+  }
+
+  // Email receipt (issued invoices)
+  readonly emailing = signal(false);
+  emailTo = '';
+
+  startEmail(): void {
+    this.emailTo = this.invoice()?.customerEmail ?? '';
+    this.emailing.set(true);
+  }
+
+  async sendEmail(): Promise<void> {
+    const i = this.invoice();
+    if (!i || !this.emailTo.trim()) return;
+    this.busy.set(true);
+    try {
+      await firstValueFrom(this.api.email(i.id, this.emailTo.trim()));
+      this.snackBar.open(`Receipt will be emailed to ${this.emailTo.trim()}`, undefined, {
+        duration: 4000,
+      });
+      this.emailing.set(false);
+    } catch (e) {
+      this.error.set(errorMessage(e));
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   confirmVoid(): void {
