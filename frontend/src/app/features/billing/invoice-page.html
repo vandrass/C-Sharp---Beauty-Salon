@@ -11,6 +11,9 @@
       <h1>
         {{ i.number ? 'Invoice ' + i.number : 'Draft invoice' }}
         <span class="pill pill--{{ s.tone }}">{{ s.label }}</span>
+        @if (i.isLegacy) {
+          <span class="pill pill--legacy">Legacy</span>
+        }
       </h1>
       <p class="muted">
         {{ i.customerName }}
@@ -59,6 +62,14 @@
         <mat-icon>send</mat-icon> Send
       </button>
     </mat-card>
+  }
+
+  @if (i.isLegacy) {
+    <p class="hint muted">
+      <mat-icon inline>history</mat-icon>
+      Imported from the old app. The total is the original receipt; line prices were reconstructed
+      from the list prices at the time.
+    </p>
   }
 
   @if (i.status === 'Draft') {

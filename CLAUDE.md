@@ -7,6 +7,7 @@ Read `README.md` for the overview and `docs/MODERNIZATION_PLAN.md` + `docs/adr/`
 - `src/BeautySalon.Domain`: entities and business rules. **No** EF Core / ASP.NET / Npgsql references (architecture tests enforce it).
 - `src/BeautySalon.Infrastructure`: EF Core `AppDbContext`, configurations, migrations, Identity, `DbInitializer` (seed/demo data).
 - `src/BeautySalon.Api`: minimal-API endpoints as vertical slices in `Features/<Module>/` (`*Contracts.cs` + `*Endpoints.cs`), auth policies in `Auth/Policies.cs`, SignalR hub.
+- `src/BeautySalon.LegacyImport`: one-off CLI that imports the old app's SQL dump (logic in `Infrastructure/LegacyImport`, ADR 0010, `docs/go-live.md`).
 - `frontend/`: Angular 22. `src/app/core` (auth, http), `layout/` (shell), `features/<module>/` (models, `*-api.ts`, pages, dialogs), `shared/`.
 - `tests/`: `UnitTests` (domain), `IntegrationTests` (real PostgreSQL via `ApiFactory`), `ArchitectureTests`.
 - `legacy/`: old app, reference only. Don't modify it except for security fixes.

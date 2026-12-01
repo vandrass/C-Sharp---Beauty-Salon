@@ -58,6 +58,11 @@ public static class InvoicePdf
                         .FontSize(14).SemiBold();
                     col.Item().AlignRight().Text($"No. {invoice.Number}").FontSize(12);
                     col.Item().AlignRight().Text($"Date: {issuedLocal.ToString("dd/MM/yyyy HH:mm", Culture)}");
+                    if (invoice.IsLegacy)
+                    {
+                        // Copy of a receipt from the previous system (ADR 0010); line prices were reconstructed.
+                        col.Item().AlignRight().Text("Copy imported from the previous system").FontSize(8).Italic();
+                    }
                 });
             });
 

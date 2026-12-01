@@ -84,10 +84,21 @@ public class LegacyImportTests(ApiFactory factory)
         again.ImportedRevenue.ShouldBe(5136.30m);
         Query(db => db.Invoices.Count(i => i.IsLegacy)).ShouldBe(14);
 
-        using var scope = factory.Services.CreateScope();
-        var latest = await LegacyImporter.LatestAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), ct);
-        latest!.Tables.Single(t => t.Table == "checks").AlreadyImported.ShouldBe(14);
+        // The app shows the latest report (Settings → Data import) and flags legacy invoices.
+        var latest = await TestData.Read<ReportDto>(await factory.Owner.GetAsync("/api/v1/settings/data-import", ct), ct);
+        latest.Tables.Single(t => t.Table == "checks").AlreadyImported.ShouldBe(14);
+        (await factory.Receptionist.GetAsync("/api/v1/settings/data-import", ct)).StatusCode.ShouldBe(System.Net.HttpStatusCode.Forbidden);
+        var invoice = await TestData.Read<InvoiceDto>(await factory.Owner.GetAsync($"/api/v1/invoices/{receipt.Id}", ct), ct);
+        invoice.IsLegacy.ShouldBeTrue();
+        var pdf = await factory.Owner.GetAsync($"/api/v1/invoices/{receipt.Id}/pdf", ct);
+        pdf.EnsureSuccessStatusCode();
     }
 
     private sealed record RevenueDto(decimal Revenue);
+
+    private sealed record ReportDto(IReadOnlyList<TableDto> Tables);
+
+    private sealed record TableDto(string Table, int AlreadyImported);
+
+    private sealed record InvoiceDto(bool IsLegacy);
 }

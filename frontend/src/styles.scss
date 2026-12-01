@@ -158,6 +158,11 @@ table.table .num {
   color: var(--mat-sys-error);
 }
 
+.pill--legacy {
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
 .pill--void {
   background: var(--mat-sys-surface-container);
   color: var(--mat-sys-on-surface-variant);
