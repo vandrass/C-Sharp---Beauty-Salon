@@ -56,6 +56,9 @@ public sealed class Invoice : Entity
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
 
+    /// <summary>Imported from the old desktop app (ADR 0010). Keeps its original number ("L-38") and total.</summary>
+    public bool IsLegacy { get; private set; }
+
     public IReadOnlyList<InvoiceLine> Lines => _lines;
     public IReadOnlyList<Payment> Payments => _payments;
     public IReadOnlyList<Refund> Refunds => _refunds;
@@ -109,6 +112,58 @@ public sealed class Invoice : Entity
         invoice.CopyCustomer(customer);
         invoice._lines.AddRange(appointments.OrderBy(a => a.StartsAt).Select(InvoiceLine.FromAppointment));
         invoice.Recalculate(now);
+        return invoice;
+    }
+
+    public const string LegacyNumberPrefix = "L-";
+
+    /// <summary>
+    /// A receipt from the old app, imported as an issued and fully paid invoice. The old app stored only the total
+    /// (VAT included), so line amounts are supplied by the importer and must add up to it exactly. The legacy number
+    /// keeps its own "L-" series, so the gapless numbering of new invoices is untouched.
+    /// </summary>
+    public static Invoice ImportLegacy(
+        int legacyNumber, Customer customer, DateOnly issueDate, DateTimeOffset issuedAt, IReadOnlyList<LegacyLine> lines,
+        decimal total, decimal taxPercent, string currency, TimeProvider clock)
+    {
+        ArgumentNullException.ThrowIfNull(customer);
+        ArgumentNullException.ThrowIfNull(lines);
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(legacyNumber);
+
+        if (lines.Count == 0)
+        {
+            throw new DomainException("invoice.no_lines", "A legacy receipt needs at least one line.");
+        }
+
+        if (total < 0 || decimal.Round(total, 2) != total || lines.Sum(l => l.Amount) != total)
+        {
+            throw new DomainException("invoice.legacy_total_mismatch", "Legacy line amounts must add up to the receipt total.");
+        }
+
+        var invoice = new Invoice
+        {
+            Status = InvoiceStatus.Issued,
+            IsLegacy = true,
+            Number = $"{LegacyNumberPrefix}{legacyNumber}",
+            CustomerId = customer.Id,
+            Currency = currency,
+            PricesIncludeTax = true,
+            TaxPercent = taxPercent,
+            IssueDate = issueDate,
+            IssuedAt = issuedAt.ToUniversalTime(),
+            CreatedAt = clock.GetUtcNow(),
+        };
+        invoice.CopyCustomer(customer);
+        invoice._lines.AddRange(lines.Select(InvoiceLine.FromLegacy));
+        invoice.Recalculate(clock.GetUtcNow());
+        if (total > 0)
+        {
+            var payment = Payment.Create(PaymentMethod.Other, total, "Imported from the old app", new FixedInstant(invoice.IssuedAt.Value));
+            invoice._payments.Add(payment);
+            invoice.PaidAmount = total;
+        }
+
         return invoice;
     }
 
@@ -314,6 +369,14 @@ public sealed class InvoiceLine
 
     public decimal Amount => UnitPrice * Quantity;
 
+    internal static InvoiceLine FromLegacy(LegacyLine line) => new()
+    {
+        Description = line.Description,
+        ServiceDate = line.ServiceDate,
+        StaffName = line.StaffName,
+        UnitPrice = line.Amount,
+    };
+
     internal static InvoiceLine FromAppointment(Appointment a) => new()
     {
         AppointmentId = a.Id,
@@ -372,4 +435,13 @@ public sealed class Payment
         Reference = Guard.OptionalText(reference, ReferenceMaxLength, "payment.reference", "Reference"),
         PaidAt = clock.GetUtcNow(),
     };
+}
+
+/// <summary>A line of a legacy receipt: what was sold and its share of the receipt total (VAT included).</summary>
+public sealed record LegacyLine(string Description, DateOnly? ServiceDate, string? StaffName, decimal Amount);
+
+/// <summary>A clock stopped at one instant, for records that happened in the past (imports).</summary>
+internal sealed class FixedInstant(DateTimeOffset now) : TimeProvider
+{
+    public override DateTimeOffset GetUtcNow() => now;
 }

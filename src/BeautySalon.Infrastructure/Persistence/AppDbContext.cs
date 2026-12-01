@@ -6,6 +6,7 @@ using BeautySalon.Domain.Settings;
 using BeautySalon.Domain.Staff;
 using BeautySalon.Infrastructure.Email;
 using BeautySalon.Infrastructure.Identity;
+using BeautySalon.Infrastructure.LegacyImport;
 using BeautySalon.Infrastructure.Persistence.Configurations;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
@@ -29,6 +30,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<SalonProfile> SalonProfiles => Set<SalonProfile>();
     public DbSet<TaxRate> TaxRates => Set<TaxRate>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+    public DbSet<LegacyImportMapEntry> LegacyImportMap => Set<LegacyImportMapEntry>();
+    public DbSet<LegacyImportRun> LegacyImportRuns => Set<LegacyImportRun>();
 
     /// <summary>ASP.NET Core data-protection keys (auth cookies, invitation/reset tokens) shared by all instances and restarts.</summary>
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();

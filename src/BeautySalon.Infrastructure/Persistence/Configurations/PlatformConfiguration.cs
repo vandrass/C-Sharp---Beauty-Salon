@@ -1,6 +1,7 @@
 using BeautySalon.Domain.Staff;
 using BeautySalon.Infrastructure.Email;
 using BeautySalon.Infrastructure.Identity;
+using BeautySalon.Infrastructure.LegacyImport;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -34,5 +35,28 @@ internal sealed class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
         builder.Property(u => u.DisplayName).HasMaxLength(101);
         builder.HasOne<StaffMember>().WithMany().HasForeignKey(u => u.StaffMemberId).OnDelete(DeleteBehavior.SetNull);
         builder.HasIndex(u => u.StaffMemberId).IsUnique().HasFilter("staff_member_id IS NOT NULL");
+    }
+}
+
+internal sealed class LegacyImportMapConfiguration : IEntityTypeConfiguration<LegacyImportMapEntry>
+{
+    public void Configure(EntityTypeBuilder<LegacyImportMapEntry> builder)
+    {
+        builder.ToTable("legacy_import_map");
+        builder.HasKey(m => new { m.Source, m.LegacyKey });
+        builder.Property(m => m.Source).HasMaxLength(30);
+        builder.Property(m => m.LegacyKey).HasMaxLength(100);
+    }
+}
+
+internal sealed class LegacyImportRunConfiguration : IEntityTypeConfiguration<LegacyImportRun>
+{
+    public void Configure(EntityTypeBuilder<LegacyImportRun> builder)
+    {
+        builder.ToTable("legacy_import_runs");
+        builder.HasKey(r => r.Id);
+        builder.Property(r => r.Id).ValueGeneratedNever();
+        builder.Property(r => r.SourceFile).HasMaxLength(260);
+        builder.Property(r => r.Report).HasColumnType("jsonb").IsRequired();
     }
 }
