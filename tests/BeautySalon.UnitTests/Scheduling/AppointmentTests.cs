@@ -76,4 +76,20 @@ public class AppointmentTests
         appointment.StartsAt.ShouldBe(At(14, 30));
         appointment.EndsAt.ShouldBe(At(15, 15));
     }
+
+    [Fact]
+    public void Legacy_appointment_keeps_recorded_times_and_is_completed_when_past()
+    {
+        _f.Clock.Now = At(18);
+        var past = Appointment.ImportLegacy(_f.Yael, _f.Dana, _f.Manicure, At(9), At(10, 30), _f.Clock);
+        past.Status.ShouldBe(AppointmentStatus.Completed);
+        past.DurationMinutes.ShouldBe(90); // recorded times win over the service's 45 minutes
+        past.Price.ShouldBe(90m);
+
+        _f.Clock.Now = At(8);
+        Appointment.ImportLegacy(_f.Yael, _f.Dana, _f.Manicure, At(9), At(10), _f.Clock).Status.ShouldBe(AppointmentStatus.Booked);
+
+        Should.Throw<DomainException>(() => Appointment.ImportLegacy(_f.Yael, _f.Dana, _f.Manicure, At(10), At(10), _f.Clock))
+            .Code.ShouldBe("appointment.legacy_times");
+    }
 }

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Reuses the API's local user secrets (connection string) during development. -->
+    <UserSecretsId>beauty-salon-api</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BeautySalon.Infrastructure\BeautySalon.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

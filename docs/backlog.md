@@ -117,6 +117,8 @@ Done: E6-1, E6-2, E6-3, E6-4, E3-4, stylist "my day" (linked accounts), staff-on
 
 ## Epic E7: Legacy data migration (Sprint 7)
 
+Importer: `src/BeautySalon.LegacyImport` ([ADR 0010](adr/0010-legacy-import.md), [go-live runbook](go-live.md)).
+
 - **E7-1** As an owner, I want my old customers, staff, services and appointments imported from the old database. *(8)*
 - **E7-2** As an owner, I want old receipts imported and marked as "legacy" with their original totals. *(5)*
 - **E7-3** As an owner, I want a reconciliation report (counts and totals, old vs new) before go-live. *(3)*

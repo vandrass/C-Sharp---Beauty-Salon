@@ -61,6 +61,42 @@ public sealed class Appointment : Entity
         return appointment;
     }
 
+    /// <summary>
+    /// An appointment from the old app. It keeps the times that were recorded (they may differ from today's service
+    /// duration) and today's service price, because the old app stored no price per visit. Past visits are imported
+    /// as completed; future ones as booked. Overlaps are still rejected by the database.
+    /// </summary>
+    public static Appointment ImportLegacy(
+        Customer customer, StaffMember staff, Service service, DateTimeOffset startsAt, DateTimeOffset endsAt, TimeProvider clock)
+    {
+        ArgumentNullException.ThrowIfNull(customer);
+        ArgumentNullException.ThrowIfNull(staff);
+        ArgumentNullException.ThrowIfNull(service);
+        ArgumentNullException.ThrowIfNull(clock);
+
+        var minutes = (int)(endsAt - startsAt).TotalMinutes;
+        if (minutes <= 0)
+        {
+            throw new DomainException("appointment.legacy_times", "The end time must be after the start time.");
+        }
+
+        var now = clock.GetUtcNow();
+        return new Appointment
+        {
+            CustomerId = customer.Id,
+            StaffMemberId = staff.Id,
+            ServiceId = service.Id,
+            ServiceName = service.Name,
+            DurationMinutes = minutes,
+            Price = service.Price,
+            StartsAt = startsAt.ToUniversalTime(),
+            EndsAt = endsAt.ToUniversalTime(),
+            Status = endsAt <= now ? AppointmentStatus.Completed : AppointmentStatus.Booked,
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+    }
+
     /// <summary>Moves the appointment to another time and/or staff member (only while booked).</summary>
     public void Reschedule(StaffMember staff, DateTimeOffset startsAt, TimeProvider clock)
     {

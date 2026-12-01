@@ -164,6 +164,37 @@ public class InvoiceTests
         unpaid.Number.ShouldBe("2026-0002"); // number stays used
         unpaid.Lines.ShouldAllBe(l => !l.Active);
     }
+
+    [Fact]
+    public void Legacy_receipt_is_issued_paid_and_keeps_its_own_number_and_total()
+    {
+        var issuedAt = new DateTimeOffset(2021, 8, 16, 17, 0, 0, TimeSpan.Zero);
+        var invoice = Invoice.ImportLegacy(
+            38, _f.Yael, new DateOnly(2021, 8, 16), issuedAt,
+            [new LegacyLine("Make Up", new DateOnly(2021, 8, 16), "William Ava", 117m), new LegacyLine("Hair Styling", null, null, 175.5m)],
+            292.5m, 17m, "ILS", _f.Clock);
+
+        invoice.IsLegacy.ShouldBeTrue();
+        invoice.Number.ShouldBe("L-38");
+        invoice.NumberSequence.ShouldBeNull(); // the gapless series of new invoices is untouched
+        invoice.Status.ShouldBe(InvoiceStatus.Issued);
+        invoice.Total.ShouldBe(292.5m);
+        invoice.TaxAmount.ShouldBe(42.5m); // 292.50 × 17 / 117
+        invoice.PaymentStatus.ShouldBe(PaymentStatus.Paid);
+        invoice.Payments.Single().PaidAt.ShouldBe(issuedAt);
+        invoice.Lines.Select(l => l.StaffName).ShouldBe(["William Ava", null]);
+    }
+
+    [Fact]
+    public void Legacy_lines_must_add_up_to_the_receipt_total()
+    {
+        Should.Throw<DomainException>(() => Invoice.ImportLegacy(
+                1, _f.Yael, new DateOnly(2021, 8, 16), DateTimeOffset.UtcNow, [new LegacyLine("Make Up", null, null, 100m)], 117m, 17m, "ILS", _f.Clock))
+            .Code.ShouldBe("invoice.legacy_total_mismatch");
+        Should.Throw<DomainException>(() => Invoice.ImportLegacy(
+                1, _f.Yael, new DateOnly(2021, 8, 16), DateTimeOffset.UtcNow, [], 0m, 17m, "ILS", _f.Clock))
+            .Code.ShouldBe("invoice.no_lines");
+    }
 }
 
 public class TaxRateTests
@@ -190,4 +221,5 @@ public class TaxRateTests
     [InlineData(17.555)]
     public void Invalid_rates_are_rejected(double percent) =>
         Should.Throw<DomainException>(() => TaxRate.Create((decimal)percent, new DateOnly(2025, 1, 1), _clock)).Code.ShouldBe("tax.invalid_rate");
+
 }
