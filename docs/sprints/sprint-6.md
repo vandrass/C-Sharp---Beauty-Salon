@@ -43,4 +43,6 @@ Also:
 - **To improve:** running the E2E suite repeatedly against one database exposed two older test races. One test filled a
   field before navigation finished; another opened "the first Shira appointment" left by an earlier run. Fixed: tests
   wait for the new page and use the booked time from the API response. Rule: an E2E test only touches data it created.
+- **To improve:** the sprint PR grew to about 3,300 changed lines (without migrations), over the ~2,000 guideline. Action
+  for Sprint 7: open one PR for the importer (backend) and one for the reconciliation UI.
 - **To improve:** the seed data can't assume an empty database. Seeding now checks for existing bookings in its window.
