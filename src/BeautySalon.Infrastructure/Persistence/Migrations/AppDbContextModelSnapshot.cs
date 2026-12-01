@@ -257,6 +257,10 @@ namespace BeautySalon.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset?>("AnonymizedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("anonymized_at");
+
                     b.Property<DateTimeOffset?>("ArchivedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("archived_at");
@@ -324,7 +328,7 @@ namespace BeautySalon.Infrastructure.Persistence.Migrations
 
                     b.ToTable("customers", null, t =>
                         {
-                            t.HasCheckConstraint("ck_customers_contact", "phone IS NOT NULL OR email IS NOT NULL");
+                            t.HasCheckConstraint("ck_customers_contact", "phone IS NOT NULL OR email IS NOT NULL OR anonymized_at IS NOT NULL");
                         });
                 });
 

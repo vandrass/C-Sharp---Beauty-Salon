@@ -11,7 +11,7 @@ public static class StaffEndpoints
 {
     public static IEndpointRouteBuilder MapStaffEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/v1/staff").WithTags("Staff").RequireAuthorization();
+        var group = app.MapGroup("/api/v1/staff").WithTags("Staff").RequireAuthorization(Policies.BackOffice);
 
         group.MapGet("/", ListAsync).WithName("ListStaff");
         group.MapGet("/{id:guid}", GetAsync).WithName("GetStaffMember");

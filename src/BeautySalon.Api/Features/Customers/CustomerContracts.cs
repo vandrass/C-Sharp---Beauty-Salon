@@ -15,11 +15,12 @@ public sealed record CustomerResponse(
     bool MarketingConsent,
     bool IsArchived,
     uint Version,
-    DateTimeOffset CreatedAt)
+    DateTimeOffset CreatedAt,
+    bool IsAnonymized = false)
 {
     public static CustomerResponse From(Customer c) => new(
         c.Id, c.FirstName, c.LastName, c.FullName, c.Phone, c.Email, c.BirthDate, c.Notes,
-        c.MarketingConsent, c.IsArchived, c.Version, c.CreatedAt);
+        c.MarketingConsent, c.IsArchived, c.Version, c.CreatedAt, c.IsAnonymized);
 }
 
 public sealed record SaveCustomerRequest(
@@ -34,3 +35,18 @@ public sealed record SaveCustomerRequest(
 {
     public CustomerDetails ToDetails() => new(FirstName, LastName, Phone, Email, BirthDate, Notes, MarketingConsent);
 }
+
+/// <summary>Everything the salon stores about a customer (privacy law "right of access"), as a downloadable JSON file.</summary>
+public sealed record CustomerDataExport(
+    DateTimeOffset ExportedAt,
+    string Salon,
+    CustomerResponse Customer,
+    IReadOnlyList<CustomerDataAppointment> Appointments,
+    IReadOnlyList<CustomerDataInvoice> Invoices);
+
+public sealed record CustomerDataAppointment(
+    DateOnly Date, TimeOnly StartTime, string Service, string StaffMember, string Status, decimal Price, string? Notes);
+
+public sealed record CustomerDataInvoice(
+    string? Number, DateOnly? IssueDate, string Status, string Currency, decimal Total, decimal Paid, decimal Refunded,
+    IReadOnlyList<string> Services);

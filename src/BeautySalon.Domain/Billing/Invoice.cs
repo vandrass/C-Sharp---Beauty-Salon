@@ -211,6 +211,23 @@ public sealed class Invoice : Entity
     /// Cancels an issued invoice that holds no money (nothing paid, or everything refunded).
     /// Its number stays used (no gaps); appointments become billable again.
     /// </summary>
+    /// <summary>
+    /// Customer anonymization: removes the contact snapshot. The name stays because a tax invoice must show who it was
+    /// issued to; drafts get the anonymized name too since they are not legal documents yet.
+    /// </summary>
+    public void EraseCustomerContact(string anonymizedName, TimeProvider clock)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        CustomerPhone = null;
+        CustomerEmail = null;
+        if (Status == InvoiceStatus.Draft)
+        {
+            CustomerName = anonymizedName;
+        }
+
+        UpdatedAt = clock.GetUtcNow();
+    }
+
     public void Void(string? reason, TimeProvider clock)
     {
         ArgumentNullException.ThrowIfNull(clock);

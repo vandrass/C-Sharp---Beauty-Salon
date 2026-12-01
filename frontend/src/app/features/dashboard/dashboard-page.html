@@ -1,33 +1,111 @@
 <header class="page-header">
   <div>
-    <h1>Welcome, {{ user()?.displayName }}</h1>
-    <p class="muted">Here's what you can do so far.</p>
+    <h1>{{ greeting }}, {{ firstName() }}</h1>
+    <p class="muted">
+      @if (dashboard(); as d) {
+        {{ asDate(d.date) | date: 'EEEE, d MMMM y' }}
+      } @else {
+        Today at a glance
+      }
+    </p>
+  </div>
+  <div class="dash-actions">
+    @if (hasMyDay()) {
+      <a mat-stroked-button routerLink="/my-day"><mat-icon>today</mat-icon> My day</a>
+    }
+    <a mat-flat-button routerLink="/calendar"><mat-icon>calendar_month</mat-icon> Calendar</a>
   </div>
 </header>
 
-<section class="cards" aria-label="Overview">
-  @for (card of ready; track card.title) {
-    <mat-card appearance="outlined" class="cards__item cards__item--ready">
-      <mat-card-header>
-        <mat-icon mat-card-avatar aria-hidden="true">{{ card.icon }}</mat-icon>
-        <mat-card-title>{{ card.title }}</mat-card-title>
-        <mat-card-subtitle>Ready</mat-card-subtitle>
-      </mat-card-header>
-      <mat-card-content>{{ card.text }}</mat-card-content>
-      <mat-card-actions>
-        <a mat-button [routerLink]="card.link">{{ card.action }}</a>
-      </mat-card-actions>
-    </mat-card>
-  }
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading dashboard" />
+}
 
-  @for (card of upcoming; track card.title) {
-    <mat-card appearance="outlined" class="cards__item">
-      <mat-card-header>
-        <mat-icon mat-card-avatar aria-hidden="true">{{ card.icon }}</mat-icon>
-        <mat-card-title>{{ card.title }}</mat-card-title>
-        <mat-card-subtitle>Planned · {{ card.sprint }}</mat-card-subtitle>
-      </mat-card-header>
-      <mat-card-content>{{ card.text }}</mat-card-content>
+@if (error(); as message) {
+  <mat-card appearance="outlined" class="state state--error" role="alert">
+    <mat-icon>error</mat-icon><span>{{ message }}</span>
+  </mat-card>
+} @else if (dashboard(); as d) {
+  <section class="stat-tiles" aria-label="Today">
+    <a class="stat-tile" routerLink="/calendar">
+      <span class="stat-tile__label">Appointments today</span>
+      <span class="stat-tile__value">{{ d.appointments.total }}</span>
+      <span class="stat-tile__hint">
+        {{ d.appointments.completed }} completed ·
+        {{ d.appointments.booked + d.appointments.checkedIn }} to go
+      </span>
+    </a>
+    <div class="stat-tile">
+      <span class="stat-tile__label">No-shows today</span>
+      <span class="stat-tile__value">{{ d.appointments.noShow }}</span>
+      <span class="stat-tile__hint">{{ d.appointments.cancelled }} cancelled</span>
+    </div>
+    @if (d.money; as m) {
+      <div class="stat-tile">
+        <span class="stat-tile__label">Revenue today</span>
+        <span class="stat-tile__value">{{ m.revenueToday | currency: d.currency }}</span>
+      </div>
+      <a class="stat-tile" routerLink="/reports">
+        <span class="stat-tile__label">This month</span>
+        <span class="stat-tile__value">{{ m.revenueThisMonth | currency: d.currency }}</span>
+        <span class="stat-tile__hint">
+          @if (monthChange(); as change) {
+            {{ change }} vs same days last month
+          } @else {
+            Nothing to compare with yet
+          }
+        </span>
+      </a>
+      <a class="stat-tile" routerLink="/billing" [queryParams]="{ filter: 'unpaid' }">
+        <span class="stat-tile__label">Unpaid</span>
+        <span class="stat-tile__value">{{ m.unpaidBalance | currency: d.currency }}</span>
+        <span class="stat-tile__hint"
+          >{{ m.unpaidInvoices }} invoice{{ m.unpaidInvoices === 1 ? '' : 's' }}</span
+        >
+      </a>
+    }
+  </section>
+
+  <div class="dash-grid" [class.dash-grid--single]="!d.money">
+    <mat-card appearance="outlined" class="dash-card">
+      <h2>Next up</h2>
+      @if (d.upcoming.length === 0) {
+        <p class="muted">No more appointments today.</p>
+      } @else {
+        <ul class="next-list">
+          @for (a of d.upcoming; track a.id) {
+            <li class="next-item">
+              <span class="next-item__time">{{ hhmm(a.startTime) }}</span>
+              <span
+                class="next-item__dot"
+                [style.background]="a.staffColor"
+                aria-hidden="true"
+              ></span>
+              <span class="next-item__body">
+                <span class="next-item__who">{{ a.customerName }}</span>
+                <span class="muted">{{ a.serviceName }} · {{ a.staffName }}</span>
+              </span>
+              @if (a.status === 'CheckedIn') {
+                <span class="pill pill--partial">{{ statusLabels[a.status] }}</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+      <a mat-button routerLink="/calendar">Open calendar</a>
     </mat-card>
-  }
-</section>
+
+    @if (d.money) {
+      <mat-card appearance="outlined" class="dash-card">
+        <h2>Revenue, last 14 days</h2>
+        <app-bar-chart
+          [data]="last14()"
+          [format]="money"
+          [height]="200"
+          ariaLabel="Revenue, last 14 days"
+        />
+        <a mat-button routerLink="/reports">Open reports</a>
+      </mat-card>
+    }
+  </div>
+}

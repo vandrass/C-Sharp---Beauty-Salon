@@ -9,6 +9,8 @@ export interface Customer {
   notes: string | null;
   marketingConsent: boolean;
   isArchived: boolean;
+  /** Personal data erased on request; the record can't be changed or restored. */
+  isAnonymized?: boolean;
   version: number;
   createdAt: string;
 }

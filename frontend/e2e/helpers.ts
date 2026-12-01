@@ -7,7 +7,8 @@ export async function signIn(page: Page, user = OWNER): Promise<void> {
   await page.getByLabel('Email').fill(user.email);
   await page.getByLabel('Password', { exact: true }).fill(user.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: /Welcome/ })).toBeVisible();
+  // Wait for something stable in the app shell (visible at every width), not page copy that may change.
+  await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible();
 }
 
 /** A weekday (Sunday–Thursday: demo staff work then) at least 3 weeks ahead, varied per run. */

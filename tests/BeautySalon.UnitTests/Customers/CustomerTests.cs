@@ -54,4 +54,36 @@ public class CustomerTests
 
         Should.Throw<DomainException>(() => customer.Update(Details(first: "New"), _clock)).Code.ShouldBe("customer.archived");
     }
+
+    [Fact]
+    public void Anonymize_erases_personal_data_and_archives()
+    {
+        var customer = Customer.Create(Details(email: "yael@mail.com", birth: new DateOnly(1990, 5, 1)) with
+        {
+            Notes = "Allergic to latex",
+            MarketingConsent = true,
+        }, _clock);
+
+        customer.Anonymize(_clock);
+
+        customer.FullName.ShouldBe("Anonymized customer");
+        customer.Phone.ShouldBeNull();
+        customer.Email.ShouldBeNull();
+        customer.BirthDate.ShouldBeNull();
+        customer.Notes.ShouldBeNull();
+        customer.MarketingConsent.ShouldBeFalse();
+        customer.IsArchived.ShouldBeTrue();
+        customer.IsAnonymized.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Anonymized_customer_cannot_be_changed_restored_or_anonymized_again()
+    {
+        var customer = Customer.Create(Details(), _clock);
+        customer.Anonymize(_clock);
+
+        Should.Throw<DomainException>(() => customer.Update(Details(), _clock)).Code.ShouldBe("customer.anonymized");
+        Should.Throw<DomainException>(() => customer.Restore(_clock)).Code.ShouldBe("customer.anonymized");
+        Should.Throw<DomainException>(() => customer.Anonymize(_clock)).Code.ShouldBe("customer.anonymized");
+    }
 }

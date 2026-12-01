@@ -34,7 +34,7 @@ public static class TimeOffEndpoints
 {
     public static IEndpointRouteBuilder MapTimeOffEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/v1/staff/{staffId:guid}/time-off").WithTags("Staff").RequireAuthorization();
+        var group = app.MapGroup("/api/v1/staff/{staffId:guid}/time-off").WithTags("Staff").RequireAuthorization(Policies.BackOffice);
         group.MapGet("/", ListAsync).WithName("ListTimeOff");
         group.MapPost("/", CreateAsync).RequireAuthorization(Policies.StaffManage).WithName("CreateTimeOff");
         group.MapDelete("/{id:guid}", DeleteAsync).RequireAuthorization(Policies.StaffManage).WithName("DeleteTimeOff");

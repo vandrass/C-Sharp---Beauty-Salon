@@ -16,7 +16,7 @@ public static class BillingEndpoints
 {
     public static IEndpointRouteBuilder MapBillingEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/v1/invoices").WithTags("Billing").RequireAuthorization();
+        var group = app.MapGroup("/api/v1/invoices").WithTags("Billing").RequireAuthorization(Policies.BackOffice);
         group.MapGet("/", ListAsync).WithName("ListInvoices");
         group.MapGet("/{id:guid}", GetAsync).WithName("GetInvoice");
         group.MapGet("/{id:guid}/pdf", PdfAsync).WithName("GetInvoicePdf");
@@ -29,7 +29,7 @@ public static class BillingEndpoints
         group.MapPost("/{id:guid}/void", VoidAsync).RequireAuthorization(Policies.BillingVoid).WithName("VoidInvoice");
         group.MapDelete("/{id:guid}", DeleteDraftAsync).RequireAuthorization(Policies.BillingManage).WithName("DeleteDraftInvoice");
 
-        app.MapGet("/api/v1/appointments/billable", BillableAsync).RequireAuthorization().WithTags("Billing").WithName("ListBillableAppointments");
+        app.MapGet("/api/v1/appointments/billable", BillableAsync).RequireAuthorization(Policies.BackOffice).WithTags("Billing").WithName("ListBillableAppointments");
         return app;
     }
 

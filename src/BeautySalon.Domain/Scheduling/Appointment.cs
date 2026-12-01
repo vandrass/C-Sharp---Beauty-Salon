@@ -81,6 +81,15 @@ public sealed class Appointment : Entity
         UpdatedAt = clock.GetUtcNow();
     }
 
+    /// <summary>Removes free-text that may hold personal data (customer anonymization). Allowed in any status.</summary>
+    public void ErasePersonalNotes(TimeProvider clock)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        Notes = null;
+        CancelReason = CancelReason is null ? null : "(erased)";
+        UpdatedAt = clock.GetUtcNow();
+    }
+
     public void CheckIn(TimeProvider clock) => Transition("check in", AppointmentStatus.CheckedIn, clock, AppointmentStatus.Booked);
 
     public void Complete(TimeProvider clock) =>

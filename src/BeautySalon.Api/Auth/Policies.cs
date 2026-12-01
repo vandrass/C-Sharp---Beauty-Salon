@@ -6,6 +6,12 @@ namespace BeautySalon.Api.Auth;
 /// <summary>Permission-style policies. Endpoints depend on policies, never on role names directly.</summary>
 public static class Policies
 {
+    /// <summary>
+    /// Any salon employee. Back-office reads use this instead of "signed in", so future customer accounts
+    /// (client portal, Epic E8) can never read staff data.
+    /// </summary>
+    public const string BackOffice = "backoffice";
+
     public const string CatalogManage = "catalog.manage";
     public const string CustomersManage = "customers.manage";
     public const string StaffManage = "staff.manage";
@@ -14,9 +20,12 @@ public static class Policies
     public const string BillingVoid = "billing.void";
     public const string BillingRefund = "billing.refund";
     public const string SettingsManage = "settings.manage";
+    public const string ReportsView = "reports.view";
+    public const string CustomersPrivacy = "customers.privacy";
 
     public static void Configure(AuthorizationOptions options)
     {
+        options.AddPolicy(BackOffice, p => p.RequireRole(Roles.Owner, Roles.Manager, Roles.Receptionist, Roles.Staff));
         options.AddPolicy(CatalogManage, p => p.RequireRole(Roles.Owner, Roles.Manager));
         options.AddPolicy(CustomersManage, p => p.RequireRole(Roles.Owner, Roles.Manager, Roles.Receptionist));
         options.AddPolicy(StaffManage, p => p.RequireRole(Roles.Owner, Roles.Manager));
@@ -25,5 +34,7 @@ public static class Policies
         options.AddPolicy(BillingVoid, p => p.RequireRole(Roles.Owner, Roles.Manager));
         options.AddPolicy(BillingRefund, p => p.RequireRole(Roles.Owner, Roles.Manager));
         options.AddPolicy(SettingsManage, p => p.RequireRole(Roles.Owner, Roles.Manager));
+        options.AddPolicy(ReportsView, p => p.RequireRole(Roles.Owner, Roles.Manager));
+        options.AddPolicy(CustomersPrivacy, p => p.RequireRole(Roles.Owner));
     }
 }

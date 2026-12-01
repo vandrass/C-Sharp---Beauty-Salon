@@ -50,9 +50,12 @@ Then remove the `[allowlist]` commit from `.gitleaks.toml` (the old hash no long
 ## Application security (new app)
 - Passwords: ASP.NET Core Identity (PBKDF2), lockout after 5 failures, login rate limited.
 - Session: HttpOnly, Secure, `SameSite=Strict` cookie; SPA served from the same origin (ADR 0004).
-- Authorization: permission policies on every endpoint (`catalog.manage`, `customers.manage`, `staff.manage`,
-  `scheduling.manage`).
+- Authorization: every back-office endpoint requires a staff role (`backoffice`); writes need a permission policy
+  (`catalog.manage`, `customers.manage`, `staff.manage`, `scheduling.manage`, `billing.*`, `settings.manage`,
+  `reports.view`, `customers.privacy`). Stylists may only progress their own appointments (ADR 0009).
 - Input: validated by the API (data annotations + domain rules); all SQL via EF Core parameters; `LIKE` wildcards
   escaped.
 - Headers: `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, HSTS outside development.
-- Personal data: customers are archived, never deleted. Export/anonymize is planned (backlog E3-4).
+- Personal data: customers are archived, never deleted. On request the Owner can export a customer's data (JSON) or
+  anonymize them (profile, appointment notes, invoice contact, queued emails; issued invoices keep the name). ADR 0009.
+- Exports: CSV cells starting with `=`, `+`, `-` or `@` are prefixed with `'` (spreadsheet formula injection).

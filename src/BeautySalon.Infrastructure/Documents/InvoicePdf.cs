@@ -1,7 +1,6 @@
 using System.Globalization;
 using BeautySalon.Domain.Billing;
 using BeautySalon.Domain.Settings;
-using QuestPDF.Drawing;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -13,24 +12,7 @@ public static class InvoicePdf
 {
     private static readonly CultureInfo Culture = CultureInfo.InvariantCulture;
 
-    // Both fonts are embedded (Documents/Fonts, SIL Open Font License), so output doesn't depend on the server's fonts.
-    private const string LatinFont = "Lato";
-
-    /// <summary>Fallback for characters Lato lacks, e.g. Hebrew customer names (shaped right-to-left).</summary>
-    private const string HebrewFont = "Noto Sans Hebrew";
-
-    static InvoicePdf()
-    {
-        // Free for individuals and businesses under USD 1M annual revenue: https://www.questpdf.com/license/
-        QuestPDF.Settings.License = LicenseType.Community;
-
-        var assembly = typeof(InvoicePdf).Assembly;
-        foreach (var name in assembly.GetManifestResourceNames().Where(n => n.EndsWith(".ttf", StringComparison.OrdinalIgnoreCase)))
-        {
-            using var font = assembly.GetManifestResourceStream(name)!;
-            FontManager.RegisterFontFromStream(font);
-        }
-    }
+    static InvoicePdf() => PdfSetup.Ensure();
 
     /// <param name="toLocal">Converts stored UTC instants to the salon's wall-clock time.</param>
     public static byte[] Render(Invoice invoice, SalonProfile salon, Func<DateTimeOffset, DateTimeOffset> toLocal)
@@ -46,7 +28,7 @@ public static class InvoicePdf
         {
             page.Size(PageSizes.A4);
             page.Margin(40);
-            page.DefaultTextStyle(t => t.FontSize(10).FontColor(Colors.Grey.Darken4).FontFamily(LatinFont, HebrewFont));
+            page.DefaultTextStyle(t => t.FontSize(10).FontColor(Colors.Grey.Darken4).FontFamily(PdfSetup.LatinFont, PdfSetup.HebrewFont));
 
             page.Header().Row(row =>
             {

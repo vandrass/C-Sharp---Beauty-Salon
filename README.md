@@ -26,7 +26,9 @@ Working with Claude Code: [docs/claude-code.md](docs/claude-code.md)
   payments and PDF receipts; salon settings.
 - **Sprint 5, email and quality** ✅ emailed receipts, staff invitations, password reset, refunds, Hebrew PDF font,
   Playwright end-to-end tests in CI.
-- **Next, Sprint 6:** reports and dashboard, customer data export/anonymize, stylist "my day".
+- **Sprint 6, reports and privacy** ✅ dashboard with real figures, revenue reports with chart and CSV/Excel/PDF
+  export, customer data export/anonymize, stylist "my day", staff-only back office.
+- **Next, Sprint 7:** legacy data migration and reconciliation, go-live → `v1.0.0`.
 
 ## Run it locally
 

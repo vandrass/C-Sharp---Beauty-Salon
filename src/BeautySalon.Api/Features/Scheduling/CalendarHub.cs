@@ -1,3 +1,4 @@
+using BeautySalon.Api.Auth;
 using BeautySalon.Domain.Scheduling;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
@@ -5,7 +6,7 @@ using Microsoft.AspNetCore.SignalR;
 namespace BeautySalon.Api.Features.Scheduling;
 
 /// <summary>Pushes "calendar changed" events so every open calendar refreshes without polling.</summary>
-[Authorize]
+[Authorize(Policy = Policies.BackOffice)]
 public sealed class CalendarHub : Hub
 {
     public const string Path = "/hubs/calendar";

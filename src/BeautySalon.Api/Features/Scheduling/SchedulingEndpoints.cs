@@ -2,6 +2,7 @@ using BeautySalon.Api.Auth;
 using BeautySalon.Api.Common;
 using BeautySalon.Domain.Scheduling;
 using BeautySalon.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,7 +12,7 @@ public static class SchedulingEndpoints
 {
     public static IEndpointRouteBuilder MapSchedulingEndpoints(this IEndpointRouteBuilder app)
     {
-        var api = app.MapGroup("/api/v1").RequireAuthorization();
+        var api = app.MapGroup("/api/v1").RequireAuthorization(Policies.BackOffice);
 
         api.MapGet("/calendar", GetDayAsync).WithTags("Calendar").WithName("GetCalendarDay");
         api.MapGet("/availability", GetAvailabilityAsync).WithTags("Calendar").WithName("GetAvailability");
@@ -20,16 +21,36 @@ public static class SchedulingEndpoints
         appointments.MapGet("/{id:guid}", GetAsync).WithName("GetAppointment");
         appointments.MapPost("/", BookAsync).RequireAuthorization(Policies.SchedulingManage).WithName("BookAppointment");
         appointments.MapPost("/{id:guid}/reschedule", RescheduleAsync).RequireAuthorization(Policies.SchedulingManage).WithName("RescheduleAppointment");
-        appointments.MapPost("/{id:guid}/check-in", (Guid id, AppDbContext db, SalonTimeZone zone, TimeProvider clock, ICalendarNotifier notifier, CancellationToken ct) =>
-            ChangeStatusAsync(id, db, zone, notifier, a => a.CheckIn(clock), ct)).RequireAuthorization(Policies.SchedulingManage).WithName("CheckInAppointment");
-        appointments.MapPost("/{id:guid}/complete", (Guid id, AppDbContext db, SalonTimeZone zone, TimeProvider clock, ICalendarNotifier notifier, CancellationToken ct) =>
-            ChangeStatusAsync(id, db, zone, notifier, a => a.Complete(clock), ct)).RequireAuthorization(Policies.SchedulingManage).WithName("CompleteAppointment");
-        appointments.MapPost("/{id:guid}/no-show", (Guid id, AppDbContext db, SalonTimeZone zone, TimeProvider clock, ICalendarNotifier notifier, CancellationToken ct) =>
-            ChangeStatusAsync(id, db, zone, notifier, a => a.MarkNoShow(clock), ct)).RequireAuthorization(Policies.SchedulingManage).WithName("MarkAppointmentNoShow");
+        // Front desk for any appointment; a stylist (Staff role) only for their own (ADR 0009).
+        appointments.MapPost("/{id:guid}/check-in", (Guid id, HttpContext http, AppDbContext db, SalonTimeZone zone, TimeProvider clock, ICalendarNotifier notifier, CancellationToken ct) =>
+            ProgressAsync(id, http, db, zone, notifier, a => a.CheckIn(clock), ct)).WithName("CheckInAppointment");
+        appointments.MapPost("/{id:guid}/complete", (Guid id, HttpContext http, AppDbContext db, SalonTimeZone zone, TimeProvider clock, ICalendarNotifier notifier, CancellationToken ct) =>
+            ProgressAsync(id, http, db, zone, notifier, a => a.Complete(clock), ct)).WithName("CompleteAppointment");
+        appointments.MapPost("/{id:guid}/no-show", (Guid id, HttpContext http, AppDbContext db, SalonTimeZone zone, TimeProvider clock, ICalendarNotifier notifier, CancellationToken ct) =>
+            ProgressAsync(id, http, db, zone, notifier, a => a.MarkNoShow(clock), ct)).WithName("MarkAppointmentNoShow");
         appointments.MapPost("/{id:guid}/cancel", (Guid id, CancelRequest request, AppDbContext db, SalonTimeZone zone, TimeProvider clock, ICalendarNotifier notifier, CancellationToken ct) =>
             ChangeStatusAsync(id, db, zone, notifier, a => a.Cancel(request.Reason, clock), ct)).RequireAuthorization(Policies.SchedulingManage).WithName("CancelAppointment");
 
+        api.MapGet("/my/day", MyDayAsync).WithTags("Calendar").WithName("GetMyDay");
+
         return app;
+    }
+
+    /// <summary>The signed-in stylist's own appointments for a day (their phone view).</summary>
+    internal static async Task<Results<Ok<MyDayResponse>, ProblemHttpResult>> MyDayAsync(
+        DateOnly date, HttpContext http, AppDbContext db, SalonTimeZone zone, CancellationToken ct)
+    {
+        var staffId = await CurrentStaff.IdAsync(http, db, ct);
+        var staff = staffId is null ? null : await db.StaffMembers.AsNoTracking().FirstOrDefaultAsync(s => s.Id == staffId, ct);
+        if (staff is null)
+        {
+            return NotLinked();
+        }
+
+        var (dayStart, dayEnd) = zone.DayBounds(date);
+        var query = db.Appointments.Where(a => a.StaffMemberId == staff.Id && a.StartsAt < dayEnd && a.EndsAt > dayStart && a.Status != AppointmentStatus.Cancelled);
+        var appointments = await AppointmentQueries.ListAsync(db, zone, query, ct);
+        return TypedResults.Ok(new MyDayResponse(date, staff.Id, staff.FullName, appointments));
     }
 
     /// <summary>Everything the day view needs in one request: staff columns, working hours, time off and appointments.</summary>
@@ -178,6 +199,38 @@ public static class SchedulingEndpoints
 
         return TypedResults.Ok((await AppointmentQueries.GetAsync(db, zone, id, ct))!);
     }
+
+    private static async Task<Results<Ok<AppointmentResponse>, NotFound, ForbidHttpResult>> ProgressAsync(
+        Guid id, HttpContext http, AppDbContext db, SalonTimeZone zone, ICalendarNotifier notifier, Action<Appointment> change, CancellationToken ct)
+    {
+        var authorization = http.RequestServices.GetRequiredService<IAuthorizationService>();
+        if (!(await authorization.AuthorizeAsync(http.User, Policies.SchedulingManage)).Succeeded)
+        {
+            var staffId = await CurrentStaff.IdAsync(http, db, ct);
+            var owner = await db.Appointments.Where(a => a.Id == id).Select(a => (Guid?)a.StaffMemberId).FirstOrDefaultAsync(ct);
+            if (owner is null)
+            {
+                return TypedResults.NotFound();
+            }
+
+            if (staffId is null || owner != staffId)
+            {
+                return TypedResults.Forbid();
+            }
+        }
+
+        var result = await ChangeStatusAsync(id, db, zone, notifier, change, ct);
+        return result.Result switch
+        {
+            Ok<AppointmentResponse> ok => ok,
+            _ => TypedResults.NotFound(),
+        };
+    }
+
+    private static ProblemHttpResult NotLinked() => TypedResults.Problem(
+        "Your account is not linked to a staff member. Ask the owner to send you an invitation from your staff profile.",
+        statusCode: StatusCodes.Status404NotFound,
+        extensions: new Dictionary<string, object?> { ["code"] = "account.not_linked" });
 
     private static async Task<Results<Ok<AppointmentResponse>, NotFound>> ChangeStatusAsync(
         Guid id, AppDbContext db, SalonTimeZone zone, ICalendarNotifier notifier, Action<Appointment> change, CancellationToken ct)

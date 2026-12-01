@@ -12,7 +12,7 @@ public static class ServiceEndpoints
 {
     public static IEndpointRouteBuilder MapServiceEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/v1/services").WithTags("Services").RequireAuthorization();
+        var group = app.MapGroup("/api/v1/services").WithTags("Services").RequireAuthorization(Policies.BackOffice);
 
         group.MapGet("/", ListAsync).WithName("ListServices");
         group.MapGet("/{id:guid}", GetAsync).WithName("GetService");

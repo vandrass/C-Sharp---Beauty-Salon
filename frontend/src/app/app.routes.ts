@@ -39,6 +39,16 @@ export const routes: Routes = [
           import('./features/dashboard/dashboard-page').then((m) => m.DashboardPage),
       },
       {
+        path: 'my-day',
+        title: 'My day · Beauty Salon',
+        loadComponent: () => import('./features/my-day/my-day-page').then((m) => m.MyDayPage),
+      },
+      {
+        path: 'reports',
+        title: 'Reports · Beauty Salon',
+        loadComponent: () => import('./features/reports/reports-page').then((m) => m.ReportsPage),
+      },
+      {
         path: 'calendar',
         title: 'Calendar · Beauty Salon',
         loadComponent: () =>

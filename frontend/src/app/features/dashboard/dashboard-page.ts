@@ -1,79 +1,83 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { HttpClient } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
+import { catchError, of, tap } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
-
-interface ReadyCard {
-  icon: string;
-  title: string;
-  text: string;
-  link: string;
-  action: string;
-}
-
-interface RoadmapCard {
-  icon: string;
-  title: string;
-  text: string;
-  sprint: string;
-}
+import { errorMessage } from '../../core/http/problem';
+import { BarChart, BarDatum } from '../../shared/chart/bar-chart';
+import { STATUS_LABELS } from '../calendar/calendar.models';
+import { asDate, hhmm } from '../calendar/time';
+import { Dashboard, changeVsLastMonth, greeting } from './dashboard.models';
 
 @Component({
   selector: 'app-dashboard-page',
-  imports: [MatCardModule, MatIconModule, MatButtonModule, RouterLink],
+  imports: [
+    CurrencyPipe,
+    DatePipe,
+    RouterLink,
+    BarChart,
+    MatButtonModule,
+    MatCardModule,
+    MatIconModule,
+    MatProgressBarModule,
+  ],
   templateUrl: './dashboard-page.html',
   styleUrl: './dashboard-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardPage {
-  readonly user = inject(AuthService).currentUser;
+  private readonly auth = inject(AuthService);
+  private readonly currencyPipe = new CurrencyPipe('en-US');
+  private readonly datePipe = new DatePipe('en-US');
 
-  readonly ready: ReadyCard[] = [
-    {
-      icon: 'calendar_month',
-      title: 'Calendar',
-      text: "Today's appointments per staff member, live. Click a free time to book.",
-      link: '/calendar',
-      action: 'Open calendar',
-    },
-    {
-      icon: 'receipt_long',
-      title: 'Billing',
-      text: 'Invoices with VAT, payments and PDF receipts.',
-      link: '/billing',
-      action: 'Open billing',
-    },
-    {
-      icon: 'groups',
-      title: 'Customers',
-      text: 'Contact details, notes and search by name, phone or email.',
-      link: '/customers',
-      action: 'Open customers',
-    },
-    {
-      icon: 'badge',
-      title: 'Staff',
-      text: 'Team members, weekly working hours and the services they perform.',
-      link: '/staff',
-      action: 'Open staff',
-    },
-    {
-      icon: 'spa',
-      title: 'Services',
-      text: 'The service catalog: names, durations and prices.',
-      link: '/services',
-      action: 'Open services',
-    },
-  ];
+  readonly user = this.auth.currentUser;
+  readonly hasMyDay = this.auth.hasMyDay;
+  readonly canBook = this.auth.canManageSchedule;
+  readonly hhmm = hhmm;
+  readonly asDate = asDate;
+  readonly statusLabels = STATUS_LABELS;
+  readonly greeting = greeting(new Date().getHours());
 
-  readonly upcoming: RoadmapCard[] = [
-    {
-      icon: 'bar_chart',
-      title: 'Reports',
-      text: 'Revenue per day, service and staff member.',
-      sprint: 'Sprint 5',
-    },
-  ];
+  readonly loading = signal(true);
+  readonly error = signal<string | null>(null);
+
+  readonly dashboard = toSignal(
+    inject(HttpClient)
+      .get<Dashboard>('/api/v1/dashboard')
+      .pipe(
+        catchError((e: unknown) => {
+          this.error.set(errorMessage(e, 'Could not load the dashboard.'));
+          return of(null);
+        }),
+        tap(() => this.loading.set(false)),
+      ),
+    { initialValue: null },
+  );
+
+  readonly firstName = computed(() => this.user()?.displayName.split(' ')[0] ?? '');
+
+  readonly monthChange = computed(() => {
+    const m = this.dashboard()?.money;
+    return m ? changeVsLastMonth(m.revenueThisMonth, m.revenueLastMonthToDate) : null;
+  });
+
+  readonly last14 = computed<BarDatum[]>(
+    () =>
+      this.dashboard()?.money?.last14Days.map((d) => ({
+        key: d.date,
+        label: this.datePipe.transform(asDate(d.date), 'd') ?? d.date,
+        title: this.datePipe.transform(asDate(d.date), 'EEE, d MMM') ?? d.date,
+        value: d.revenue,
+      })) ?? [],
+  );
+
+  readonly money = (value: number): string =>
+    this.currencyPipe.transform(value, this.dashboard()?.currency ?? 'ILS', 'symbol', '1.0-0') ??
+    String(value);
 }
