@@ -4,7 +4,7 @@
 the whole app in Hebrew (right to left) and Russian as well as English
 ([ADR 0012](../adr/0012-design-system.md), [ADR 0013](../adr/0013-i18n.md)).
 
-Three pull requests: #21 (design), #22 (languages, part 1: sign-in and the client portal), #23 (languages, part 2:
+Three pull requests: #21 (design), #22 (languages, part 1: sign-in and the client portal), #28 (languages, part 2:
 the back office).
 
 ## Done
