@@ -53,6 +53,10 @@ Then remove the `[allowlist]` commit from `.gitleaks.toml` (the old hash no long
 - Authorization: every back-office endpoint requires a staff role (`backoffice`); writes need a permission policy
   (`catalog.manage`, `customers.manage`, `staff.manage`, `scheduling.manage`, `billing.*`, `settings.manage`,
   `reports.view`, `customers.privacy`). Stylists may only progress their own appointments (ADR 0009).
+- Client portal (ADR 0011): customer accounts have only the `Customer` role. Back-office endpoints answer 403 to
+  them, and portal endpoints only return the caller's own data. Sign-up and resend never reveal whether an email
+  is registered. Accounts link to customer records only after email confirmation. The public catalog shows staff
+  first names only and is rate-limited.
 - Input: validated by the API (data annotations + domain rules); all SQL via EF Core parameters; `LIKE` wildcards
   escaped.
 - Headers: `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, HSTS outside development.

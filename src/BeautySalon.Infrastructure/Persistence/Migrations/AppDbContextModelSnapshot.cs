@@ -342,6 +342,10 @@ namespace BeautySalon.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("BookedOnline")
+                        .HasColumnType("boolean")
+                        .HasColumnName("booked_online");
+
                     b.Property<string>("CancelReason")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
@@ -432,6 +436,48 @@ namespace BeautySalon.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_appointments_range", "starts_at < ends_at");
                         });
+                });
+
+            modelBuilder.Entity("BeautySalon.Domain.Settings.OnlineBookingPolicy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("CancellationHours")
+                        .HasColumnType("integer")
+                        .HasColumnName("cancellation_hours");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("enabled");
+
+                    b.Property<int>("MaxDaysAhead")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_days_ahead");
+
+                    b.Property<int>("MinNoticeMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("min_notice_minutes");
+
+                    b.Property<bool>("RequiresApproval")
+                        .HasColumnType("boolean")
+                        .HasColumnName("requires_approval");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_online_booking_policy");
+
+                    b.ToTable("online_booking_policy", (string)null);
                 });
 
             modelBuilder.Entity("BeautySalon.Domain.Settings.SalonProfile", b =>
@@ -713,6 +759,10 @@ namespace BeautySalon.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("concurrency_stamp");
 
+                    b.Property<Guid?>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
                     b.Property<string>("DisplayName")
                         .IsRequired()
                         .HasMaxLength(101)
@@ -777,6 +827,11 @@ namespace BeautySalon.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_asp_net_users");
+
+                    b.HasIndex("CustomerId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_asp_net_users_customer_id")
+                        .HasFilter("customer_id IS NOT NULL");
 
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
@@ -1334,6 +1389,12 @@ namespace BeautySalon.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("BeautySalon.Infrastructure.Identity.AppUser", b =>
                 {
+                    b.HasOne("BeautySalon.Domain.Customers.Customer", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_asp_net_users_customers_customer_id");
+
                     b.HasOne("BeautySalon.Domain.Staff.StaffMember", null)
                         .WithMany()
                         .HasForeignKey("StaffMemberId")

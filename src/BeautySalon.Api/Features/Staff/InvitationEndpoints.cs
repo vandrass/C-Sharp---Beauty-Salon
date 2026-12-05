@@ -54,9 +54,9 @@ public static class InvitationEndpoints
             return Problem("staff.archived", "Restore this staff member before inviting them.");
         }
 
-        if (!Roles.All.Contains(request.Role))
+        if (!Roles.StaffRoles.Contains(request.Role))
         {
-            return Problem("invite.invalid_role", $"Role must be one of: {string.Join(", ", Roles.All)}.");
+            return Problem("invite.invalid_role", $"Role must be one of: {string.Join(", ", Roles.StaffRoles)}.");
         }
 
         // Only an owner can hand out owner or manager rights.

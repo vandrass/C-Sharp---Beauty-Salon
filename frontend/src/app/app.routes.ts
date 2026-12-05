@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { anonymousGuard, authGuard } from './core/auth/auth.guard';
+import { anonymousGuard, authGuard, customerGuard, staffGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
@@ -28,8 +28,20 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/set-password-page').then((m) => m.SetPasswordPage),
   },
   {
+    path: 'confirm-email',
+    title: 'Confirm email · Beauty Salon',
+    loadComponent: () =>
+      import('./features/portal/confirm-email-page').then((m) => m.ConfirmEmailPage),
+  },
+  {
+    path: 'sign-up',
+    canActivate: [anonymousGuard],
+    title: 'Create an account · Beauty Salon',
+    loadComponent: () => import('./features/portal/sign-up-page').then((m) => m.SignUpPage),
+  },
+  {
     path: '',
-    canActivate: [authGuard],
+    canActivate: [authGuard, staffGuard],
     loadComponent: () => import('./layout/shell').then((m) => m.Shell),
     children: [
       {
@@ -93,6 +105,27 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/services/services-page').then((m) => m.ServicesPage),
       },
+    ],
+  },
+  // Client portal (Epic E8): public booking page and the customer's own pages. Listed after the back office so
+  // that '/' matches the dashboard; '/book' and '/my/...' fall through to here.
+  {
+    path: '',
+    loadComponent: () => import('./features/portal/portal-shell').then((m) => m.PortalShell),
+    children: [
+      {
+        path: 'book',
+        title: 'Book online · Beauty Salon',
+        loadComponent: () => import('./features/portal/book-page').then((m) => m.BookPage),
+      },
+      {
+        path: 'my/appointments',
+        canActivate: [customerGuard],
+        title: 'My appointments · Beauty Salon',
+        loadComponent: () =>
+          import('./features/portal/my-appointments-page').then((m) => m.MyAppointmentsPage),
+      },
+      { path: 'my', pathMatch: 'full', redirectTo: 'my/appointments' },
     ],
   },
   { path: '**', redirectTo: '' },

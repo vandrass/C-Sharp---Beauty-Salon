@@ -1,0 +1,91 @@
+<header class="my-head">
+  <h1>My appointments</h1>
+  <a mat-flat-button routerLink="/book"><mat-icon>add</mat-icon> Book</a>
+</header>
+
+@if (error(); as message) {
+  <p class="form-error" role="alert">{{ message }}</p>
+}
+
+@if (data(); as d) {
+  @if (booked()) {
+    @for (a of d.upcoming; track a.id) {
+      @if (a.id === booked()) {
+        <p class="just-booked" role="status">
+          <mat-icon inline>{{
+            a.status === 'Requested' ? 'schedule_send' : 'check_circle'
+          }}</mat-icon>
+          {{
+            a.status === 'Requested'
+              ? 'Request sent. We emailed you, and will again when the salon confirms.'
+              : 'Booked! A confirmation is on its way to your email.'
+          }}
+        </p>
+      }
+    }
+  }
+
+  <section aria-labelledby="upcoming">
+    <h2 id="upcoming">Upcoming</h2>
+    @if (d.upcoming.length === 0) {
+      <p class="muted">Nothing booked yet. <a routerLink="/book">Book an appointment</a>.</p>
+    }
+    <ul class="list" role="list">
+      @for (a of d.upcoming; track a.id) {
+        <li class="appt" [class.appt--new]="a.id === booked()">
+          <div class="appt__when">
+            <span class="appt__day">{{ asDate(a.date) | date: 'EEE d MMM' }}</span>
+            <span class="appt__time">{{ hhmm(a.startTime) }}–{{ hhmm(a.endTime) }}</span>
+          </div>
+          <div class="appt__what">
+            <strong>{{ a.serviceName }}</strong>
+            <span class="muted"
+              >with {{ a.staffFirstName }} ·
+              {{ a.price | currency: d.currency : 'symbol' : '1.0-2' }}</span
+            >
+            <span
+              class="pill"
+              [class.pill--partial]="a.status === 'Requested'"
+              [class.pill--paid]="a.status === 'Booked'"
+              >{{ statusText[a.status] }}</span
+            >
+          </div>
+          <div class="appt__actions">
+            @if (confirmingCancel() === a.id) {
+              <button mat-button (click)="confirmingCancel.set(null)">Keep</button>
+              <button mat-flat-button class="danger" (click)="cancel(a)" [disabled]="busy()">
+                Cancel it
+              </button>
+            } @else if (a.canCancel) {
+              <button mat-button (click)="confirmingCancel.set(a.id)">Cancel…</button>
+            } @else if (a.status === 'Booked' || a.status === 'Requested') {
+              <span class="muted small">To change it, please call the salon.</span>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+    <p class="muted small">You can cancel online up to {{ d.cancellationHours }} hours before.</p>
+  </section>
+
+  @if (d.past.length) {
+    <section aria-labelledby="past">
+      <h2 id="past">Past</h2>
+      <ul class="list list--past" role="list">
+        @for (a of d.past; track a.id) {
+          <li class="appt appt--past">
+            <div class="appt__when">
+              <span class="appt__day">{{ asDate(a.date) | date: 'd MMM y' }}</span>
+            </div>
+            <div class="appt__what">
+              <span>{{ a.serviceName }} · {{ a.staffFirstName }}</span>
+              <span class="muted small">{{ statusText[a.status] }}</span>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+} @else if (!error()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading your appointments" />
+}

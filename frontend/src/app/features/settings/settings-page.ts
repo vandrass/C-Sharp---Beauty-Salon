@@ -15,6 +15,7 @@ import { errorMessage } from '../../core/http/problem';
 import { SalonProfile, SalonSettings } from '../../core/salon-settings';
 import { asDate, today } from '../calendar/time';
 import { DataImportPanel } from './data-import-panel';
+import { OnlineBookingPanel } from './online-booking-panel';
 
 interface TaxRate {
   id: string;
@@ -28,6 +29,7 @@ interface TaxRate {
   selector: 'app-settings-page',
   imports: [
     DataImportPanel,
+    OnlineBookingPanel,
     DatePipe,
     ReactiveFormsModule,
     MatCardModule,

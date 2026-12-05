@@ -6,6 +6,13 @@
 
 <mat-dialog-content>
   <span class="status status--{{ a.status }}">{{ labels[a.status] }}</span>
+  @if (a.status === 'Requested') {
+    <p class="request-note">
+      <mat-icon inline>pending_actions</mat-icon>
+      Booked online and waiting for your confirmation. The time is held until you decide; the
+      customer gets an email either way.
+    </p>
+  }
 
   <dl class="facts">
     <dt><mat-icon>event</mat-icon><span class="visually-hidden">When</span></dt>
@@ -63,7 +70,36 @@
     <p class="form-error" role="alert">{{ message }}</p>
   }
 
+  @if (declining()) {
+    <div class="cancel">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Reason for the customer (optional)</mat-label>
+        <input matInput [(ngModel)]="declineReason" maxlength="200" cdkFocusInitial />
+      </mat-form-field>
+      <div class="cancel__actions">
+        <button mat-button type="button" (click)="declining.set(false)">Back</button>
+        <button
+          mat-flat-button
+          type="button"
+          class="danger"
+          (click)="declineRequest()"
+          [disabled]="busy()"
+        >
+          Decline request
+        </button>
+      </div>
+    </div>
+  }
+
   <div class="action-buttons">
+    @if (canManage() && !cancelling() && !declining() && a.status === 'Requested') {
+      <button mat-flat-button (click)="confirmRequest()" [disabled]="busy()">
+        <mat-icon>check</mat-icon> Confirm
+      </button>
+      <button mat-button class="danger-text" (click)="declining.set(true)" [disabled]="busy()">
+        Decline…
+      </button>
+    }
     @if (canManage() && !cancelling()) {
       @if (a.status === 'Booked') {
         <button mat-flat-button (click)="act('check-in')" [disabled]="busy()">

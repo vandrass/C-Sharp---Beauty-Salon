@@ -14,6 +14,10 @@ export class AuthService {
 
   readonly currentUser = this.user.asReadonly();
   readonly isAuthenticated = computed(() => this.user() !== null);
+  /** A client-portal customer: never sees the back office. */
+  readonly isCustomer = computed(() => this.hasAnyRole('Customer'));
+  /** Where a signed-in user starts: the back office for staff, their appointments for customers. */
+  readonly home = computed(() => (this.isCustomer() ? '/my/appointments' : '/'));
   readonly canManageCatalog = computed(() => this.hasAnyRole('Owner', 'Manager'));
   readonly canManageSchedule = computed(() => this.hasAnyRole('Owner', 'Manager', 'Receptionist'));
   readonly canBill = computed(() => this.hasAnyRole('Owner', 'Manager', 'Receptionist'));
@@ -38,6 +42,15 @@ export class AuthService {
 
   async login(request: LoginRequest): Promise<CurrentUser> {
     const user = await firstValueFrom(this.http.post<CurrentUser>('/api/auth/login', request));
+    this.user.set(user);
+    return user;
+  }
+
+  /** Client portal: confirms the email from the sign-up link and signs the customer in. */
+  async confirmEmail(email: string, token: string): Promise<CurrentUser> {
+    const user = await firstValueFrom(
+      this.http.post<CurrentUser>('/api/portal/confirm-email', { email, token }),
+    );
     this.user.set(user);
     return user;
   }

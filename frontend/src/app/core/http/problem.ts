@@ -29,3 +29,10 @@ export function errorMessage(
   }
   return problem?.detail ?? problem?.title ?? fallback;
 }
+
+/** The API's machine-readable error code (e.g. "online_booking.too_soon"), if any. */
+export function problemCode(error: unknown): string | null {
+  return error instanceof HttpErrorResponse
+    ? ((error.error as ProblemDetails | null)?.code ?? null)
+    : null;
+}

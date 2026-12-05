@@ -4,6 +4,7 @@ using BeautySalon.Api.Common;
 using BeautySalon.Api.Features.Billing;
 using BeautySalon.Api.Features.Catalog;
 using BeautySalon.Api.Features.Customers;
+using BeautySalon.Api.Features.Portal;
 using BeautySalon.Api.Features.Reports;
 using BeautySalon.Api.Features.Scheduling;
 using BeautySalon.Api.Features.Settings;
@@ -50,6 +51,11 @@ builder.Services.AddRateLimiter(options =>
         RateLimitPartition.GetFixedWindowLimiter(
             http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions { PermitLimit = loginPermitLimit, Window = TimeSpan.FromMinutes(1) }));
+    // Public catalog/availability (client portal): generous, but stops scraping and hammering.
+    options.AddPolicy(PublicEndpoints.RateLimitPolicy, http =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = builder.Configuration.GetValue("RateLimiting:PublicPermitLimit", 120), Window = TimeSpan.FromMinutes(1) }));
 });
 
 builder.Services.ConfigureHttpJsonOptions(o =>
@@ -113,6 +119,9 @@ app.MapSchedulingEndpoints();
 app.MapBillingEndpoints();
 app.MapSettingsEndpoints();
 app.MapReportEndpoints();
+app.MapPublicEndpoints();
+app.MapPortalAccountEndpoints();
+app.MapPortalBookingEndpoints();
 app.MapHub<CalendarHub>(CalendarHub.Path);
 
 // Unknown API routes are 404s; everything else is an Angular route.

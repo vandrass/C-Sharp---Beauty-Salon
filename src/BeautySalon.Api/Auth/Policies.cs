@@ -21,6 +21,9 @@ public static class Policies
     public const string BillingRefund = "billing.refund";
     public const string SettingsManage = "settings.manage";
     public const string ReportsView = "reports.view";
+
+    /// <summary>A client-portal customer (ADR 0011). Never combined with back-office access.</summary>
+    public const string Portal = "portal";
     public const string CustomersPrivacy = "customers.privacy";
 
     public static void Configure(AuthorizationOptions options)
@@ -34,6 +37,7 @@ public static class Policies
         options.AddPolicy(BillingVoid, p => p.RequireRole(Roles.Owner, Roles.Manager));
         options.AddPolicy(BillingRefund, p => p.RequireRole(Roles.Owner, Roles.Manager));
         options.AddPolicy(SettingsManage, p => p.RequireRole(Roles.Owner, Roles.Manager));
+        options.AddPolicy(Portal, p => p.RequireRole(Roles.Customer));
         options.AddPolicy(ReportsView, p => p.RequireRole(Roles.Owner, Roles.Manager));
         options.AddPolicy(CustomersPrivacy, p => p.RequireRole(Roles.Owner));
     }

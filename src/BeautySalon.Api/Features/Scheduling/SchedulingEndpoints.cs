@@ -1,10 +1,13 @@
 using BeautySalon.Api.Auth;
 using BeautySalon.Api.Common;
+using BeautySalon.Api.Features.Portal;
 using BeautySalon.Domain.Scheduling;
+using BeautySalon.Infrastructure.Email;
 using BeautySalon.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace BeautySalon.Api.Features.Scheduling;
 
@@ -28,6 +31,8 @@ public static class SchedulingEndpoints
             ProgressAsync(id, http, db, zone, notifier, a => a.Complete(clock), ct)).WithName("CompleteAppointment");
         appointments.MapPost("/{id:guid}/no-show", (Guid id, HttpContext http, AppDbContext db, SalonTimeZone zone, TimeProvider clock, ICalendarNotifier notifier, CancellationToken ct) =>
             ProgressAsync(id, http, db, zone, notifier, a => a.MarkNoShow(clock), ct)).WithName("MarkAppointmentNoShow");
+        appointments.MapPost("/{id:guid}/confirm", ConfirmAsync).RequireAuthorization(Policies.SchedulingManage).WithName("ConfirmAppointmentRequest");
+        appointments.MapPost("/{id:guid}/decline", DeclineAsync).RequireAuthorization(Policies.SchedulingManage).WithName("DeclineAppointmentRequest");
         appointments.MapPost("/{id:guid}/cancel", (Guid id, CancelRequest request, AppDbContext db, SalonTimeZone zone, TimeProvider clock, ICalendarNotifier notifier, CancellationToken ct) =>
             ChangeStatusAsync(id, db, zone, notifier, a => a.Cancel(request.Reason, clock), ct)).RequireAuthorization(Policies.SchedulingManage).WithName("CancelAppointment");
 
@@ -225,6 +230,44 @@ public static class SchedulingEndpoints
             Ok<AppointmentResponse> ok => ok,
             _ => TypedResults.NotFound(),
         };
+    }
+
+    /// <summary>Accepts an online request (ADR 0011) and tells the customer.</summary>
+    internal static Task<Results<Ok<AppointmentResponse>, NotFound>> ConfirmAsync(
+        Guid id, AppDbContext db, SalonTimeZone zone, TimeProvider clock, ICalendarNotifier notifier, IEmailOutbox outbox,
+        IOptions<AppUrlOptions> urls, CancellationToken ct) =>
+        DecideAsync(id, db, zone, notifier, outbox, urls.Value, confirmed: true, reason: null, a => a.Confirm(clock), ct);
+
+    /// <summary>Turns down an online request; the slot becomes free again and the customer is told why.</summary>
+    internal static Task<Results<Ok<AppointmentResponse>, NotFound>> DeclineAsync(
+        Guid id, CancelRequest request, AppDbContext db, SalonTimeZone zone, TimeProvider clock, ICalendarNotifier notifier, IEmailOutbox outbox,
+        IOptions<AppUrlOptions> urls, CancellationToken ct) =>
+        DecideAsync(id, db, zone, notifier, outbox, urls.Value, confirmed: false, request.Reason, a => a.Decline(request.Reason, clock), ct);
+
+    private static async Task<Results<Ok<AppointmentResponse>, NotFound>> DecideAsync(
+        Guid id, AppDbContext db, SalonTimeZone zone, ICalendarNotifier notifier, IEmailOutbox outbox, AppUrlOptions urls,
+        bool confirmed, string? reason, Action<Appointment> decide, CancellationToken ct)
+    {
+        var appointment = await db.Appointments.FirstOrDefaultAsync(a => a.Id == id, ct);
+        if (appointment is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        decide(appointment);
+        var customer = await db.Customers.AsNoTracking().FirstAsync(c => c.Id == appointment.CustomerId, ct);
+        if (customer.Email is { } email)
+        {
+            var staff = await db.StaffMembers.AsNoTracking().Where(s => s.Id == appointment.StaffMemberId).Select(s => s.FirstName).FirstAsync(ct);
+            var salon = await db.SalonProfiles.AsNoTracking().FirstAsync(ct);
+            outbox.Enqueue(EmailTemplates.BookingDecision(
+                email, customer.FullName, PortalBookingEndpoints.Summary(appointment, staff, salon.Currency, zone), confirmed, reason,
+                PortalBookingEndpoints.MyAppointmentsLink(urls), salon));
+        }
+
+        await db.SaveChangesAsync(ct);
+        await notifier.ChangedAsync(appointment.StartsAt);
+        return TypedResults.Ok((await AppointmentQueries.GetAsync(db, zone, id, ct))!);
     }
 
     private static ProblemHttpResult NotLinked() => TypedResults.Problem(

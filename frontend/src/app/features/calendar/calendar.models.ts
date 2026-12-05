@@ -1,4 +1,11 @@
-export type AppointmentStatus = 'Booked' | 'CheckedIn' | 'Completed' | 'Cancelled' | 'NoShow';
+export type AppointmentStatus =
+  | 'Booked'
+  | 'CheckedIn'
+  | 'Completed'
+  | 'Cancelled'
+  | 'NoShow'
+  /** Booked online while the salon approves bookings (ADR 0011); holds the slot. */
+  | 'Requested';
 
 /** Times are salon-local wall-clock values: "HH:mm:ss". Dates are "yyyy-MM-dd". */
 export interface Appointment {
@@ -74,4 +81,5 @@ export const STATUS_LABELS: Record<AppointmentStatus, string> = {
   Completed: 'Completed',
   Cancelled: 'Cancelled',
   NoShow: 'No-show',
+  Requested: 'Request',
 };

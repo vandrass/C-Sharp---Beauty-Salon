@@ -297,6 +297,11 @@ public sealed partial class DbInitializer(
                 TaxRate.Create(18m, new DateOnly(2025, 1, 1), clock));
         }
 
+        if (!await db.OnlineBookingPolicies.AnyAsync(ct))
+        {
+            db.OnlineBookingPolicies.Add(OnlineBookingPolicy.CreateDefault(clock));
+        }
+
         await db.SaveChangesAsync(ct);
     }
 
