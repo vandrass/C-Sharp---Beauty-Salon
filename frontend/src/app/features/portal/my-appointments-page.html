@@ -1,6 +1,6 @@
 <header class="my-head">
-  <h1>My appointments</h1>
-  <a mat-flat-button routerLink="/book"><mat-icon>add</mat-icon> Book</a>
+  <h1>{{ 'portal.my.title' | t }}</h1>
+  <a mat-flat-button routerLink="/book"><mat-icon>add</mat-icon> {{ 'portal.my.book' | t }}</a>
 </header>
 
 @if (error(); as message) {
@@ -15,20 +15,19 @@
           <mat-icon inline>{{
             a.status === 'Requested' ? 'schedule_send' : 'check_circle'
           }}</mat-icon>
-          {{
-            a.status === 'Requested'
-              ? 'Request sent. We emailed you, and will again when the salon confirms.'
-              : 'Booked! A confirmation is on its way to your email.'
-          }}
+          {{ (a.status === 'Requested' ? 'portal.my.requestSent' : 'portal.my.booked') | t }}
         </p>
       }
     }
   }
 
   <section aria-labelledby="upcoming">
-    <h2 id="upcoming">Upcoming</h2>
+    <h2 id="upcoming">{{ 'portal.my.upcoming' | t }}</h2>
     @if (d.upcoming.length === 0) {
-      <p class="muted">Nothing booked yet. <a routerLink="/book">Book an appointment</a>.</p>
+      <p class="muted">
+        {{ 'portal.my.nothingBooked' | t }}
+        <a routerLink="/book">{{ 'portal.my.bookOne' | t }}</a>
+      </p>
     }
     <ul class="list" role="list">
       @for (a of d.upcoming; track a.id) {
@@ -40,37 +39,41 @@
           <div class="appt__what">
             <strong>{{ a.serviceName }}</strong>
             <span class="muted"
-              >with {{ a.staffFirstName }} ·
+              >{{ 'portal.my.with' | t: { name: a.staffFirstName } }} ·
               {{ a.price | currency: d.currency : 'symbol' : '1.0-2' }}</span
             >
             <span
               class="pill"
               [class.pill--partial]="a.status === 'Requested'"
               [class.pill--paid]="a.status === 'Booked'"
-              >{{ statusText[a.status] }}</span
+              >{{ statusKey(a.status) | t }}</span
             >
           </div>
           <div class="appt__actions">
             @if (confirmingCancel() === a.id) {
-              <button mat-button (click)="confirmingCancel.set(null)">Keep</button>
+              <button mat-button (click)="confirmingCancel.set(null)">
+                {{ 'portal.my.keep' | t }}
+              </button>
               <button mat-flat-button class="danger" (click)="cancel(a)" [disabled]="busy()">
-                Cancel it
+                {{ 'portal.my.cancelIt' | t }}
               </button>
             } @else if (a.canCancel) {
-              <button mat-button (click)="confirmingCancel.set(a.id)">Cancel…</button>
+              <button mat-button (click)="confirmingCancel.set(a.id)">
+                {{ 'portal.my.cancel' | t }}
+              </button>
             } @else if (a.status === 'Booked' || a.status === 'Requested') {
-              <span class="muted small">To change it, please call the salon.</span>
+              <span class="muted small">{{ 'portal.my.callToChange' | t }}</span>
             }
           </div>
         </li>
       }
     </ul>
-    <p class="muted small">You can cancel online up to {{ d.cancellationHours }} hours before.</p>
+    <p class="muted small">{{ 'portal.my.cancelWindow' | t: { hours: d.cancellationHours } }}</p>
   </section>
 
   @if (d.past.length) {
     <section aria-labelledby="past">
-      <h2 id="past">Past</h2>
+      <h2 id="past">{{ 'portal.my.past' | t }}</h2>
       <ul class="list list--past" role="list">
         @for (a of d.past; track a.id) {
           <li class="appt appt--past">
@@ -79,7 +82,7 @@
             </div>
             <div class="appt__what">
               <span>{{ a.serviceName }} · {{ a.staffFirstName }}</span>
-              <span class="muted small">{{ statusText[a.status] }}</span>
+              <span class="muted small">{{ statusKey(a.status) | t }}</span>
             </div>
           </li>
         }
@@ -87,5 +90,5 @@
     </section>
   }
 } @else if (!error()) {
-  <mat-progress-bar mode="indeterminate" aria-label="Loading your appointments" />
+  <mat-progress-bar mode="indeterminate" [attr.aria-label]="'portal.my.loading' | t" />
 }

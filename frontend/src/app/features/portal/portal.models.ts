@@ -87,7 +87,7 @@ export function bookableDays(today: string, maxDaysAhead: number, count = 14): s
 }
 
 /** Part of the day, to group a long list of times on a phone. */
-export function partOfDay(time: string): 'Morning' | 'Afternoon' | 'Evening' {
+export function partOfDay(time: string): 'morning' | 'afternoon' | 'evening' {
   const hour = Number(time.slice(0, 2));
-  return hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : 'Evening';
+  return hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
 }

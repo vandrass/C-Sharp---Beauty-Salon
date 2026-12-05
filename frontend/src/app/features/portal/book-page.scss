@@ -79,6 +79,13 @@
     font: var(--mat-sys-body-medium);
   }
 
+  /* WCAG 2.5.8: at least 24px to tap (in RTL the line box alone fell short). */
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 24px;
+  }
+
   mat-icon {
     font-size: 20px;
     width: 20px;

@@ -1,3 +1,5 @@
+import { LanguagePicker } from '../../core/i18n/language-picker';
+import { TranslatePipe } from '../../core/i18n/i18n';
 import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,6 +14,8 @@ import { PortalApi } from './portal-api';
 @Component({
   selector: 'app-portal-shell',
   imports: [
+    TranslatePipe,
+    LanguagePicker,
     AsyncPipe,
     RouterOutlet,
     RouterLink,
@@ -25,31 +29,44 @@ import { PortalApi } from './portal-api';
     <mat-toolbar class="portal-bar">
       <a routerLink="/book" class="portal-brand">
         <mat-icon aria-hidden="true">spa</mat-icon>
-        <span>{{ (salon$ | async)?.name ?? 'Beauty Salon' }}</span>
+        <span>{{ (salon$ | async)?.name ?? ('app.name' | t) }}</span>
       </a>
       <span class="portal-spacer"></span>
-      <nav class="portal-nav" aria-label="Client portal">
-        <a mat-button routerLink="/book" routerLinkActive="portal-nav--active">Book</a>
+      <nav class="portal-nav" [attr.aria-label]="'portal.nav' | t">
+        <a mat-button routerLink="/book" routerLinkActive="portal-nav--active">{{
+          'portal.book' | t
+        }}</a>
         @if (auth.isCustomer()) {
-          <a mat-button routerLink="/my/appointments" routerLinkActive="portal-nav--active"
-            >My appointments</a
+          <a mat-button routerLink="/my/appointments" routerLinkActive="portal-nav--active">{{
+            'portal.myAppointments' | t
+          }}</a>
+          <button
+            mat-icon-button
+            [matMenuTriggerFor]="account"
+            [attr.aria-label]="'account.menu' | t"
           >
-          <button mat-icon-button [matMenuTriggerFor]="account" aria-label="Account menu">
             <mat-icon>account_circle</mat-icon>
           </button>
           <mat-menu #account="matMenu" xPosition="before">
             <div class="portal-menu-name" mat-menu-item disabled>
               {{ auth.currentUser()?.displayName }}
             </div>
-            <a mat-menu-item routerLink="/my/profile"><mat-icon>person</mat-icon>My profile</a>
-            <button mat-menu-item (click)="logout()"><mat-icon>logout</mat-icon>Sign out</button>
+            <a mat-menu-item routerLink="/my/profile"
+              ><mat-icon>person</mat-icon>{{ 'portal.myProfile' | t }}</a
+            >
+            <button mat-menu-item (click)="logout()">
+              <mat-icon>logout</mat-icon>{{ 'account.signOut' | t }}
+            </button>
           </mat-menu>
         } @else if (!auth.isAuthenticated()) {
-          <a mat-button routerLink="/login" [queryParams]="{ returnUrl: router.url }">Sign in</a>
+          <a mat-button routerLink="/login" [queryParams]="{ returnUrl: router.url }">{{
+            'auth.signIn' | t
+          }}</a>
         } @else {
-          <a mat-button routerLink="/">Back office</a>
+          <a mat-button routerLink="/">{{ 'portal.backOffice' | t }}</a>
         }
       </nav>
+      <app-language-picker />
     </mat-toolbar>
     <main class="portal-main">
       <router-outlet />
@@ -63,10 +80,10 @@ import { PortalApi } from './portal-api';
     }
     .portal-bar {
       position: sticky;
-      top: 0;
+      inset-block-start: 0;
       z-index: 3;
       background: var(--mat-sys-surface);
-      border-bottom: 1px solid var(--mat-sys-outline-variant);
+      border-block-end: 1px solid var(--mat-sys-outline-variant);
       gap: 4px;
     }
     .portal-brand {
@@ -98,15 +115,15 @@ import { PortalApi } from './portal-api';
     }
     .portal-main {
       max-width: 820px;
-      margin: 0 auto;
+      margin-inline: auto;
       padding: 16px 16px 48px;
     }
     @media (max-width: 599px) {
       .portal-bar {
-        padding: 0 8px;
+        padding-inline: 8px;
       }
       .portal-nav a[mat-button] {
-        padding: 0 8px;
+        padding-inline: 8px;
         min-width: 0;
       }
     }

@@ -8,16 +8,16 @@
   >
     <div class="shell__brand">
       <mat-icon class="shell__logo" aria-hidden="true">spa</mat-icon>
-      <span>Beauty Salon</span>
+      <span>{{ 'app.name' | t }}</span>
     </div>
 
-    <mat-nav-list aria-label="Main navigation">
+    <mat-nav-list [attr.aria-label]="'nav.main' | t">
       @for (item of nav(); track item.link) {
         @if (item.comingSoon) {
           <a mat-list-item disabled [attr.aria-disabled]="true">
             <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-            <span matListItemTitle>{{ item.label }}</span>
-            <span matListItemMeta class="shell__soon">soon</span>
+            <span matListItemTitle>{{ item.label | t }}</span>
+            <span matListItemMeta class="shell__soon">{{ 'nav.soon' | t }}</span>
           </a>
         } @else {
           <a
@@ -30,7 +30,7 @@
             (click)="closeOnMobile()"
           >
             <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-            <span matListItemTitle>{{ item.label }}</span>
+            <span matListItemTitle>{{ item.label | t }}</span>
           </a>
         }
       }
@@ -44,7 +44,7 @@
           (click)="closeOnMobile()"
         >
           <mat-icon matListItemIcon>{{ settingsNav.icon }}</mat-icon>
-          <span matListItemTitle>{{ settingsNav.label }}</span>
+          <span matListItemTitle>{{ settingsNav.label | t }}</span>
         </a>
       }
     </mat-nav-list>
@@ -53,19 +53,20 @@
   <mat-sidenav-content class="shell__content">
     <mat-toolbar class="shell__toolbar">
       @if (!isDesktop()) {
-        <button mat-icon-button (click)="sidenav.toggle()" aria-label="Open navigation">
+        <button mat-icon-button (click)="sidenav.toggle()" [attr.aria-label]="'nav.open' | t">
           <mat-icon>menu</mat-icon>
         </button>
-        <span class="shell__toolbar-title">Beauty Salon</span>
+        <span class="shell__toolbar-title">{{ 'app.name' | t }}</span>
       }
       <span class="spacer"></span>
+      <app-language-picker />
       <button mat-button [matMenuTriggerFor]="userMenu" class="shell__user">
         <!-- Name from the content (WCAG 2.5.3): what you see is what you say to voice control. -->
         <span class="shell__avatar" aria-hidden="true">{{ initials() }}</span>
         @if (isDesktop()) {
           <span>{{ user()?.displayName }}</span>
         }
-        <span class="visually-hidden">account menu</span>
+        <span class="visually-hidden">{{ 'account.menu' | t }}</span>
       </button>
       <mat-menu #userMenu="matMenu" xPosition="before">
         <div class="shell__menu-header" mat-menu-item disabled>
@@ -74,11 +75,11 @@
         </div>
         <button mat-menu-item (click)="changePassword()">
           <mat-icon>key</mat-icon>
-          <span>Change password</span>
+          <span>{{ 'account.changePassword' | t }}</span>
         </button>
         <button mat-menu-item (click)="logout()">
           <mat-icon>logout</mat-icon>
-          <span>Sign out</span>
+          <span>{{ 'account.signOut' | t }}</span>
         </button>
       </mat-menu>
     </mat-toolbar>

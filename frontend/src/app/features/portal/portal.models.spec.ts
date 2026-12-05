@@ -33,8 +33,8 @@ describe('portal helpers', () => {
   });
 
   it('groups times by part of day', () => {
-    expect(partOfDay('09:30:00')).toBe('Morning');
-    expect(partOfDay('13:00:00')).toBe('Afternoon');
-    expect(partOfDay('18:00:00')).toBe('Evening');
+    expect(partOfDay('09:30:00')).toBe('morning');
+    expect(partOfDay('13:00:00')).toBe('afternoon');
+    expect(partOfDay('18:00:00')).toBe('evening');
   });
 });

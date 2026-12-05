@@ -18,11 +18,11 @@ export function niceTicks(max: number, count = 4): number[] {
 }
 
 /** Axis label: in full under 10,000, compact above (10K, 1.5M). One style per axis, decided by the top tick. */
-export function axisLabel(value: number, top: number): string {
+export function axisLabel(value: number, top: number, locale = 'en-US'): string {
   if (top < 10_000) {
-    return value.toLocaleString('en-US');
+    return value.toLocaleString(locale);
   }
-  return new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(
+  return new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(
     value,
   );
 }

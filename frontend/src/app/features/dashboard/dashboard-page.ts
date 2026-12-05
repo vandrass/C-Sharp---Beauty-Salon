@@ -1,5 +1,12 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  LOCALE_ID,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
@@ -33,8 +40,8 @@ import { Dashboard, changeVsLastMonth, greeting } from './dashboard.models';
 })
 export class DashboardPage {
   private readonly auth = inject(AuthService);
-  private readonly currencyPipe = new CurrencyPipe('en-US');
-  private readonly datePipe = new DatePipe('en-US');
+  private readonly currencyPipe = new CurrencyPipe(inject(LOCALE_ID));
+  private readonly datePipe = new DatePipe(inject(LOCALE_ID));
 
   readonly user = this.auth.currentUser;
   readonly hasMyDay = this.auth.hasMyDay;

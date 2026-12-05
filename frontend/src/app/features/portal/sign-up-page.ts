@@ -1,3 +1,4 @@
+import { MissingPartsPipe } from '../auth/missing-parts.pipe';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -10,12 +11,15 @@ import { MatInputModule } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { errorMessage } from '../../core/http/problem';
+import { TranslatePipe, translate } from '../../core/i18n/i18n';
 import { PASSWORD_MIN_LENGTH, passwordValidators } from '../auth/password-rules';
 
 /** Client portal sign-up (E8-2). The answer never says whether the email already has an account (ADR 0011). */
 @Component({
   selector: 'app-sign-up-page',
   imports: [
+    TranslatePipe,
+    MissingPartsPipe,
     ReactiveFormsModule,
     RouterLink,
     MatCardModule,
@@ -30,33 +34,36 @@ import { PASSWORD_MIN_LENGTH, passwordValidators } from '../auth/password-rules'
       <mat-card appearance="outlined" class="login__card">
         <mat-card-header>
           <mat-icon mat-card-avatar class="login__logo" aria-hidden="true">spa</mat-icon>
-          <mat-card-title>Create your account</mat-card-title>
-          <mat-card-subtitle>Book online and see your appointments</mat-card-subtitle>
+          <mat-card-title>{{ 'portal.signUp.title' | t }}</mat-card-title>
+          <mat-card-subtitle>{{ 'portal.signUp.subtitle' | t }}</mat-card-subtitle>
         </mat-card-header>
         @if (sent()) {
           <mat-card-content class="login__fields">
             <p role="status">
               <mat-icon inline>mark_email_unread</mat-icon>
-              Almost done! We sent a link to <strong>{{ form.controls.email.value }}</strong>. Open
-              it to confirm your email and sign in. It works for 3 days.
+              {{ 'portal.signUp.sent' | t: { email: form.controls.email.value } }}
             </p>
           </mat-card-content>
-          <mat-card-actions><a mat-button routerLink="/book">Back to booking</a></mat-card-actions>
+          <mat-card-actions
+            ><a mat-button routerLink="/book">{{
+              'portal.signUp.backToBooking' | t
+            }}</a></mat-card-actions
+          >
         } @else {
           <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
             <mat-card-content class="login__fields">
               <div class="name-row">
                 <mat-form-field appearance="outline">
-                  <mat-label>First name</mat-label>
+                  <mat-label>{{ 'common.firstName' | t }}</mat-label>
                   <input matInput formControlName="firstName" autocomplete="given-name" required />
                 </mat-form-field>
                 <mat-form-field appearance="outline">
-                  <mat-label>Last name</mat-label>
+                  <mat-label>{{ 'common.lastName' | t }}</mat-label>
                   <input matInput formControlName="lastName" autocomplete="family-name" required />
                 </mat-form-field>
               </div>
               <mat-form-field appearance="outline">
-                <mat-label>Email</mat-label>
+                <mat-label>{{ 'common.email' | t }}</mat-label>
                 <input
                   matInput
                   type="email"
@@ -65,16 +72,16 @@ import { PASSWORD_MIN_LENGTH, passwordValidators } from '../auth/password-rules'
                   required
                 />
                 @if (form.controls.email.invalid) {
-                  <mat-error>Enter a valid email</mat-error>
+                  <mat-error>{{ 'auth.emailInvalid' | t }}</mat-error>
                 }
               </mat-form-field>
               <mat-form-field appearance="outline">
-                <mat-label>Phone (optional)</mat-label>
+                <mat-label>{{ 'portal.signUp.phoneOptional' | t }}</mat-label>
                 <input matInput type="tel" formControlName="phone" autocomplete="tel" />
-                <mat-hint>So the salon can reach you about your appointment</mat-hint>
+                <mat-hint>{{ 'portal.signUp.phoneHint' | t }}</mat-hint>
               </mat-form-field>
               <mat-form-field appearance="outline">
-                <mat-label>Password</mat-label>
+                <mat-label>{{ 'common.password' | t }}</mat-label>
                 <input
                   matInput
                   type="password"
@@ -86,21 +93,23 @@ import { PASSWORD_MIN_LENGTH, passwordValidators } from '../auth/password-rules'
                   form.controls.password.hasError('minlength') ||
                   form.controls.password.hasError('required')
                 ) {
-                  <mat-error>At least {{ minLength }} characters</mat-error>
+                  <mat-error>{{ 'password.tooShort' | t: { min: minLength } }}</mat-error>
                 } @else if (form.controls.password.getError('strength'); as s) {
-                  <mat-error>Add {{ s.missing.join(', ') }}</mat-error>
+                  <mat-error>{{ s.missing | missingParts }}</mat-error>
                 }
               </mat-form-field>
               <mat-checkbox formControlName="marketingConsent">
-                Send me news and offers by email (you can change this any time)
+                {{ 'portal.signUp.marketing' | t }}
               </mat-checkbox>
               @if (error(); as message) {
                 <p class="login__error" role="alert">{{ message }}</p>
               }
             </mat-card-content>
             <mat-card-actions class="actions-row">
-              <a mat-button routerLink="/login">I have an account</a>
-              <button mat-flat-button type="submit" [disabled]="busy()">Create account</button>
+              <a mat-button routerLink="/login">{{ 'portal.signUp.haveAccount' | t }}</a>
+              <button mat-flat-button type="submit" [disabled]="busy()">
+                {{ 'portal.signUp.create' | t }}
+              </button>
             </mat-card-actions>
           </form>
         }
@@ -150,7 +159,7 @@ export class SignUpPage {
       );
       this.sent.set(true);
     } catch (e) {
-      this.error.set(errorMessage(e, 'Could not create the account.'));
+      this.error.set(errorMessage(e, translate('portal.signUp.failed')));
     } finally {
       this.busy.set(false);
     }

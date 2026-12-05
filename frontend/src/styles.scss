@@ -146,13 +146,13 @@ table.table {
 
 .num,
 table.table .num {
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
 }
 
 .actions {
   width: 56px;
-  text-align: right;
+  text-align: end;
 }
 
 .name {
@@ -342,4 +342,9 @@ a.stat-tile:focus-visible {
 .mat-mdc-menu-item.menu-danger,
 .mat-mdc-menu-item.menu-danger .mat-icon {
   color: var(--mat-sys-error);
+}
+
+/* Icons that point along the reading direction (back, next, chevrons) mirror in right-to-left languages (ADR 0013). */
+[dir='rtl'] .dir-icon {
+  transform: scaleX(-1);
 }

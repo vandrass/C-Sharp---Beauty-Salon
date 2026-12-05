@@ -1,28 +1,29 @@
 <div class="login">
+  <app-language-picker class="login__lang" />
   <mat-card class="login__card" appearance="outlined">
     @if (submitting()) {
       <mat-progress-bar mode="indeterminate" />
     }
     <mat-card-header>
       <mat-icon mat-card-avatar class="login__logo" aria-hidden="true">spa</mat-icon>
-      <mat-card-title>Beauty Salon</mat-card-title>
-      <mat-card-subtitle>Sign in to book or to the back office</mat-card-subtitle>
+      <mat-card-title>{{ 'app.name' | t }}</mat-card-title>
+      <mat-card-subtitle>{{ 'auth.signInSubtitle' | t }}</mat-card-subtitle>
     </mat-card-header>
 
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <mat-card-content class="login__fields">
         <mat-form-field appearance="outline">
-          <mat-label>Email</mat-label>
+          <mat-label>{{ 'common.email' | t }}</mat-label>
           <input matInput type="email" formControlName="email" autocomplete="username" required />
           @if (form.controls.email.hasError('required')) {
-            <mat-error>Email is required</mat-error>
+            <mat-error>{{ 'auth.emailRequired' | t }}</mat-error>
           } @else if (form.controls.email.hasError('email')) {
-            <mat-error>Enter a valid email</mat-error>
+            <mat-error>{{ 'auth.emailInvalid' | t }}</mat-error>
           }
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Password</mat-label>
+          <mat-label>{{ 'common.password' | t }}</mat-label>
           <input
             matInput
             [type]="hidePassword() ? 'password' : 'text'"
@@ -35,27 +36,29 @@
             matSuffix
             type="button"
             (click)="hidePassword.set(!hidePassword())"
-            [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'"
+            [attr.aria-label]="(hidePassword() ? 'auth.showPassword' : 'auth.hidePassword') | t"
           >
             <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
           </button>
           @if (form.controls.password.hasError('required')) {
-            <mat-error>Password is required</mat-error>
+            <mat-error>{{ 'auth.passwordRequired' | t }}</mat-error>
           }
         </mat-form-field>
 
-        <a mat-button routerLink="/forgot-password" class="login__forgot">Forgot password?</a>
-        <mat-checkbox formControlName="rememberMe">Keep me signed in</mat-checkbox>
+        <a mat-button routerLink="/forgot-password" class="login__forgot">{{
+          'auth.forgotPassword' | t
+        }}</a>
+        <mat-checkbox formControlName="rememberMe">{{ 'auth.keepSignedIn' | t }}</mat-checkbox>
 
         @if (error(); as message) {
           <p class="login__error" role="alert">{{ message }}</p>
         }
         @if (unconfirmed()) {
           @if (resent()) {
-            <p class="muted" role="status">We sent a new link. Check your inbox.</p>
+            <p class="muted" role="status">{{ 'auth.resent' | t }}</p>
           } @else {
             <button mat-stroked-button type="button" (click)="resendConfirmation()">
-              <mat-icon>forward_to_inbox</mat-icon> Send the link again
+              <mat-icon>forward_to_inbox</mat-icon> {{ 'auth.resendLink' | t }}
             </button>
           }
         }
@@ -63,13 +66,13 @@
 
       <mat-card-actions>
         <button mat-flat-button type="submit" class="login__submit" [disabled]="submitting()">
-          Sign in
+          {{ 'auth.signIn' | t }}
         </button>
       </mat-card-actions>
     </form>
     <p class="login__portal">
-      New here? <a routerLink="/sign-up">Create an account</a> ·
-      <a routerLink="/book">Book online</a>
+      {{ 'auth.newHere' | t }} <a routerLink="/sign-up">{{ 'auth.createAccount' | t }}</a> ·
+      <a routerLink="/book">{{ 'auth.bookOnline' | t }}</a>
     </p>
   </mat-card>
 </div>
