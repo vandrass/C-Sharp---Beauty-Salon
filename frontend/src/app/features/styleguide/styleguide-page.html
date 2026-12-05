@@ -1,0 +1,120 @@
+<header class="page-header">
+  <div>
+    <h1>Style guide</h1>
+    <p class="muted">
+      Soft &amp; elegant: plum on warm cream, Playfair Display headings, Inter text (ADR 0012).
+    </p>
+  </div>
+</header>
+
+<section class="sg" aria-labelledby="sg-colours">
+  <h2 id="sg-colours">Colour roles</h2>
+  <p class="muted">
+    Use roles, never hex values: they switch for dark mode and high contrast automatically.
+  </p>
+  <div class="swatches">
+    @for (c of colours; track c[0]) {
+      <div
+        class="swatch"
+        [style.background]="'var(--mat-sys-' + c[0] + ')'"
+        [style.color]="'var(--mat-sys-' + c[1] + ')'"
+      >
+        <strong>{{ c[0] }}</strong>
+        <span>{{ c[2] }}</span>
+      </div>
+    }
+  </div>
+</section>
+
+<section class="sg" aria-labelledby="sg-type">
+  <h2 id="sg-type">Typography</h2>
+  @for (t of type; track t[0]) {
+    <div class="type-row">
+      <span
+        class="type-row__sample"
+        [style.font]="'var(--mat-sys-' + t[0] + ')'"
+        [class.serif]="t[0].startsWith('display') || t[0].startsWith('headline')"
+      >
+        Beauty Salon · Салон красоты · סלון יופי
+      </span>
+      <span class="muted">{{ t[1] }}</span>
+    </div>
+  }
+</section>
+
+<section class="sg" aria-labelledby="sg-space">
+  <h2 id="sg-space">Spacing and shape</h2>
+  <div class="tokens">
+    @for (n of spaces; track n) {
+      <div class="token">
+        <span class="token__bar" [style.width]="'var(--salon-space-' + n + ')'"></span>
+        <code>--salon-space-{{ n }}</code>
+      </div>
+    }
+  </div>
+  <div class="radii">
+    @for (r of radii; track r) {
+      <div class="radius" [style.border-radius]="'var(--salon-radius-' + r + ')'">
+        <code>--salon-radius-{{ r }}</code>
+      </div>
+    }
+    <div class="radius radius--shadow"><code>--salon-shadow-soft</code></div>
+  </div>
+</section>
+
+<section class="sg" aria-labelledby="sg-components">
+  <h2 id="sg-components">Components</h2>
+  <div class="row">
+    <button mat-flat-button>Primary</button>
+    <button mat-stroked-button>Secondary</button>
+    <button mat-button>Text</button>
+    <button mat-flat-button disabled>Disabled</button>
+    <button mat-icon-button aria-label="Example icon button"><mat-icon>favorite</mat-icon></button>
+  </div>
+  <div class="row">
+    <span class="pill pill--paid">Paid</span>
+    <span class="pill pill--partial">Partly paid</span>
+    <span class="pill pill--open">Unpaid</span>
+    <span class="pill pill--legacy">Legacy</span>
+    <span class="pill pill--void">Void</span>
+    <mat-chip-set aria-label="Example chips">
+      <mat-chip>Manicure</mat-chip>
+      <mat-chip highlighted>Selected</mat-chip>
+    </mat-chip-set>
+  </div>
+  <div class="row row--fields">
+    <mat-form-field appearance="outline">
+      <mat-label>Text field</mat-label>
+      <input matInput placeholder="Type here" />
+      <mat-hint>Hint text</mat-hint>
+    </mat-form-field>
+    <mat-checkbox>Checkbox</mat-checkbox>
+    <mat-slide-toggle>Toggle</mat-slide-toggle>
+  </div>
+  <section class="stat-tiles" aria-label="Example stat tiles">
+    <div class="stat-tile">
+      <span class="stat-tile__label">Revenue today</span>
+      <span class="stat-tile__value">₪1,240.00</span>
+      <span class="stat-tile__hint">+12% vs same days last month</span>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-tile__label">Appointments</span>
+      <span class="stat-tile__value">18</span>
+      <span class="stat-tile__hint">3 to go</span>
+    </div>
+  </section>
+  <mat-card appearance="outlined" class="sg-card">
+    <mat-card-header>
+      <mat-card-title>Card title</mat-card-title>
+      <mat-card-subtitle>Outlined card for panels</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content
+      >Use outlined cards in the back office, raised (soft shadow) cards in the client
+      portal.</mat-card-content
+    >
+  </mat-card>
+  <div class="state">
+    <mat-icon>event_available</mat-icon
+    ><span>Empty state: icon, one sentence, and the next action.</span>
+  </div>
+</section>

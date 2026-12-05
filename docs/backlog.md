@@ -155,13 +155,15 @@ no-double-booking constraints.
 
 ## Epic E9: Design refresh (Sprint 9)
 
-- **E9-1** Design system: brand colours, typography, spacing, components documented in Storybook. *(5)*
-- **E9-2** Client portal visual design (mobile first): landing page, service cards, booking flow, account pages. *(8)*
-- **E9-3** Back-office polish: dashboard with real figures, calendar density options, empty states and illustrations. *(5)*
-- **E9-4** Accessibility pass (WCAG 2.2 AA): contrast, focus order, screen-reader labels; dark mode review. *(3)*
+- **E9-1** Design system: brand colours, typography, spacing, components documented in a living style guide (`/styleguide`, ADR 0012; replaces Storybook). *(5)* ✅
+- **E9-2** Client portal visual design (mobile first): landing page, service cards, booking flow, account pages. *(8)* ✅
+- **E9-3** Back-office polish: dashboard with real figures, calendar density options, empty states and illustrations. *(5)* ✅ (illustrations → Later)
+- **E9-4** Accessibility pass (WCAG 2.2 AA): contrast, focus order, screen-reader labels; dark mode review. *(3)* ✅ (axe-core in CI)
 - **E9-5** Hebrew/Russian UI with right-to-left layout (moved here from "Later"). *(8)*
 
 ## Later (post-1.0)
+
+- Illustrations for empty states (needs a designer or a licensed illustration set)
 
 - SMS appointment reminders (email reminders done in Sprint 8; SMS needs a paid provider)
 - PWA install for a front-desk tablet
@@ -172,5 +174,5 @@ no-double-booking constraints.
 - Generate the Angular API client from the OpenAPI document (instead of hand-written services); before Sprint 8
 - Drag-and-drop rescheduling in the calendar
 - OpenTelemetry tracing + free Grafana Cloud / Sentry error tracking
-- Self-host fonts (no Google Fonts requests) for privacy
 - Audit log (who changed what)
+- Content-Security-Policy header (possible now that fonts and icons are self-hosted, ADR 0012)

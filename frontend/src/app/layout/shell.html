@@ -59,16 +59,13 @@
         <span class="shell__toolbar-title">Beauty Salon</span>
       }
       <span class="spacer"></span>
-      <button
-        mat-button
-        [matMenuTriggerFor]="userMenu"
-        class="shell__user"
-        aria-label="Account menu"
-      >
+      <button mat-button [matMenuTriggerFor]="userMenu" class="shell__user">
+        <!-- Name from the content (WCAG 2.5.3): what you see is what you say to voice control. -->
         <span class="shell__avatar" aria-hidden="true">{{ initials() }}</span>
         @if (isDesktop()) {
           <span>{{ user()?.displayName }}</span>
         }
+        <span class="visually-hidden">account menu</span>
       </button>
       <mat-menu #userMenu="matMenu" xPosition="before">
         <div class="shell__menu-header" mat-menu-item disabled>

@@ -40,7 +40,9 @@
 }
 
 .shell__toolbar-title {
-  font: var(--mat-sys-title-medium);
+  font: var(--mat-sys-title-large);
+  font-family: var(--salon-font-display);
+  color: var(--mat-sys-primary);
 }
 
 .shell__user {

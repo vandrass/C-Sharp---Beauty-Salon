@@ -76,7 +76,8 @@ import { PortalApi } from './portal-api';
       gap: 8px;
       color: var(--mat-sys-primary);
       text-decoration: none;
-      font: var(--mat-sys-title-medium);
+      font: var(--mat-sys-title-large);
+      font-family: var(--salon-font-display);
       min-width: 0;
       span {
         overflow: hidden;
@@ -96,7 +97,7 @@ import { PortalApi } from './portal-api';
       background: var(--mat-sys-secondary-container);
     }
     .portal-main {
-      max-width: 760px;
+      max-width: 820px;
       margin: 0 auto;
       padding: 16px 16px 48px;
     }

@@ -103,7 +103,7 @@ const ROLE_HELP: Record<StaffRole, string> = {
       margin: 8px 0 16px;
     }
     .ok {
-      color: #2e7d32;
+      color: var(--salon-success);
     }
     .pending {
       color: var(--mat-sys-tertiary);

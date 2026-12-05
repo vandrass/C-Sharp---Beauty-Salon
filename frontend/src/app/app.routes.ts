@@ -100,6 +100,12 @@ export const routes: Routes = [
           import('./features/settings/settings-page').then((m) => m.SettingsPage),
       },
       {
+        path: 'styleguide',
+        title: 'Style guide · Beauty Salon',
+        loadComponent: () =>
+          import('./features/styleguide/styleguide-page').then((m) => m.StyleguidePage),
+      },
+      {
         path: 'services',
         title: 'Services · Beauty Salon',
         loadComponent: () =>

@@ -6,16 +6,23 @@
 }
 
 @if (salon$ | async; as s) {
-  <header class="book-hero">
-    <h1>Book at {{ s.name }}</h1>
-    <p class="muted">
+  <header class="hero">
+    <p class="hero__eyebrow">Book online</p>
+    <h1 class="hero__title">{{ s.name }}</h1>
+    <p class="hero__lead">Choose a treatment and a time that suits you. It takes a minute.</p>
+    <ul class="hero__facts" role="list">
       @if (s.address) {
-        {{ s.address }} ·
+        <li><mat-icon aria-hidden="true">location_on</mat-icon>{{ s.address }}</li>
       }
       @if (s.phone) {
-        <a [href]="'tel:' + s.phone">{{ s.phone }}</a>
+        <li>
+          <mat-icon aria-hidden="true">call</mat-icon><a [href]="'tel:' + s.phone">{{ s.phone }}</a>
+        </li>
       }
-    </p>
+      @if (s.booking.requiresApproval) {
+        <li><mat-icon aria-hidden="true">verified</mat-icon>The salon confirms each booking</li>
+      }
+    </ul>
     @if (s.openingHours.length) {
       <details class="hours">
         <summary>Opening hours</summary>

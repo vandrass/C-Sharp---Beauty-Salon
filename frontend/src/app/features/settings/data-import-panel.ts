@@ -157,7 +157,7 @@ const TABLE_LABELS: Record<string, string> = {
       font: var(--mat-sys-title-small);
     }
     .import__status--ok {
-      color: color-mix(in srgb, #2e7d32 80%, var(--mat-sys-on-surface));
+      color: var(--salon-success);
     }
     .import-table {
       width: 100%;

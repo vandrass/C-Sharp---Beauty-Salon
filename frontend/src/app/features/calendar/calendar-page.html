@@ -30,6 +30,22 @@
         <input type="date" [value]="selectedDate()" (change)="goTo($any($event.target).value)" />
       </label>
     </div>
+    <mat-button-toggle-group
+      class="density"
+      [value]="density()"
+      (change)="setDensity($event.value)"
+      aria-label="Calendar density"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="comfortable" matTooltip="Comfortable"
+        ><mat-icon aria-hidden="true">density_medium</mat-icon
+        ><span class="visually-hidden">Comfortable</span></mat-button-toggle
+      >
+      <mat-button-toggle value="compact" matTooltip="Compact"
+        ><mat-icon aria-hidden="true">density_small</mat-icon
+        ><span class="visually-hidden">Compact</span></mat-button-toggle
+      >
+    </mat-button-toggle-group>
     @if (canManage()) {
       <button mat-flat-button (click)="book()"><mat-icon>add</mat-icon> New appointment</button>
     }
@@ -86,10 +102,12 @@
         }
       </div>
 
-      <div class="calendar__body" [style.height.px]="height()" [style.--hour-px]="60 * ppm">
+      <div class="calendar__body" [style.height.px]="height()" [style.--hour-px]="60 * ppm()">
         <div class="gutter">
           @for (h of hours(); track h) {
-            <span class="hour" [style.top.px]="(h - range().start) * ppm">{{ hourLabel(h) }}</span>
+            <span class="hour" [style.top.px]="(h - range().start) * ppm()">{{
+              hourLabel(h)
+            }}</span>
           }
         </div>
 
@@ -100,6 +118,7 @@
             (click)="onColumnClick($event, col.staff)"
             (keydown.enter)="book({ date: selectedDate(), staffMemberId: col.staff.id })"
             [attr.tabindex]="canManage() ? 0 : -1"
+            role="group"
             [attr.aria-label]="col.staff.fullName + ' schedule. Press Enter to book.'"
           >
             @for (w of col.working; track $index) {

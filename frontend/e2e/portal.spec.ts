@@ -5,7 +5,7 @@ test('a visitor picks a service, a day and a time, and is asked to sign in to bo
   page,
 }) => {
   await page.goto('/book');
-  await expect(page.getByRole('heading', { name: /^Book at/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
   await page.getByRole('button', { name: /Classic manicure/ }).click();
   await expect(page.getByRole('button', { name: 'Change service' })).toBeVisible();

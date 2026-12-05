@@ -39,8 +39,8 @@
 }
 
 .live--on .live__dot {
-  background: #2e7d32;
-  box-shadow: 0 0 0 3px color-mix(in srgb, #2e7d32 25%, transparent);
+  background: var(--salon-success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--salon-success) 25%, transparent);
 }
 
 .staff-picker {
@@ -293,4 +293,9 @@ $gutter: 56px;
     border-radius: 50%;
     background: var(--mat-sys-error);
   }
+}
+
+// Same height as the buttons beside it.
+.density {
+  --mat-button-toggle-height: 40px;
 }
