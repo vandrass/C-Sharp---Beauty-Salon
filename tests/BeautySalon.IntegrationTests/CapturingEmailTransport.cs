@@ -39,6 +39,8 @@ public sealed class CapturingEmailTransport : IEmailTransport
         throw new TimeoutException($"No email to {to} within {timeoutSeconds}s.");
     }
 
+    public IReadOnlyCollection<MimeMessage> Sent => [.. _sent];
+
     public bool AnySentTo(string to) => _sent.Any(m => m.To.Mailboxes.Any(a => a.Address.Equals(to, StringComparison.OrdinalIgnoreCase)));
 
     /// <summary>Extracts the token query parameter from the first link in the email's text body.</summary>

@@ -41,7 +41,11 @@ guarantee (ADR 0006) must keep holding with customers booking at the same time a
 
 ## Consequences
 - The back office must show requests and let the front desk act on them (Sprint 8b UI).
-- Customers see only first names and their own data. Their profile, consent and data download/delete come with
-  E8-8, and reminder emails with E8-7.
+- Customers see only first names and their own data.
+- **Reminders (E8-7):** a background job queues one "see you tomorrow" email per confirmed appointment that was booked
+  at least a day ahead, marked by `appointments.reminder_sent_at`. It is turned off with `Reminders__Enabled=false`.
+- **Profile (E8-8):** customers edit their details and consent, and download their data (the same JSON the owner
+  gets). They can delete their account: confirmed with the password, upcoming visits are cancelled, the record is
+  anonymized (ADR 0009), and the login is deleted.
 - Cancelling online after the window closes is refused. The customer is told to call the salon, and the front desk
   can still cancel.

@@ -82,6 +82,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Email:Mode", "Smtp"); // replaced below; must not be Disabled
         builder.UseSetting("Email:PollInterval", "00:00:00.200");
         builder.UseSetting("App:PublicUrl", "https://salon.test");
+        builder.UseSetting("Reminders:Enabled", "false"); // tests run reminders directly, at a chosen time
         builder.ConfigureTestServices(services => services.AddSingleton<IEmailTransport>(Emails));
     }
 

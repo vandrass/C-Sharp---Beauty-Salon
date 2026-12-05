@@ -7,7 +7,7 @@ Roles: **Owner**, **Manager**, **Receptionist**, **Staff** (stylist / technician
 
 ---
 
-## Release plan (updated after Sprint 7)
+## Release plan (updated after Sprint 8)
 
 | Sprint | Goal |
 |---|---|
@@ -72,6 +72,12 @@ set up), import of the real old database.
 
 ---
 
+## Sprint 8: Client portal ✅ done (see [sprint notes](sprints/sprint-8.md))
+
+Done: E8-1 … E8-8. Moved: changing the sign-in email (via the salon for now), SMS reminders → Later.
+
+---
+
 ## Epic E1: Identity and settings
 
 - **E1-1** As an owner, I want to invite staff members by email with a role, so they get their own accounts. *(5)* ✅
@@ -130,22 +136,22 @@ Importer: `src/BeautySalon.LegacyImport` ([ADR 0010](adr/0010-legacy-import.md),
 - **E7-2** As an owner, I want old receipts imported and marked as "legacy" with their original totals. *(5)* ✅
 - **E7-3** As an owner, I want a reconciliation report (counts and totals, old vs new) before go-live. *(3)* ✅
 
-## Epic E8: Client portal (Sprint 8)
+## Epic E8: Client portal (Sprint 8) ✅
 
 Prerequisite done in Sprint 6: back-office endpoints require a staff role (`backoffice` policy). Customer
 accounts get their own `Customer` role and policies. Booking reuses the availability engine and the
 no-double-booking constraints.
 
-- **E8-1** As a visitor, I want to see the salon's services, prices and opening hours without logging in. *(3)*
-- **E8-2** As a customer, I want to sign up with email and password and confirm my email. *(5)*
+- **E8-1** As a visitor, I want to see the salon's services, prices and opening hours without logging in. *(3)* ✅
+- **E8-2** As a customer, I want to sign up with email and password and confirm my email. *(5)* ✅
   - My account is linked to my customer record (matched by verified email or phone, or a new record is created).
-- **E8-3** As a customer, I want to log in, log out and reset a forgotten password. *(3)*
-- **E8-4** As a customer, I want to book a service: pick a service, a staff member or "anyone", a day and a free time. *(8)*
+- **E8-3** As a customer, I want to log in, log out and reset a forgotten password. *(3)* ✅
+- **E8-4** As a customer, I want to book a service: pick a service, a staff member or "anyone", a day and a free time. *(8)* ✅
   - Same rules as the front desk (working hours, time off, no double-booking). Booking confirmation by email.
-- **E8-5** As a customer, I want to see my upcoming and past appointments and cancel up to N hours before. *(5)*
-- **E8-6** As an owner, I want to set booking rules: how far ahead, minimum notice, cancellation window, auto-confirm or approve. *(3)*
-- **E8-7** As a customer, I want reminder emails the day before my appointment. *(3)*
-- **E8-8** As a customer, I want to edit my profile and marketing consent, and download or delete my data. *(3)*
+- **E8-5** As a customer, I want to see my upcoming and past appointments and cancel up to N hours before. *(5)* ✅
+- **E8-6** As an owner, I want to set booking rules: how far ahead, minimum notice, cancellation window, auto-confirm or approve. *(3)* ✅
+- **E8-7** As a customer, I want reminder emails the day before my appointment. *(3)* ✅
+- **E8-8** As a customer, I want to edit my profile and marketing consent, and download or delete my data. *(3)* ✅
 
 ## Epic E9: Design refresh (Sprint 9)
 
@@ -157,7 +163,7 @@ no-double-booking constraints.
 
 ## Later (post-1.0)
 
-- Email/SMS appointment reminders to reduce no-shows
+- SMS appointment reminders (email reminders done in Sprint 8; SMS needs a paid provider)
 - PWA install for a front-desk tablet
 - Multi-location support
 

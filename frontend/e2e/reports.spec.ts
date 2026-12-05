@@ -3,9 +3,9 @@ import { signIn } from './helpers';
 
 test('dashboard shows today and the owner sees money figures', async ({ page }) => {
   await signIn(page);
-  await expect(page.getByText('Appointments today')).toBeVisible();
-  await expect(page.getByText('Next up')).toBeVisible();
-  await expect(page.getByText('Revenue today')).toBeVisible();
+  await expect(page.getByText('Appointments today', { exact: true })).toBeVisible();
+  await expect(page.getByText('Next up', { exact: true })).toBeVisible();
+  await expect(page.getByText('Revenue today', { exact: true })).toBeVisible();
 });
 
 test('reports: change the period, switch to the table and export to Excel', async ({ page }) => {

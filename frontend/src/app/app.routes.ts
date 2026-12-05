@@ -125,6 +125,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/portal/my-appointments-page').then((m) => m.MyAppointmentsPage),
       },
+      {
+        path: 'my/profile',
+        canActivate: [customerGuard],
+        title: 'My profile · Beauty Salon',
+        loadComponent: () => import('./features/portal/profile-page').then((m) => m.ProfilePage),
+      },
       { path: 'my', pathMatch: 'full', redirectTo: 'my/appointments' },
     ],
   },

@@ -42,6 +42,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddAuthorization(Policies.Configure);
+builder.Services.Configure<ReminderOptions>(builder.Configuration.GetSection(ReminderOptions.SectionName));
+builder.Services.AddHostedService<AppointmentReminderService>();
 
 var loginPermitLimit = builder.Configuration.GetValue("RateLimiting:LoginPermitLimit", 10);
 builder.Services.AddRateLimiter(options =>
@@ -122,6 +124,7 @@ app.MapReportEndpoints();
 app.MapPublicEndpoints();
 app.MapPortalAccountEndpoints();
 app.MapPortalBookingEndpoints();
+app.MapPortalProfileEndpoints();
 app.MapHub<CalendarHub>(CalendarHub.Path);
 
 // Unknown API routes are 404s; everything else is an Angular route.
