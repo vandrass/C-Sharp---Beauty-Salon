@@ -57,3 +57,9 @@
     color: var(--mat-sys-primary);
   }
 }
+
+.login__lang {
+  position: fixed;
+  inset-block-start: var(--salon-space-2, 8px);
+  inset-inline-end: var(--salon-space-2, 8px);
+}

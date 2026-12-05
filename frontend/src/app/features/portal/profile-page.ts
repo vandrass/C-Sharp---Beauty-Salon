@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/http/problem';
+import { TranslatePipe, translate } from '../../core/i18n/i18n';
 
 interface MyProfile {
   firstName: string;
@@ -27,6 +28,7 @@ interface MyProfile {
 @Component({
   selector: 'app-profile-page',
   imports: [
+    TranslatePipe,
     FormsModule,
     ReactiveFormsModule,
     MatButtonModule,
@@ -72,7 +74,7 @@ export class ProfilePage {
       this.apply(await firstValueFrom(this.http.get<MyProfile>('/api/portal/profile')));
       this.loaded.set(true);
     } catch (e) {
-      this.error.set(errorMessage(e, 'Could not load your profile.'));
+      this.error.set(errorMessage(e, translate('portal.profile.couldNotLoad')));
     }
   }
 
@@ -107,9 +109,9 @@ export class ProfilePage {
       );
       this.apply(saved);
       await this.auth.restoreSession(); // the name in the menu
-      this.snackBar.open('Profile saved', undefined, { duration: 3000 });
+      this.snackBar.open(translate('portal.profile.saved'), undefined, { duration: 3000 });
     } catch (e) {
-      this.error.set(errorMessage(e, 'Could not save your profile.'));
+      this.error.set(errorMessage(e, translate('portal.profile.couldNotSave')));
     } finally {
       this.saving.set(false);
     }
@@ -122,10 +124,10 @@ export class ProfilePage {
         this.http.post('/api/portal/profile/delete', { password: this.deletePassword }),
       );
       this.auth.clearSession();
-      this.snackBar.open('Your account was deleted', undefined, { duration: 5000 });
+      this.snackBar.open(translate('portal.profile.deleted'), undefined, { duration: 5000 });
       await this.router.navigate(['/book']);
     } catch (e) {
-      this.deleteError.set(errorMessage(e, 'Could not delete the account.'));
+      this.deleteError.set(errorMessage(e, translate('portal.profile.couldNotDelete')));
     }
   }
 }

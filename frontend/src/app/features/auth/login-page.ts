@@ -1,3 +1,5 @@
+import { LanguagePicker } from '../../core/i18n/language-picker';
+import { I18n, TranslatePipe } from '../../core/i18n/i18n';
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -11,12 +13,14 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { SalonSettings } from '../../core/salon-settings';
 import { errorMessage, problemCode } from '../../core/http/problem';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-login-page',
   imports: [
+    TranslatePipe,
+    LanguagePicker,
     ReactiveFormsModule,
     RouterLink,
     MatCardModule,
@@ -36,6 +40,7 @@ export class LoginPage {
   private readonly router = inject(Router);
   private readonly salon = inject(SalonSettings);
   private readonly http = inject(HttpClient);
+  private readonly i18n = inject(I18n);
 
   /** Bound from the `?returnUrl=` query parameter. */
   readonly returnUrl = input<string>();
@@ -52,6 +57,15 @@ export class LoginPage {
   /** A client-portal account that hasn't confirmed its email yet: offer to send the link again. */
   readonly unconfirmed = signal(false);
   readonly resent = signal(false);
+
+  /** Wrong password and lock-out answers carry no code: map them by status. */
+  private signInError(e: unknown): string {
+    if (e instanceof HttpErrorResponse && !problemCode(e)) {
+      if (e.status === 401) return this.i18n.t('auth.invalidCredentials');
+      if (e.status === 423) return this.i18n.t('auth.lockedOut');
+    }
+    return errorMessage(e, this.i18n.t('auth.signInFailed'));
+  }
 
   async resendConfirmation(): Promise<void> {
     await firstValueFrom(
@@ -79,7 +93,7 @@ export class LoginPage {
       );
     } catch (e) {
       this.unconfirmed.set(problemCode(e) === 'account.email_not_confirmed');
-      this.error.set(errorMessage(e, 'Sign in failed.'));
+      this.error.set(this.signInError(e));
     } finally {
       this.submitting.set(false);
     }

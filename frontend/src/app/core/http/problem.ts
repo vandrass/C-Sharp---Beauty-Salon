@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { translate, translateError } from '../i18n/i18n';
 
 /** RFC 9457 problem details, as returned by the API. */
 export interface ProblemDetails {
@@ -12,15 +13,20 @@ export interface ProblemDetails {
 /** Turns any HTTP error into one human-readable sentence. */
 export function errorMessage(
   error: unknown,
-  fallback = 'Something went wrong. Please try again.',
+  fallback = translate('common.somethingWrong'),
 ): string {
   if (!(error instanceof HttpErrorResponse)) {
     return fallback;
   }
   if (error.status === 0) {
-    return 'Cannot reach the server. Check your connection.';
+    return translate('common.offline');
   }
   const problem = error.error as ProblemDetails | null;
+  // Business-rule errors carry a code: show them in the user's language when we have a translation.
+  const translated = translateError(problem?.code);
+  if (translated) {
+    return translated;
+  }
   if (problem?.errors) {
     const first = Object.values(problem.errors).flat()[0];
     if (first) {

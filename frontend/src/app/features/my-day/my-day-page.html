@@ -18,7 +18,7 @@
 
 <nav class="day-nav" aria-label="Choose day">
   <button mat-icon-button (click)="move(-1)" aria-label="Previous day">
-    <mat-icon>chevron_left</mat-icon>
+    <mat-icon class="dir-icon">chevron_left</mat-icon>
   </button>
   <div class="day-nav__label">
     <span class="day-nav__date">{{ asDate(date()) | date: 'EEEE, d MMM' }}</span>
@@ -27,7 +27,7 @@
     }
   </div>
   <button mat-icon-button (click)="move(1)" aria-label="Next day">
-    <mat-icon>chevron_right</mat-icon>
+    <mat-icon class="dir-icon">chevron_right</mat-icon>
   </button>
   @if (!isToday()) {
     <button mat-button (click)="move(0)">Today</button>

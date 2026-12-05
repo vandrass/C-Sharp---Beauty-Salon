@@ -1,3 +1,5 @@
+import { MissingPartsPipe } from './missing-parts.pipe';
+import { TranslatePipe } from '../../core/i18n/i18n';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
@@ -21,6 +23,8 @@ import { PASSWORD_MIN_LENGTH, passwordValidators, sameAs } from './password-rule
 @Component({
   selector: 'app-set-password-page',
   imports: [
+    TranslatePipe,
+    MissingPartsPipe,
     ReactiveFormsModule,
     RouterLink,
     MatCardModule,
@@ -37,29 +41,29 @@ import { PASSWORD_MIN_LENGTH, passwordValidators, sameAs } from './password-rule
             isInvite() ? 'waving_hand' : 'key'
           }}</mat-icon>
           <mat-card-title>{{
-            isInvite() ? 'Welcome to the team' : 'Choose a new password'
+            (isInvite() ? 'auth.welcomeTeam' : 'auth.chooseNewPassword') | t
           }}</mat-card-title>
           <mat-card-subtitle>{{ email() }}</mat-card-subtitle>
         </mat-card-header>
         @if (done()) {
           <mat-card-content class="login__fields">
-            <p role="status">Your password was changed. Sign in with the new one.</p>
+            <p role="status">{{ 'auth.passwordChangedSignIn' | t }}</p>
           </mat-card-content>
-          <mat-card-actions><a mat-flat-button routerLink="/login">Sign in</a></mat-card-actions>
+          <mat-card-actions
+            ><a mat-flat-button routerLink="/login">{{ 'auth.signIn' | t }}</a></mat-card-actions
+          >
         } @else if (!email() || !token()) {
           <mat-card-content class="login__fields">
-            <p class="login__error" role="alert">
-              This link is incomplete. Open it again from the email.
-            </p>
+            <p class="login__error" role="alert">{{ 'auth.linkIncomplete' | t }}</p>
           </mat-card-content>
         } @else {
           <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
             <mat-card-content class="login__fields">
               @if (isInvite()) {
-                <p>Set a password to activate your account.</p>
+                <p>{{ 'auth.setPasswordToActivate' | t }}</p>
               }
               <mat-form-field appearance="outline">
-                <mat-label>New password</mat-label>
+                <mat-label>{{ 'account.newPassword' | t }}</mat-label>
                 <input
                   matInput
                   type="password"
@@ -67,17 +71,15 @@ import { PASSWORD_MIN_LENGTH, passwordValidators, sameAs } from './password-rule
                   autocomplete="new-password"
                   required
                 />
-                <mat-hint
-                  >At least {{ minLength }} characters, upper and lower case and a digit</mat-hint
-                >
+                <mat-hint>{{ 'password.hint' | t: { min: minLength } }}</mat-hint>
                 @if (form.controls.password.hasError('minlength')) {
-                  <mat-error>At least {{ minLength }} characters</mat-error>
+                  <mat-error>{{ 'password.tooShort' | t: { min: minLength } }}</mat-error>
                 } @else if (form.controls.password.getError('strength'); as s) {
-                  <mat-error>Add {{ s.missing.join(', ') }}</mat-error>
+                  <mat-error>{{ s.missing | missingParts }}</mat-error>
                 }
               </mat-form-field>
               <mat-form-field appearance="outline">
-                <mat-label>Repeat password</mat-label>
+                <mat-label>{{ 'password.repeat' | t }}</mat-label>
                 <input
                   matInput
                   type="password"
@@ -87,7 +89,7 @@ import { PASSWORD_MIN_LENGTH, passwordValidators, sameAs } from './password-rule
                 />
               </mat-form-field>
               @if (form.hasError('mismatch') && form.controls.confirm.touched) {
-                <p class="login__error">The passwords don't match.</p>
+                <p class="login__error">{{ 'password.mismatch' | t }}</p>
               }
               @if (error(); as message) {
                 <p class="login__error" role="alert">{{ message }}</p>
@@ -95,7 +97,7 @@ import { PASSWORD_MIN_LENGTH, passwordValidators, sameAs } from './password-rule
             </mat-card-content>
             <mat-card-actions>
               <button mat-flat-button type="submit" class="login__submit" [disabled]="busy()">
-                {{ isInvite() ? 'Activate account' : 'Change password' }}
+                {{ (isInvite() ? 'auth.activateAccount' : 'auth.changePassword') | t }}
               </button>
             </mat-card-actions>
           </form>

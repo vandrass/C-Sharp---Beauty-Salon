@@ -1,5 +1,12 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  LOCALE_ID,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -51,8 +58,8 @@ import {
 })
 export class ReportsPage {
   private readonly api = inject(ReportsApi);
-  private readonly currency = new CurrencyPipe('en-US');
-  private readonly date = new DatePipe('en-US');
+  private readonly currency = new CurrencyPipe(inject(LOCALE_ID));
+  private readonly date = new DatePipe(inject(LOCALE_ID));
 
   readonly presets = Object.entries(PRESET_LABELS) as [RangePreset, string][];
   readonly share = share;

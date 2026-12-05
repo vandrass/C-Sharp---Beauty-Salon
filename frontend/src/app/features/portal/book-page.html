@@ -1,15 +1,14 @@
 @if (welcome()) {
   <p class="welcome" role="status">
-    <mat-icon inline>celebration</mat-icon> Your email is confirmed. Welcome! Choose a service to
-    book.
+    <mat-icon inline>celebration</mat-icon> {{ 'portal.bookPage.welcome' | t }}
   </p>
 }
 
 @if (salon$ | async; as s) {
   <header class="hero">
-    <p class="hero__eyebrow">Book online</p>
+    <p class="hero__eyebrow">{{ 'portal.bookPage.eyebrow' | t }}</p>
     <h1 class="hero__title">{{ s.name }}</h1>
-    <p class="hero__lead">Choose a treatment and a time that suits you. It takes a minute.</p>
+    <p class="hero__lead">{{ 'portal.bookPage.lead' | t }}</p>
     <ul class="hero__facts" role="list">
       @if (s.address) {
         <li><mat-icon aria-hidden="true">location_on</mat-icon>{{ s.address }}</li>
@@ -20,16 +19,20 @@
         </li>
       }
       @if (s.booking.requiresApproval) {
-        <li><mat-icon aria-hidden="true">verified</mat-icon>The salon confirms each booking</li>
+        <li>
+          <mat-icon aria-hidden="true">verified</mat-icon>{{ 'portal.bookPage.approval' | t }}
+        </li>
       }
     </ul>
     @if (s.openingHours.length) {
       <details class="hours">
-        <summary>Opening hours</summary>
+        <summary>{{ 'portal.bookPage.openingHours' | t }}</summary>
         <ul>
           @for (h of s.openingHours; track h.day) {
             <li>
-              <span>{{ h.day }}</span><span>{{ hhmm(h.opens) }}–{{ hhmm(h.closes) }}</span>
+              <span>{{ weekday(h.day) | date: 'EEEE' }}</span><span
+                >{{ hhmm(h.opens) }}–{{ hhmm(h.closes) }}</span
+              >
             </li>
           }
         </ul>
@@ -39,18 +42,20 @@
 
   @if (!s.booking.enabled) {
     <p class="notice" role="status">
-      <mat-icon inline>info</mat-icon> Online booking is closed at the moment. Please call the
-      salon.
+      <mat-icon inline>info</mat-icon> {{ 'portal.bookPage.closed' | t }}
     </p>
   }
 }
 
 <section class="step" aria-labelledby="step-service">
-  <h2 id="step-service"><span class="step__no">1</span> Choose a service</h2>
+  <h2 id="step-service"><span class="step__no">1</span> {{ 'portal.bookPage.step1' | t }}</h2>
   @if (services() === null) {
-    <mat-progress-bar mode="indeterminate" aria-label="Loading services" />
+    <mat-progress-bar
+      mode="indeterminate"
+      [attr.aria-label]="'portal.bookPage.loadingServices' | t"
+    />
   } @else if (services()!.length === 0) {
-    <p class="muted">No services can be booked online right now.</p>
+    <p class="muted">{{ 'portal.bookPage.noServices' | t }}</p>
   } @else {
     <ul class="services" role="list">
       @for (svc of selectedService() ? [selectedService()!] : services(); track svc.id) {
@@ -81,7 +86,7 @@
         class="change"
         (click)="choose({ service: null, staff: null, time: null })"
       >
-        <mat-icon>swap_horiz</mat-icon> Change service
+        <mat-icon>swap_horiz</mat-icon> {{ 'portal.bookPage.changeService' | t }}
       </button>
     }
   }
@@ -89,15 +94,15 @@
 
 @if (selectedService(); as svc) {
   <section class="step" aria-labelledby="step-staff">
-    <h2 id="step-staff"><span class="step__no">2</span> With</h2>
+    <h2 id="step-staff"><span class="step__no">2</span> {{ 'portal.bookPage.step2' | t }}</h2>
     <!-- (change) fires only for user choices; option selectionChange also fires on load and would clear the time. -->
     <mat-chip-listbox
-      aria-label="Staff member"
+      [attr.aria-label]="'portal.bookPage.staffMember' | t"
       [value]="staffId() ?? 'anyone'"
       (change)="chooseStaff($event.value)"
       hideSingleSelectionIndicator
     >
-      <mat-chip-option value="anyone">Anyone</mat-chip-option>
+      <mat-chip-option value="anyone">{{ 'portal.bookPage.anyone' | t }}</mat-chip-option>
       @for (m of svc.staff; track m.id) {
         <mat-chip-option [value]="m.id">{{ m.firstName }}</mat-chip-option>
       }
@@ -105,8 +110,8 @@
   </section>
 
   <section class="step" aria-labelledby="step-day">
-    <h2 id="step-day"><span class="step__no">3</span> Day</h2>
-    <div class="days" role="listbox" aria-label="Day">
+    <h2 id="step-day"><span class="step__no">3</span> {{ 'portal.bookPage.step3' | t }}</h2>
+    <div class="days" role="listbox" [attr.aria-label]="'portal.bookPage.step3' | t">
       @for (d of days(); track d) {
         <button
           type="button"
@@ -125,16 +130,19 @@
   </section>
 
   <section class="step" aria-labelledby="step-time">
-    <h2 id="step-time"><span class="step__no">4</span> Time</h2>
+    <h2 id="step-time"><span class="step__no">4</span> {{ 'portal.bookPage.step4' | t }}</h2>
     @if (loadingSlots()) {
-      <mat-progress-bar mode="indeterminate" aria-label="Loading free times" />
+      <mat-progress-bar
+        mode="indeterminate"
+        [attr.aria-label]="'portal.bookPage.loadingTimes' | t"
+      />
     } @else if (choices().length === 0) {
       <p class="muted">
-        No free times on this day. Try another day{{ staffId() ? ' or "Anyone"' : '' }}.
+        {{ (staffId() ? 'portal.bookPage.noTimesStaff' : 'portal.bookPage.noTimes') | t }}
       </p>
     } @else {
       @for (g of groups(); track g.label) {
-        <h3 class="part">{{ g.label }}</h3>
+        <h3 class="part">{{ g.label | t }}</h3>
         <div class="times">
           @for (c of g.items; track c.time) {
             <button
@@ -157,7 +165,7 @@
   }
 
   @if (chosen(); as c) {
-    <div class="summary" role="region" aria-label="Your booking">
+    <div class="summary" role="region" [attr.aria-label]="'portal.bookPage.yourBooking' | t">
       <div class="summary__text">
         <strong>{{ svc.name }}</strong>
         <span>{{ asDate(day()) | date: 'EEE d MMM' }}, {{ hhmm(c.time) }} · {{ c.firstName }}</span>
@@ -166,7 +174,7 @@
         }}</span>
       </div>
       @if (auth.isAuthenticated() && !auth.isCustomer()) {
-        <span class="muted">Staff accounts book in the calendar.</span>
+        <span class="muted">{{ 'portal.bookPage.staffBookInCalendar' | t }}</span>
       } @else {
         <button
           mat-flat-button
@@ -174,11 +182,11 @@
           [disabled]="booking() || salon()?.booking?.enabled === false"
         >
           @if (!auth.isAuthenticated()) {
-            Sign in to book
+            {{ 'portal.bookPage.signInToBook' | t }}
           } @else if (salon()?.booking?.requiresApproval) {
-            Request booking
+            {{ 'portal.bookPage.requestBooking' | t }}
           } @else {
-            Book
+            {{ 'portal.bookPage.bookNow' | t }}
           }
         </button>
       }

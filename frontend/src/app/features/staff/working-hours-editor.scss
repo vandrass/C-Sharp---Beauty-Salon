@@ -25,7 +25,7 @@
 
 .day__name {
   font: var(--mat-sys-title-small);
-  margin-left: 8px;
+  margin-inline-start: 8px;
 }
 
 .day--off .day__name {
@@ -62,7 +62,7 @@
 }
 
 .add {
-  margin-left: -8px;
+  margin-inline-start: -8px;
 }
 
 .footer {

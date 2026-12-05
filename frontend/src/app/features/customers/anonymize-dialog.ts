@@ -47,7 +47,7 @@ import { CustomersApi } from './customers-api';
   `,
   styles: `
     .anon-list {
-      padding-left: 20px;
+      padding-inline-start: 20px;
       margin: 8px 0 12px;
     }
     .anon-list li {

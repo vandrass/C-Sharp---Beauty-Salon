@@ -8,22 +8,15 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { errorMessage } from '../../core/http/problem';
 import { asDate, hhmm } from '../calendar/time';
+import { I18n, Key, TranslatePipe } from '../../core/i18n/i18n';
 import { PortalApi } from './portal-api';
 import { MyAppointment, MyAppointments } from './portal.models';
-
-const STATUS_TEXT: Record<string, string> = {
-  Booked: 'Booked',
-  Requested: 'Waiting for confirmation',
-  CheckedIn: 'Checked in',
-  Completed: 'Done',
-  Cancelled: 'Cancelled',
-  NoShow: 'Missed',
-};
 
 /** The customer's upcoming and past appointments, with cancel inside the salon's window (E8-5). */
 @Component({
   selector: 'app-my-appointments-page',
   imports: [
+    TranslatePipe,
     CurrencyPipe,
     DatePipe,
     RouterLink,
@@ -38,13 +31,17 @@ const STATUS_TEXT: Record<string, string> = {
 export class MyAppointmentsPage {
   private readonly api = inject(PortalApi);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly i18n = inject(I18n);
 
   /** Set after booking, to highlight the new appointment. */
   readonly booked = input<string>();
 
   readonly asDate = asDate;
   readonly hhmm = hhmm;
-  readonly statusText = STATUS_TEXT;
+  /** Statuses are worded for customers ("Missed", "Waiting for confirmation"), not as the back office names them. */
+  statusKey(status: string): Key {
+    return `portal.my.status.${status}` as Key;
+  }
   readonly data = signal<MyAppointments | null>(null);
   readonly error = signal<string | null>(null);
   readonly confirmingCancel = signal<string | null>(null);
@@ -58,7 +55,7 @@ export class MyAppointmentsPage {
     try {
       this.data.set(await firstValueFrom(this.api.mine()));
     } catch (e) {
-      this.error.set(errorMessage(e, 'Could not load your appointments.'));
+      this.error.set(errorMessage(e, this.i18n.t('portal.my.couldNotLoad')));
     }
   }
 
@@ -66,11 +63,19 @@ export class MyAppointmentsPage {
     this.busy.set(true);
     try {
       await firstValueFrom(this.api.cancel(a.id));
-      this.snackBar.open(`Cancelled ${a.serviceName}`, undefined, { duration: 3000 });
+      this.snackBar.open(
+        this.i18n.t('portal.my.cancelled', { service: a.serviceName }),
+        undefined,
+        { duration: 3000 },
+      );
       this.confirmingCancel.set(null);
       await this.load();
     } catch (e) {
-      this.snackBar.open(errorMessage(e, 'Could not cancel.'), 'OK', { duration: 6000 });
+      this.snackBar.open(
+        errorMessage(e, this.i18n.t('portal.my.couldNotCancel')),
+        this.i18n.t('common.ok'),
+        { duration: 6000 },
+      );
     } finally {
       this.busy.set(false);
     }

@@ -166,7 +166,7 @@ const TABLE_LABELS: Record<string, string> = {
     .import-table th,
     .import-table td {
       padding: 6px 4px;
-      text-align: left;
+      text-align: start;
       border-bottom: 1px solid var(--mat-sys-outline-variant);
     }
     .import-table th {
@@ -174,7 +174,7 @@ const TABLE_LABELS: Record<string, string> = {
       color: var(--mat-sys-on-surface-variant);
     }
     .import-table .num {
-      text-align: right;
+      text-align: end;
       font-variant-numeric: tabular-nums;
     }
     .import__bad {

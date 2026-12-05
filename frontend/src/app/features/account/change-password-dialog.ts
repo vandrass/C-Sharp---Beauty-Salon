@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../core/i18n/i18n';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
@@ -16,6 +17,7 @@ const passwordsMatch: ValidatorFn = (group) =>
 @Component({
   selector: 'app-change-password-dialog',
   imports: [
+    TranslatePipe,
     ReactiveFormsModule,
     MatDialogModule,
     MatFormFieldModule,

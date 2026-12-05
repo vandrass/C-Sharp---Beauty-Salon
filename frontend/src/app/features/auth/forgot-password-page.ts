@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../core/i18n/i18n';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -13,6 +14,7 @@ import { errorMessage } from '../../core/http/problem';
 @Component({
   selector: 'app-forgot-password-page',
   imports: [
+    TranslatePipe,
     ReactiveFormsModule,
     RouterLink,
     MatCardModule,
@@ -26,22 +28,21 @@ import { errorMessage } from '../../core/http/problem';
       <mat-card appearance="outlined" class="login__card">
         <mat-card-header>
           <mat-icon mat-card-avatar class="login__logo" aria-hidden="true">lock_reset</mat-icon>
-          <mat-card-title>Forgot your password?</mat-card-title>
-          <mat-card-subtitle>We'll email you a link to choose a new one</mat-card-subtitle>
+          <mat-card-title>{{ 'auth.forgotTitle' | t }}</mat-card-title>
+          <mat-card-subtitle>{{ 'auth.forgotSubtitle' | t }}</mat-card-subtitle>
         </mat-card-header>
         @if (sent()) {
           <mat-card-content class="login__fields">
-            <p role="status">
-              If an account exists for <strong>{{ form.controls.email.value }}</strong>, a reset
-              link is on its way. It works for 1 day.
-            </p>
+            <p role="status">{{ 'auth.forgotSent' | t: { email: form.controls.email.value } }}</p>
           </mat-card-content>
-          <mat-card-actions><a mat-button routerLink="/login">Back to sign in</a></mat-card-actions>
+          <mat-card-actions
+            ><a mat-button routerLink="/login">{{ 'auth.backToSignIn' | t }}</a></mat-card-actions
+          >
         } @else {
           <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
             <mat-card-content class="login__fields">
               <mat-form-field appearance="outline">
-                <mat-label>Email</mat-label>
+                <mat-label>{{ 'common.email' | t }}</mat-label>
                 <input
                   matInput
                   type="email"
@@ -50,7 +51,7 @@ import { errorMessage } from '../../core/http/problem';
                   required
                 />
                 @if (form.controls.email.invalid) {
-                  <mat-error>Enter your account email</mat-error>
+                  <mat-error>{{ 'auth.accountEmail' | t }}</mat-error>
                 }
               </mat-form-field>
               @if (error(); as message) {
@@ -58,8 +59,10 @@ import { errorMessage } from '../../core/http/problem';
               }
             </mat-card-content>
             <mat-card-actions class="actions-row">
-              <a mat-button routerLink="/login">Back</a>
-              <button mat-flat-button type="submit" [disabled]="busy()">Send link</button>
+              <a mat-button routerLink="/login">{{ 'common.back' | t }}</a>
+              <button mat-flat-button type="submit" [disabled]="busy()">
+                {{ 'auth.sendLink' | t }}
+              </button>
             </mat-card-actions>
           </form>
         }

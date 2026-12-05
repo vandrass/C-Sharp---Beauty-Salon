@@ -1,70 +1,70 @@
 <header class="profile-head">
-  <h1>My profile</h1>
+  <h1>{{ 'portal.profile.title' | t }}</h1>
 </header>
 
 @if (!loaded() && !error()) {
-  <mat-progress-bar mode="indeterminate" aria-label="Loading your profile" />
+  <mat-progress-bar mode="indeterminate" [attr.aria-label]="'portal.profile.loading' | t" />
 }
 
 <section class="card" aria-labelledby="details">
-  <h2 id="details">Your details</h2>
+  <h2 id="details">{{ 'portal.profile.details' | t }}</h2>
   <form [formGroup]="form" (ngSubmit)="save()" novalidate>
     <div class="row">
       <mat-form-field appearance="outline">
-        <mat-label>First name</mat-label>
+        <mat-label>{{ 'common.firstName' | t }}</mat-label>
         <input matInput formControlName="firstName" autocomplete="given-name" required />
       </mat-form-field>
       <mat-form-field appearance="outline">
-        <mat-label>Last name</mat-label>
+        <mat-label>{{ 'common.lastName' | t }}</mat-label>
         <input matInput formControlName="lastName" autocomplete="family-name" required />
       </mat-form-field>
     </div>
     <mat-form-field appearance="outline" subscriptSizing="dynamic" class="email">
-      <mat-label>Email</mat-label>
+      <mat-label>{{ 'common.email' | t }}</mat-label>
       <input matInput [value]="email()" disabled />
-      <mat-hint>This is how you sign in. To change it, please contact the salon.</mat-hint>
+      <mat-hint>{{ 'portal.profile.emailHint' | t }}</mat-hint>
     </mat-form-field>
     <div class="row">
       <mat-form-field appearance="outline">
-        <mat-label>Phone</mat-label>
+        <mat-label>{{ 'common.phone' | t }}</mat-label>
         <input matInput type="tel" formControlName="phone" autocomplete="tel" />
       </mat-form-field>
       <mat-form-field appearance="outline">
-        <mat-label>Birthday (optional)</mat-label>
+        <mat-label>{{ 'portal.profile.birthday' | t }}</mat-label>
         <input matInput type="date" formControlName="birthDate" autocomplete="bday" />
       </mat-form-field>
     </div>
-    <mat-checkbox formControlName="marketingConsent">Send me news and offers by email</mat-checkbox>
+    <mat-checkbox formControlName="marketingConsent">{{
+      'portal.profile.marketing' | t
+    }}</mat-checkbox>
     <p class="muted small">
-      Appointment emails (confirmations and reminders) are always sent; they are part of the
-      service.
+      {{ 'portal.profile.serviceEmails' | t }}
     </p>
     @if (error(); as message) {
       <p class="form-error" role="alert">{{ message }}</p>
     }
     <div class="profile-actions">
-      <button mat-flat-button type="submit" [disabled]="form.pristine || saving()">Save</button>
+      <button mat-flat-button type="submit" [disabled]="form.pristine || saving()">
+        {{ 'common.save' | t }}
+      </button>
     </div>
   </form>
 </section>
 
 <section class="card" aria-labelledby="data">
-  <h2 id="data">Your data</h2>
-  <p>Download everything the salon keeps about you: your details, visits and receipts.</p>
+  <h2 id="data">{{ 'portal.profile.data' | t }}</h2>
+  <p>{{ 'portal.profile.dataText' | t }}</p>
   <a mat-stroked-button href="/api/portal/profile/export" download
-    ><mat-icon>download</mat-icon> Download my data</a
+    ><mat-icon>download</mat-icon> {{ 'portal.profile.download' | t }}</a
   >
 </section>
 
 <section class="card card--danger" aria-labelledby="delete">
-  <h2 id="delete">Delete my account</h2>
-  <p>
-    Your personal details are erased and you can no longer sign in. Upcoming appointments are
-    cancelled. Receipts stay with the salon for its tax records, under your name only.
-  </p>
+  <h2 id="delete">{{ 'portal.profile.delete' | t }}</h2>
+  <p>{{ 'portal.profile.deleteText' | t }}</p>
   @if (deleting()) {
     <mat-form-field appearance="outline" class="password">
-      <mat-label>Your password, to confirm</mat-label>
+      <mat-label>{{ 'portal.profile.confirmPassword' | t }}</mat-label>
       <input
         matInput
         type="password"
@@ -76,7 +76,9 @@
       <p class="form-error" role="alert">{{ message }}</p>
     }
     <div class="profile-actions">
-      <button mat-button type="button" (click)="deleting.set(false)">Keep my account</button>
+      <button mat-button type="button" (click)="deleting.set(false)">
+        {{ 'portal.profile.keepAccount' | t }}
+      </button>
       <button
         mat-flat-button
         type="button"
@@ -84,12 +86,12 @@
         (click)="deleteAccount()"
         [disabled]="!deletePassword"
       >
-        Delete my account
+        {{ 'portal.profile.delete' | t }}
       </button>
     </div>
   } @else {
     <button mat-stroked-button type="button" class="danger-outline" (click)="deleting.set(true)">
-      <mat-icon>person_remove</mat-icon> Delete my account…
+      <mat-icon>person_remove</mat-icon> {{ 'portal.profile.deleteOpen' | t }}
     </button>
   }
 </section>

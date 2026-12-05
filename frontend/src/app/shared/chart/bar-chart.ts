@@ -8,6 +8,7 @@ import {
   inject,
   input,
   signal,
+  LOCALE_ID,
 } from '@angular/core';
 import { axisLabel, columnPath, labelEvery, niceTicks } from './chart-scale';
 
@@ -165,8 +166,9 @@ const MARGIN = { top: 12, right: 8, bottom: 26, left: 52 };
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BarChart {
+  private readonly locale = inject(LOCALE_ID);
   readonly data = input.required<BarDatum[]>();
-  readonly format = input<(value: number) => string>((v) => v.toLocaleString('en-US'));
+  readonly format = input<(value: number) => string>((v) => v.toLocaleString(this.locale));
   readonly height = input(220);
   readonly ariaLabel = input('Bar chart');
 
@@ -189,7 +191,11 @@ export class BarChart {
 
     return {
       plotHeight,
-      ticks: ticksValues.map((value) => ({ value, y: y(value), label: axisLabel(value, top) })),
+      ticks: ticksValues.map((value) => ({
+        value,
+        y: y(value),
+        label: axisLabel(value, top, this.locale),
+      })),
       bars: data.map((d, i) => {
         const bandX = MARGIN.left + i * band;
         const cx = bandX + band / 2;

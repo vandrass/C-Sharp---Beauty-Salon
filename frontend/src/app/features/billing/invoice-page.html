@@ -1,4 +1,6 @@
-<a mat-button routerLink="/billing" class="back"><mat-icon>arrow_back</mat-icon> All invoices</a>
+<a mat-button routerLink="/billing" class="back"
+  ><mat-icon class="dir-icon">arrow_back</mat-icon> All invoices</a
+>
 
 @if (loading() || busy()) {
   <mat-progress-bar mode="indeterminate" aria-label="Working" />

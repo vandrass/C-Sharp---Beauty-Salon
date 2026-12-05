@@ -9,6 +9,7 @@ import { Router } from '@angular/router';
 import { catchError, combineLatest, firstValueFrom, of, startWith, switchMap } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/http/problem';
+import { Key, TranslatePipe, translate } from '../../core/i18n/i18n';
 import { DurationPipe } from '../../shared/duration.pipe';
 import { asDate, hhmm, today } from '../calendar/time';
 import { PortalApi } from './portal-api';
@@ -21,6 +22,7 @@ import { PublicSlots, bookableDays, partOfDay, timeChoices } from './portal.mode
 @Component({
   selector: 'app-book-page',
   imports: [
+    TranslatePipe,
     AsyncPipe,
     CurrencyPipe,
     DatePipe,
@@ -48,6 +50,20 @@ export class BookPage {
 
   readonly hhmm = hhmm;
   readonly asDate = asDate;
+
+  /** The API names opening days in English ("Sunday"); a date on that weekday lets DatePipe name it in the user's language. */
+  weekday(day: string): Date {
+    const index = [
+      'Sunday',
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+    ].indexOf(day);
+    return new Date(2023, 0, 1 + Math.max(index, 0)); // 1 Jan 2023 was a Sunday
+  }
   readonly partOfDay = partOfDay;
   readonly salon$ = this.api.salon$;
   readonly salon = toSignal(this.api.salon$, { initialValue: null });
@@ -83,9 +99,9 @@ export class BookPage {
   readonly loadingSlots = computed(() => this.slots() === undefined);
   readonly choices = computed(() => timeChoices(this.slots() ?? null, this.staffId()));
   readonly groups = computed(() => {
-    const groups: { label: string; items: ReturnType<typeof timeChoices> }[] = [];
+    const groups: { label: Key; items: ReturnType<typeof timeChoices> }[] = [];
     for (const c of this.choices()) {
-      const label = partOfDay(c.time);
+      const label = `portal.bookPage.${partOfDay(c.time)}` as const;
       const last = groups.at(-1);
       if (last?.label === label) last.items.push(c);
       else groups.push({ label, items: [c] });
@@ -145,7 +161,7 @@ export class BookPage {
       );
       await this.router.navigate(['/my/appointments'], { queryParams: { booked: booked.id } });
     } catch (e) {
-      this.error.set(errorMessage(e, 'Could not book this time.'));
+      this.error.set(errorMessage(e, translate('portal.bookPage.couldNotBook')));
       this.choose({ time: null }); // reload times: someone may have just taken it
     } finally {
       this.booking.set(false);

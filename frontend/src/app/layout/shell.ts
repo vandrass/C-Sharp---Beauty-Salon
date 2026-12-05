@@ -13,9 +13,11 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { map } from 'rxjs';
 import { AuthService } from '../core/auth/auth.service';
 import { ChangePasswordDialog } from '../features/account/change-password-dialog';
+import { I18n, Key, TranslatePipe } from '../core/i18n/i18n';
+import { LanguagePicker } from '../core/i18n/language-picker';
 
 interface NavItem {
-  label: string;
+  label: Key;
   icon: string;
   link: string;
   /** Shown as "soon" until the feature ships, so the roadmap is visible in the app. */
@@ -41,6 +43,8 @@ interface NavItem {
     MatIconModule,
     MatButtonModule,
     MatMenuModule,
+    TranslatePipe,
+    LanguagePicker,
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
@@ -60,6 +64,7 @@ export class Shell {
     { initialValue: true },
   );
 
+  private readonly i18n = inject(I18n);
   readonly user = this.auth.currentUser;
   readonly initials = computed(() =>
     (this.user()?.displayName ?? '?')
@@ -71,24 +76,26 @@ export class Shell {
   );
 
   readonly nav = computed<NavItem[]>(() =>
-    [
-      { label: 'Dashboard', icon: 'dashboard', link: '/' },
-      { label: 'My day', icon: 'today', link: '/my-day', visible: this.auth.hasMyDay() },
-      { label: 'Calendar', icon: 'calendar_month', link: '/calendar' },
-      { label: 'Customers', icon: 'groups', link: '/customers' },
-      { label: 'Staff', icon: 'badge', link: '/staff' },
-      { label: 'Services', icon: 'spa', link: '/services' },
-      { label: 'Billing', icon: 'receipt_long', link: '/billing' },
-      {
-        label: 'Reports',
-        icon: 'bar_chart',
-        link: '/reports',
-        visible: this.auth.canViewReports(),
-      },
-    ].filter((item) => item.visible !== false),
+    (
+      [
+        { label: 'nav.dashboard', icon: 'dashboard', link: '/' },
+        { label: 'nav.myDay', icon: 'today', link: '/my-day', visible: this.auth.hasMyDay() },
+        { label: 'nav.calendar', icon: 'calendar_month', link: '/calendar' },
+        { label: 'nav.customers', icon: 'groups', link: '/customers' },
+        { label: 'nav.staff', icon: 'badge', link: '/staff' },
+        { label: 'nav.services', icon: 'spa', link: '/services' },
+        { label: 'nav.billing', icon: 'receipt_long', link: '/billing' },
+        {
+          label: 'nav.reports',
+          icon: 'bar_chart',
+          link: '/reports',
+          visible: this.auth.canViewReports(),
+        },
+      ] satisfies (NavItem & { visible?: boolean })[]
+    ).filter((item) => item.visible !== false),
   );
 
-  readonly settingsNav: NavItem = { label: 'Settings', icon: 'settings', link: '/settings' };
+  readonly settingsNav: NavItem = { label: 'nav.settings', icon: 'settings', link: '/settings' };
   readonly canManageSettings = this.auth.canManageSettings;
 
   closeOnMobile(): void {
@@ -103,7 +110,8 @@ export class Shell {
       .afterClosed()
       .subscribe(
         (changed) =>
-          changed && this.snackBar.open('Password changed', undefined, { duration: 3000 }),
+          changed &&
+          this.snackBar.open(this.i18n.t('account.passwordChanged'), undefined, { duration: 3000 }),
       );
   }
 

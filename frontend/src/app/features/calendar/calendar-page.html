@@ -19,11 +19,11 @@
   <div class="toolbar">
     <div class="nav" role="group" aria-label="Change day">
       <button mat-icon-button (click)="shift(-1)" aria-label="Previous day">
-        <mat-icon>chevron_left</mat-icon>
+        <mat-icon class="dir-icon">chevron_left</mat-icon>
       </button>
       <button mat-stroked-button (click)="goTo('')" [disabled]="isToday()">Today</button>
       <button mat-icon-button (click)="shift(1)" aria-label="Next day">
-        <mat-icon>chevron_right</mat-icon>
+        <mat-icon class="dir-icon">chevron_right</mat-icon>
       </button>
       <label class="picker">
         <span class="visually-hidden">Pick a date</span>
@@ -137,7 +137,7 @@
                 [class.appt--compact]="p.height < 44"
                 [style.top.px]="p.top"
                 [style.height.px]="p.height"
-                [style.left]="'calc(' + (100 / p.lanes) * p.lane + '% + 3px)'"
+                [style.inset-inline-start]="'calc(' + (100 / p.lanes) * p.lane + '% + 3px)'"
                 [style.width]="'calc(' + 100 / p.lanes + '% - 6px)'"
                 [style.--color]="p.item.staffColor"
                 (click)="open(p.item, $event)"
