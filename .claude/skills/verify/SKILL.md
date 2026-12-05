@@ -25,14 +25,19 @@ Start the app production-like (see `run-app`, build the SPA into `wwwroot`). The
 const { chromium, devices } = require('playwright');
 (async () => {
   const browser = await chromium.launch();
-  for (const [name, opts] of [['desktop', { viewport: { width: 1440, height: 900 } }], ['phone', devices['iPhone 13']]]) {
-    const page = await (await browser.newContext(opts)).newPage();
+  // English at both widths, plus Hebrew (right to left) on a phone: RTL bugs hide from type checks (ADR 0013).
+  for (const [name, opts, lang] of [
+    ['desktop', { viewport: { width: 1440, height: 900 } }, 'en'],
+    ['phone', devices['iPhone 13'], 'en'],
+    ['phone-he', devices['iPhone 13'], 'he'],
+  ]) {
+    const context = await browser.newContext(opts);
+    await context.addInitScript((l) => localStorage.setItem('lang', l), lang);
+    const page = await context.newPage();
     page.on('pageerror', e => console.log(name, 'pageerror', e.message));
-    await page.goto('http://localhost:5065/login');
-    await page.getByLabel('Email').fill('owner@salon.local');
-    await page.getByLabel('Password', { exact: true }).fill('ChangeMe-Dev-123');
-    await page.getByRole('button', { name: 'Sign in' }).click();
-    await page.getByText('Welcome').waitFor();
+    // Sign in through the API so the script works in every language.
+    await page.request.post('http://localhost:5065/api/auth/login',
+      { data: { email: 'owner@salon.local', password: 'ChangeMe-Dev-123' } });
     await page.goto('http://localhost:5065/calendar');           // the page you changed
     await page.waitForTimeout(800);
     await page.screenshot({ path: `/tmp/${name}.png`, fullPage: true });
@@ -41,6 +46,9 @@ const { chromium, devices } = require('playwright');
 })();
 ```
 Look at every screenshot. Things that have broken before in this project:
+- English text left in a Hebrew/Russian screen (a string not moved to `core/i18n/messages/en.ts`);
+- right to left: physical CSS (`margin-left`, `left:`, `text-align: right`) instead of logical properties, an arrow
+  icon without `.dir-icon`, a time range shown backwards (wrap it in `<bdi dir="ltr">`);
 - dialog action buttons squeezed on phones;
 - text clipped in short calendar blocks;
 - global CSS losing to Material's specificity (borders, widths);

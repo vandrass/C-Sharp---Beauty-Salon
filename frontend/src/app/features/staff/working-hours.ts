@@ -1,3 +1,4 @@
+import { translate } from '../../core/i18n/i18n';
 import { DayName, WEEK_DAYS } from '../../shared/settings';
 import { STAFF_RULES, WorkingPeriod } from './staff.models';
 
@@ -42,26 +43,26 @@ export function fromWeek(week: Week): WorkingPeriod[] {
 /** Same rules as the backend (StaffMember.SetWorkingHours); returns a message or null. */
 export function validateDay(ranges: TimeRange[]): string | null {
   if (ranges.length > STAFF_RULES.maxPeriodsPerDay) {
-    return `At most ${STAFF_RULES.maxPeriodsPerDay} periods per day.`;
+    return translate('hours.maxPeriods', { max: STAFF_RULES.maxPeriodsPerDay });
   }
   for (const r of ranges) {
     if (!r.start || !r.end) {
-      return 'Enter both start and end time.';
+      return translate('hours.bothTimes');
     }
     if (toMinutes(r.start) >= toMinutes(r.end)) {
-      return 'Start must be before end.';
+      return translate('hours.startBeforeEnd');
     }
     if (
       toMinutes(r.start) % STAFF_RULES.timeStepMinutes ||
       toMinutes(r.end) % STAFF_RULES.timeStepMinutes
     ) {
-      return `Use ${STAFF_RULES.timeStepMinutes}-minute steps.`;
+      return translate('hours.steps', { step: STAFF_RULES.timeStepMinutes });
     }
   }
   const sorted = [...ranges].sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
   for (let i = 1; i < sorted.length; i++) {
     if (toMinutes(sorted[i].start) < toMinutes(sorted[i - 1].end)) {
-      return 'Periods overlap.';
+      return translate('hours.overlap');
     }
   }
   return null;

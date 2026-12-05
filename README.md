@@ -32,7 +32,9 @@ Working with Claude Code: [docs/claude-code.md](docs/claude-code.md)
   release notes.
 - **Sprint 8, client portal** ✅ customers sign up, book online (with optional approval), cancel, get reminders
   and manage their profile and data; owner-set booking rules.
-- **Next, Sprint 9:** design refresh (design system, client portal look, accessibility, Hebrew/RTL).
+- **Sprint 9, design and languages** ✅ "soft & elegant" design system, WCAG 2.2 AA checks in CI, the whole app in
+  English, Hebrew (right to left) and Russian.
+- **Next:** go live (`v1.0.0`, production hosting, import of the real data). See `docs/go-live.md`.
 
 ## Run it locally
 

@@ -5,20 +5,24 @@
       @if (dashboard(); as d) {
         {{ asDate(d.date) | date: 'EEEE, d MMMM y' }}
       } @else {
-        Today at a glance
+        {{ 'dashboard.glance' | t }}
       }
     </p>
   </div>
   <div class="dash-actions">
     @if (hasMyDay()) {
-      <a mat-stroked-button routerLink="/my-day"><mat-icon>today</mat-icon> My day</a>
+      <a mat-stroked-button routerLink="/my-day"
+        ><mat-icon>today</mat-icon> {{ 'nav.myDay' | t }}</a
+      >
     }
-    <a mat-flat-button routerLink="/calendar"><mat-icon>calendar_month</mat-icon> Calendar</a>
+    <a mat-flat-button routerLink="/calendar"
+      ><mat-icon>calendar_month</mat-icon> {{ 'nav.calendar' | t }}</a
+    >
   </div>
 </header>
 
 @if (loading()) {
-  <mat-progress-bar mode="indeterminate" aria-label="Loading dashboard" />
+  <mat-progress-bar mode="indeterminate" [attr.aria-label]="'dashboard.loading' | t" />
 }
 
 @if (error(); as message) {
@@ -26,51 +30,59 @@
     <mat-icon>error</mat-icon><span>{{ message }}</span>
   </mat-card>
 } @else if (dashboard(); as d) {
-  <section class="stat-tiles" aria-label="Today">
+  <section class="stat-tiles" [attr.aria-label]="'dashboard.today' | t">
     <a class="stat-tile" routerLink="/calendar">
-      <span class="stat-tile__label">Appointments today</span>
+      <span class="stat-tile__label">{{ 'dashboard.appointmentsToday' | t }}</span>
       <span class="stat-tile__value">{{ d.appointments.total }}</span>
       <span class="stat-tile__hint">
-        {{ d.appointments.completed }} completed ·
-        {{ d.appointments.booked + d.appointments.checkedIn }} to go
+        {{
+          'dashboard.progress'
+            | t
+              : {
+                  completed: d.appointments.completed,
+                  toGo: d.appointments.booked + d.appointments.checkedIn,
+                }
+        }}
       </span>
     </a>
     <div class="stat-tile">
-      <span class="stat-tile__label">No-shows today</span>
+      <span class="stat-tile__label">{{ 'dashboard.noShowsToday' | t }}</span>
       <span class="stat-tile__value">{{ d.appointments.noShow }}</span>
-      <span class="stat-tile__hint">{{ d.appointments.cancelled }} cancelled</span>
+      <span class="stat-tile__hint">{{
+        'dashboard.cancelled' | t: { count: d.appointments.cancelled }
+      }}</span>
     </div>
     @if (d.money; as m) {
       <div class="stat-tile">
-        <span class="stat-tile__label">Revenue today</span>
+        <span class="stat-tile__label">{{ 'dashboard.revenueToday' | t }}</span>
         <span class="stat-tile__value">{{ m.revenueToday | currency: d.currency }}</span>
       </div>
       <a class="stat-tile" routerLink="/reports">
-        <span class="stat-tile__label">This month</span>
+        <span class="stat-tile__label">{{ 'dashboard.thisMonth' | t }}</span>
         <span class="stat-tile__value">{{ m.revenueThisMonth | currency: d.currency }}</span>
         <span class="stat-tile__hint">
           @if (monthChange(); as change) {
-            {{ change }} vs same days last month
+            {{ 'dashboard.vsLastMonth' | t: { change } }}
           } @else {
-            Nothing to compare with yet
+            {{ 'dashboard.nothingToCompare' | t }}
           }
         </span>
       </a>
       <a class="stat-tile" routerLink="/billing" [queryParams]="{ filter: 'unpaid' }">
-        <span class="stat-tile__label">Unpaid</span>
+        <span class="stat-tile__label">{{ 'dashboard.unpaid' | t }}</span>
         <span class="stat-tile__value">{{ m.unpaidBalance | currency: d.currency }}</span>
-        <span class="stat-tile__hint"
-          >{{ m.unpaidInvoices }} invoice{{ m.unpaidInvoices === 1 ? '' : 's' }}</span
-        >
+        <span class="stat-tile__hint">{{
+          'dashboard.invoices' | t: { count: m.unpaidInvoices }
+        }}</span>
       </a>
     }
   </section>
 
   <div class="dash-grid" [class.dash-grid--single]="!d.money">
     <mat-card appearance="outlined" class="dash-card">
-      <h2>Next up</h2>
+      <h2>{{ 'dashboard.nextUp' | t }}</h2>
       @if (d.upcoming.length === 0) {
-        <p class="muted">No more appointments today.</p>
+        <p class="muted">{{ 'dashboard.noMore' | t }}</p>
       } @else {
         <ul class="next-list">
           @for (a of d.upcoming; track a.id) {
@@ -92,19 +104,19 @@
           }
         </ul>
       }
-      <a mat-button routerLink="/calendar">Open calendar</a>
+      <a mat-button routerLink="/calendar">{{ 'dashboard.openCalendar' | t }}</a>
     </mat-card>
 
     @if (d.money) {
       <mat-card appearance="outlined" class="dash-card">
-        <h2>Revenue, last 14 days</h2>
+        <h2>{{ 'dashboard.revenue14' | t }}</h2>
         <app-bar-chart
           [data]="last14()"
           [format]="money"
           [height]="200"
-          ariaLabel="Revenue, last 14 days"
+          [ariaLabel]="'dashboard.revenue14' | t"
         />
-        <a mat-button routerLink="/reports">Open reports</a>
+        <a mat-button routerLink="/reports">{{ 'dashboard.openReports' | t }}</a>
       </mat-card>
     }
   </div>

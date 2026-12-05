@@ -12,6 +12,7 @@ import { RouterLink } from '@angular/router';
 import { catchError, of, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/http/problem';
+import { TranslatePipe, translate } from '../../core/i18n/i18n';
 import { PhonePipe } from '../../shared/phone.pipe';
 import { StaffApi } from './staff-api';
 import { StaffDialog, StaffDialogData } from './staff-dialog';
@@ -24,6 +25,7 @@ import { WorkingHoursEditor } from './working-hours-editor';
 @Component({
   selector: 'app-staff-detail-page',
   imports: [
+    TranslatePipe,
     RouterLink,
     PhonePipe,
     MatCardModule,
@@ -64,7 +66,7 @@ export class StaffDetailPage {
         switchMap((id) =>
           this.api.get(id).pipe(
             catchError((e: unknown) => {
-              this.loadError.set(errorMessage(e, 'Could not load this staff member.'));
+              this.loadError.set(errorMessage(e, translate('staff.couldNotLoadOne')));
               return of(null);
             }),
           ),
@@ -101,12 +103,14 @@ export class StaffDetailPage {
       next: (updated) => {
         this.member.set(updated);
         this.snackBar.open(
-          `${updated.fullName} ${updated.isArchived ? 'archived' : 'restored'}`,
+          translate(updated.isArchived ? 'staff.archivedName' : 'staff.restoredName', {
+            name: updated.fullName,
+          }),
           undefined,
           { duration: 3000 },
         );
       },
-      error: (e: unknown) => this.snackBar.open(errorMessage(e), 'Close'),
+      error: (e: unknown) => this.snackBar.open(errorMessage(e), translate('common.close')),
     });
   }
 }

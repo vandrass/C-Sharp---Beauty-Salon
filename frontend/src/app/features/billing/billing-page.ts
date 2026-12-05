@@ -24,6 +24,7 @@ import {
   tap,
 } from 'rxjs';
 import { errorMessage } from '../../core/http/problem';
+import { TranslatePipe, translate } from '../../core/i18n/i18n';
 import { Paged } from '../../shared/paged';
 import { asDate } from '../calendar/time';
 import { BillingApi, InvoiceQuery } from './billing-api';
@@ -42,6 +43,7 @@ const FILTERS: Record<Filter, InvoiceQuery> = {
 @Component({
   selector: 'app-billing-page',
   imports: [
+    TranslatePipe,
     CurrencyPipe,
     DatePipe,
     FormsModule,
@@ -101,7 +103,7 @@ export class BillingPage {
       switchMap(([filter, search, page, pageSize]) =>
         this.api.list({ ...FILTERS[filter], search, page, pageSize }).pipe(
           catchError((e: unknown) => {
-            this.error.set(errorMessage(e, 'Could not load invoices.'));
+            this.error.set(errorMessage(e, translate('billing.couldNotLoad')));
             return of(EMPTY);
           }),
         ),

@@ -1,3 +1,4 @@
+import { translate } from '../../core/i18n/i18n';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -170,7 +171,7 @@ export class BarChart {
   readonly data = input.required<BarDatum[]>();
   readonly format = input<(value: number) => string>((v) => v.toLocaleString(this.locale));
   readonly height = input(220);
-  readonly ariaLabel = input('Bar chart');
+  readonly ariaLabel = input(translate('chart.label'));
 
   protected readonly m = MARGIN;
   protected readonly width = signal(0);

@@ -9,19 +9,24 @@
   @if (a.status === 'Requested') {
     <p class="request-note">
       <mat-icon inline>pending_actions</mat-icon>
-      Booked online and waiting for your confirmation. The time is held until you decide; the
-      customer gets an email either way.
+      {{ 'calendar.appt.requestNote' | t }}
     </p>
   }
 
   <dl class="facts">
-    <dt><mat-icon>event</mat-icon><span class="visually-hidden">When</span></dt>
+    <dt>
+      <mat-icon>event</mat-icon><span class="visually-hidden">{{ 'calendar.appt.when' | t }}</span>
+    </dt>
     <dd>
-      {{ asDate(a.date) | date: 'EEEE, d MMMM' }}, {{ hhmm(a.start) }}–{{ hhmm(a.end) }}
+      {{ asDate(a.date) | date: 'EEEE, d MMMM' }},
+      <bdi dir="ltr">{{ hhmm(a.start) }}–{{ hhmm(a.end) }}</bdi>
       <span class="muted">({{ a.durationMinutes | duration }})</span>
     </dd>
 
-    <dt><mat-icon>person</mat-icon><span class="visually-hidden">Customer</span></dt>
+    <dt>
+      <mat-icon>person</mat-icon
+      ><span class="visually-hidden">{{ 'calendar.book.customer' | t }}</span>
+    </dt>
     <dd>
       {{ a.customerName }}
       @if (a.customerPhone) {
@@ -29,18 +34,29 @@
       }
     </dd>
 
-    <dt><mat-icon>badge</mat-icon><span class="visually-hidden">Staff</span></dt>
+    <dt>
+      <mat-icon>badge</mat-icon><span class="visually-hidden">{{ 'calendar.book.staff' | t }}</span>
+    </dt>
     <dd>{{ a.staffName }}</dd>
 
-    <dt><mat-icon>payments</mat-icon><span class="visually-hidden">Price</span></dt>
+    <dt>
+      <mat-icon>payments</mat-icon
+      ><span class="visually-hidden">{{ 'calendar.appt.price' | t }}</span>
+    </dt>
     <dd>{{ a.price | currency: currency() }}</dd>
 
     @if (a.notes) {
-      <dt><mat-icon>sticky_note_2</mat-icon><span class="visually-hidden">Notes</span></dt>
+      <dt>
+        <mat-icon>sticky_note_2</mat-icon
+        ><span class="visually-hidden">{{ 'calendar.appt.notes' | t }}</span>
+      </dt>
       <dd>{{ a.notes }}</dd>
     }
     @if (a.cancelReason) {
-      <dt><mat-icon>block</mat-icon><span class="visually-hidden">Cancel reason</span></dt>
+      <dt>
+        <mat-icon>block</mat-icon
+        ><span class="visually-hidden">{{ 'calendar.appt.cancelReason' | t }}</span>
+      </dt>
       <dd>{{ a.cancelReason }}</dd>
     }
   </dl>
@@ -48,11 +64,13 @@
   @if (cancelling()) {
     <div class="cancel">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Reason (optional)</mat-label>
+        <mat-label>{{ 'calendar.appt.reason' | t }}</mat-label>
         <input matInput [(ngModel)]="cancelReason" maxlength="200" cdkFocusInitial />
       </mat-form-field>
       <div class="cancel__actions">
-        <button mat-button type="button" (click)="cancelling.set(false)">Keep appointment</button>
+        <button mat-button type="button" (click)="cancelling.set(false)">
+          {{ 'calendar.appt.keep' | t }}
+        </button>
         <button
           mat-flat-button
           type="button"
@@ -60,7 +78,7 @@
           (click)="confirmCancel()"
           [disabled]="busy()"
         >
-          Cancel appointment
+          {{ 'calendar.appt.cancel' | t }}
         </button>
       </div>
     </div>
@@ -73,11 +91,13 @@
   @if (declining()) {
     <div class="cancel">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Reason for the customer (optional)</mat-label>
+        <mat-label>{{ 'calendar.appt.declineReason' | t }}</mat-label>
         <input matInput [(ngModel)]="declineReason" maxlength="200" cdkFocusInitial />
       </mat-form-field>
       <div class="cancel__actions">
-        <button mat-button type="button" (click)="declining.set(false)">Back</button>
+        <button mat-button type="button" (click)="declining.set(false)">
+          {{ 'common.back' | t }}
+        </button>
         <button
           mat-flat-button
           type="button"
@@ -85,7 +105,7 @@
           (click)="declineRequest()"
           [disabled]="busy()"
         >
-          Decline request
+          {{ 'calendar.appt.decline' | t }}
         </button>
       </div>
     </div>
@@ -94,42 +114,46 @@
   <div class="action-buttons">
     @if (canManage() && !cancelling() && !declining() && a.status === 'Requested') {
       <button mat-flat-button (click)="confirmRequest()" [disabled]="busy()">
-        <mat-icon>check</mat-icon> Confirm
+        <mat-icon>check</mat-icon> {{ 'calendar.appt.confirm' | t }}
       </button>
       <button mat-button class="danger-text" (click)="declining.set(true)" [disabled]="busy()">
-        Decline…
+        {{ 'calendar.appt.declineOpen' | t }}
       </button>
     }
     @if (canManage() && !cancelling()) {
       @if (a.status === 'Booked') {
         <button mat-flat-button (click)="act('check-in')" [disabled]="busy()">
-          <mat-icon>how_to_reg</mat-icon> Check in
+          <mat-icon>how_to_reg</mat-icon> {{ 'appt.checkIn' | t }}
         </button>
         <button mat-stroked-button (click)="reschedule()" [disabled]="busy()">
-          <mat-icon>schedule</mat-icon> Reschedule
+          <mat-icon>schedule</mat-icon> {{ 'calendar.appt.reschedule' | t }}
         </button>
         @if (hasStarted()) {
           <button mat-stroked-button (click)="act('no-show')" [disabled]="busy()">
-            <mat-icon>person_off</mat-icon> No-show
+            <mat-icon>person_off</mat-icon> {{ 'appt.noShow' | t }}
           </button>
         }
       }
       @if (a.invoiceId) {
         <button mat-stroked-button (click)="openInvoice()">
           <mat-icon>receipt_long</mat-icon>
-          {{ a.invoiceNumber ? 'Invoice ' + a.invoiceNumber : 'Draft invoice' }}
+          {{
+            a.invoiceNumber
+              ? ('calendar.appt.invoice' | t: { number: a.invoiceNumber })
+              : ('calendar.appt.draftInvoice' | t)
+          }}
         </button>
       } @else if (a.status === 'Completed' && canBill()) {
         <button mat-flat-button (click)="createInvoice()" [disabled]="busy()">
-          <mat-icon>receipt_long</mat-icon> Create invoice
+          <mat-icon>receipt_long</mat-icon> {{ 'calendar.appt.createInvoice' | t }}
         </button>
       }
       @if (a.status === 'Booked' || a.status === 'CheckedIn') {
         <button mat-stroked-button (click)="act('complete')" [disabled]="busy()">
-          <mat-icon>task_alt</mat-icon> Complete
+          <mat-icon>task_alt</mat-icon> {{ 'appt.complete' | t }}
         </button>
         <button mat-button class="danger-text" (click)="cancelling.set(true)" [disabled]="busy()">
-          Cancel…
+          {{ 'calendar.appt.cancelOpen' | t }}
         </button>
       }
     }
@@ -137,5 +161,5 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-  <button mat-button (click)="close()">Close</button>
+  <button mat-button (click)="close()">{{ 'common.close' | t }}</button>
 </mat-dialog-actions>

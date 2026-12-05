@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../core/i18n/i18n';
 import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -16,6 +17,7 @@ import { Invoice, PAYMENT_METHODS, PaymentMethod } from './billing.models';
 @Component({
   selector: 'app-refund-dialog',
   imports: [
+    TranslatePipe,
     CurrencyPipe,
     ReactiveFormsModule,
     MatDialogModule,
@@ -26,17 +28,23 @@ import { Invoice, PAYMENT_METHODS, PaymentMethod } from './billing.models';
     MatIconModule,
   ],
   template: `
-    <h2 mat-dialog-title>Refund</h2>
+    <h2 mat-dialog-title>{{ 'billing.invoice.refund' | t }}</h2>
     <form [formGroup]="form" (ngSubmit)="save()" novalidate>
       <mat-dialog-content class="form-fields">
         <p class="muted">
-          {{ invoice.number }} · paid {{ invoice.paidAmount | currency: invoice.currency }}, can
-          refund
+          {{
+            'billing.refund.paidCanRefund'
+              | t
+                : {
+                    number: invoice.number,
+                    paid: invoice.paidAmount | currency: invoice.currency,
+                  }
+          }}
           <strong>{{ invoice.refundableAmount | currency: invoice.currency }}</strong>
         </p>
         <mat-button-toggle-group
           formControlName="method"
-          aria-label="Refund method"
+          [attr.aria-label]="'billing.refund.method' | t"
           class="methods"
         >
           @for (m of methods; track m.value) {
@@ -46,7 +54,7 @@ import { Invoice, PAYMENT_METHODS, PaymentMethod } from './billing.models';
           }
         </mat-button-toggle-group>
         <mat-form-field appearance="outline">
-          <mat-label>Amount</mat-label>
+          <mat-label>{{ 'billing.invoice.amount' | t }}</mat-label>
           <input
             matInput
             type="number"
@@ -58,21 +66,21 @@ import { Invoice, PAYMENT_METHODS, PaymentMethod } from './billing.models';
           />
           <span matTextSuffix>{{ invoice.currency }}</span>
           @if (form.controls.amount.hasError('max')) {
-            <mat-error>More than was paid</mat-error>
+            <mat-error>{{ 'billing.refund.moreThanPaid' | t }}</mat-error>
           }
         </mat-form-field>
         <mat-form-field appearance="outline">
-          <mat-label>Reason</mat-label>
+          <mat-label>{{ 'billing.refund.reason' | t }}</mat-label>
           <input
             matInput
             formControlName="reason"
             maxlength="200"
             required
             cdkFocusInitial
-            placeholder="Shown on the receipt"
+            [placeholder]="'billing.refund.reasonPlaceholder' | t"
           />
           @if (form.controls.reason.invalid) {
-            <mat-error>A reason is required</mat-error>
+            <mat-error>{{ 'billing.refund.reasonRequired' | t }}</mat-error>
           }
         </mat-form-field>
         @if (error(); as message) {
@@ -80,9 +88,12 @@ import { Invoice, PAYMENT_METHODS, PaymentMethod } from './billing.models';
         }
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" mat-dialog-close>Cancel</button>
+        <button mat-button type="button" mat-dialog-close>{{ 'common.cancel' | t }}</button>
         <button mat-flat-button type="submit" class="danger" [disabled]="saving()">
-          Refund {{ form.controls.amount.value | currency: invoice.currency }}
+          {{
+            'billing.refund.refundAmount'
+              | t: { amount: form.controls.amount.value | currency: invoice.currency }
+          }}
         </button>
       </mat-dialog-actions>
     </form>

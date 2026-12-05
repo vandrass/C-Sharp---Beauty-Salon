@@ -78,6 +78,12 @@ Done: E8-1 … E8-8. Moved: changing the sign-in email (via the salon for now), 
 
 ---
 
+## Sprint 9: Design refresh and languages ✅ done (see [sprint notes](sprints/sprint-9.md))
+
+Done: E9-1 … E9-5. Moved: emails in the customer's language, native-speaker review, illustrations → Later.
+
+---
+
 ## Epic E1: Identity and settings
 
 - **E1-1** As an owner, I want to invite staff members by email with a role, so they get their own accounts. *(5)* ✅
@@ -159,7 +165,7 @@ no-double-booking constraints.
 - **E9-2** Client portal visual design (mobile first): landing page, service cards, booking flow, account pages. *(8)* ✅
 - **E9-3** Back-office polish: dashboard with real figures, calendar density options, empty states and illustrations. *(5)* ✅ (illustrations → Later)
 - **E9-4** Accessibility pass (WCAG 2.2 AA): contrast, focus order, screen-reader labels; dark mode review. *(3)* ✅ (axe-core in CI)
-- **E9-5** Hebrew/Russian UI with right-to-left layout (moved here from "Later"; ADR 0013). *(8)* 🚧 part 1: language switch, RTL, sign-in and client portal; part 2: back office
+- **E9-5** Hebrew/Russian UI with right-to-left layout (moved here from "Later"; ADR 0013). *(8)* ✅ (emails stay English → Later)
 
 ## Later (post-1.0)
 

@@ -1,41 +1,41 @@
 <header class="page-header">
   <div>
-    <h1>My day</h1>
+    <h1>{{ 'nav.myDay' | t }}</h1>
     <p class="muted">
       @if (day(); as d) {
-        {{ d.staffName }} · {{ d.appointments.length }} appointment{{
-          d.appointments.length === 1 ? '' : 's'
-        }}
+        {{ 'myDay.subtitle' | t: { name: d.staffName, count: d.appointments.length } }}
         @if (d.appointments.length) {
-          · {{ done() }} done
+          · {{ 'myDay.done' | t: { count: done() } }}
         }
       } @else {
-        Your appointments
+        {{ 'myDay.yours' | t }}
       }
     </p>
   </div>
 </header>
 
-<nav class="day-nav" aria-label="Choose day">
-  <button mat-icon-button (click)="move(-1)" aria-label="Previous day">
+<nav class="day-nav" [attr.aria-label]="'day.choose' | t">
+  <button mat-icon-button (click)="move(-1)" [attr.aria-label]="'day.previous' | t">
     <mat-icon class="dir-icon">chevron_left</mat-icon>
   </button>
   <div class="day-nav__label">
     <span class="day-nav__date">{{ asDate(date()) | date: 'EEEE, d MMM' }}</span>
     @if (liveConnected()) {
-      <span class="day-nav__live" title="Updates live"><span aria-hidden="true">●</span> live</span>
+      <span class="day-nav__live" [title]="'day.liveTitle' | t"
+        ><span aria-hidden="true">●</span> {{ 'day.live' | t }}</span
+      >
     }
   </div>
-  <button mat-icon-button (click)="move(1)" aria-label="Next day">
+  <button mat-icon-button (click)="move(1)" [attr.aria-label]="'day.next' | t">
     <mat-icon class="dir-icon">chevron_right</mat-icon>
   </button>
   @if (!isToday()) {
-    <button mat-button (click)="move(0)">Today</button>
+    <button mat-button (click)="move(0)">{{ 'day.today' | t }}</button>
   }
 </nav>
 
 @if (loading()) {
-  <mat-progress-bar mode="indeterminate" aria-label="Loading your day" />
+  <mat-progress-bar mode="indeterminate" [attr.aria-label]="'myDay.loading' | t" />
 }
 
 @if (error(); as message) {
@@ -45,7 +45,7 @@
 } @else if (day(); as d) {
   @if (d.appointments.length === 0) {
     <mat-card appearance="outlined" class="state">
-      <mat-icon>event_available</mat-icon><span>No appointments on this day.</span>
+      <mat-icon>event_available</mat-icon><span>{{ 'myDay.empty' | t }}</span>
     </mat-card>
   } @else {
     <ol class="my-list">
@@ -60,7 +60,7 @@
           </div>
           <div class="my-item__body">
             <div class="my-item__who">{{ a.customerName }}</div>
-            <div class="muted">{{ a.serviceName }} · {{ a.durationMinutes }} min</div>
+            <div class="muted">{{ a.serviceName }} · {{ a.durationMinutes | duration }}</div>
             @if (a.customerPhone) {
               <a class="my-item__phone" [href]="'tel:' + a.customerPhone">
                 <mat-icon inline>call</mat-icon> {{ a.customerPhone | phone }}
@@ -79,7 +79,7 @@
                     (click)="act(a, 'check-in')"
                     [disabled]="busyId() === a.id"
                   >
-                    <mat-icon>how_to_reg</mat-icon> Check in
+                    <mat-icon>how_to_reg</mat-icon> {{ 'appt.checkIn' | t }}
                   </button>
                   @if (hasStarted(a)) {
                     <button
@@ -87,7 +87,7 @@
                       (click)="act(a, 'no-show')"
                       [disabled]="busyId() === a.id"
                     >
-                      <mat-icon>person_off</mat-icon> No-show
+                      <mat-icon>person_off</mat-icon> {{ 'appt.noShow' | t }}
                     </button>
                   }
                 }
@@ -97,7 +97,7 @@
                     (click)="act(a, 'complete')"
                     [disabled]="busyId() === a.id"
                   >
-                    <mat-icon>task_alt</mat-icon> Complete
+                    <mat-icon>task_alt</mat-icon> {{ 'appt.complete' | t }}
                   </button>
                 }
                 @default {

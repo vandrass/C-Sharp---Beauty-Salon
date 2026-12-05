@@ -1,12 +1,10 @@
 <header class="page-header">
   <div>
-    <h1>Billing</h1>
-    <p class="muted">
-      Invoices and receipts. Create one from a completed appointment in the calendar.
-    </p>
+    <h1>{{ 'nav.billing' | t }}</h1>
+    <p class="muted">{{ 'billing.lead' | t }}</p>
   </div>
   <a mat-stroked-button routerLink="/calendar"
-    ><mat-icon>calendar_month</mat-icon> Go to calendar</a
+    ><mat-icon>calendar_month</mat-icon> {{ 'billing.goToCalendar' | t }}</a
   >
 </header>
 
@@ -14,23 +12,23 @@
   <mat-button-toggle-group
     [value]="filter()"
     (change)="setFilter($event.value)"
-    aria-label="Show invoices"
+    [attr.aria-label]="'billing.show' | t"
     hideSingleSelectionIndicator
   >
-    <mat-button-toggle value="all">All</mat-button-toggle>
-    <mat-button-toggle value="drafts">Drafts</mat-button-toggle>
-    <mat-button-toggle value="unpaid">Unpaid</mat-button-toggle>
-    <mat-button-toggle value="void">Void</mat-button-toggle>
+    <mat-button-toggle value="all">{{ 'billing.all' | t }}</mat-button-toggle>
+    <mat-button-toggle value="drafts">{{ 'billing.drafts' | t }}</mat-button-toggle>
+    <mat-button-toggle value="unpaid">{{ 'billing.unpaid' | t }}</mat-button-toggle>
+    <mat-button-toggle value="void">{{ 'billing.void' | t }}</mat-button-toggle>
   </mat-button-toggle-group>
   <mat-form-field appearance="outline" class="filters__search" subscriptSizing="dynamic">
     <mat-icon matPrefix>search</mat-icon>
-    <mat-label>Customer or invoice number</mat-label>
+    <mat-label>{{ 'billing.search' | t }}</mat-label>
     <input matInput [ngModel]="search()" (ngModelChange)="onSearch($event)" />
   </mat-form-field>
 </div>
 
 @if (loading()) {
-  <mat-progress-bar mode="indeterminate" aria-label="Loading invoices" />
+  <mat-progress-bar mode="indeterminate" [attr.aria-label]="'billing.loading' | t" />
 }
 
 @if (error(); as message) {
@@ -43,13 +41,13 @@
     <span>
       @switch (filter()) {
         @case ('unpaid') {
-          Nothing to collect. Every issued invoice is paid.
+          {{ 'billing.nothingToCollect' | t }}
         }
         @case ('drafts') {
-          No drafts.
+          {{ 'billing.noDrafts' | t }}
         }
         @default {
-          No invoices yet. Complete an appointment in the calendar, then choose "Create invoice".
+          {{ 'billing.none' | t }}
         }
       }
     </span>
@@ -57,38 +55,40 @@
 } @else if (isWide()) {
   <table mat-table [dataSource]="invoices()" class="table">
     <ng-container matColumnDef="number">
-      <th mat-header-cell *matHeaderCellDef>Number</th>
+      <th mat-header-cell *matHeaderCellDef>{{ 'billing.number' | t }}</th>
       <td mat-cell *matCellDef="let i">
-        <span class="name">{{ i.number ?? 'Draft' }}</span>
+        <span class="name">{{ i.number ?? ('billing.state.Draft' | t) }}</span>
       </td>
     </ng-container>
     <ng-container matColumnDef="customer">
-      <th mat-header-cell *matHeaderCellDef>Customer</th>
+      <th mat-header-cell *matHeaderCellDef>{{ 'billing.customer' | t }}</th>
       <td mat-cell *matCellDef="let i">{{ i.customerName }}</td>
     </ng-container>
     <ng-container matColumnDef="date">
-      <th mat-header-cell *matHeaderCellDef>Issued</th>
+      <th mat-header-cell *matHeaderCellDef>{{ 'billing.issued' | t }}</th>
       <td mat-cell *matCellDef="let i">
         {{ i.issueDate ? (asDate(i.issueDate) | date: 'mediumDate') : '–' }}
       </td>
     </ng-container>
     <ng-container matColumnDef="total">
-      <th mat-header-cell *matHeaderCellDef class="num">Total</th>
+      <th mat-header-cell *matHeaderCellDef class="num">{{ 'billing.total' | t }}</th>
       <td mat-cell *matCellDef="let i" class="num">{{ i.total | currency: i.currency }}</td>
     </ng-container>
     <ng-container matColumnDef="balance">
-      <th mat-header-cell *matHeaderCellDef class="num">Balance</th>
+      <th mat-header-cell *matHeaderCellDef class="num">{{ 'billing.balance' | t }}</th>
       <td mat-cell *matCellDef="let i" class="num">
         {{ i.status === 'Issued' ? (i.balance | currency: i.currency) : '' }}
       </td>
     </ng-container>
     <ng-container matColumnDef="state">
-      <th mat-header-cell *matHeaderCellDef>Status</th>
+      <th mat-header-cell *matHeaderCellDef>{{ 'list.status' | t }}</th>
       <td mat-cell *matCellDef="let i">
         @let s = state(i);
         <span class="pill pill--{{ s.tone }}">{{ s.label }}</span>
         @if (i.isLegacy) {
-          <span class="pill pill--legacy" title="Imported from the old app">Legacy</span>
+          <span class="pill pill--legacy" [title]="'billing.legacyTitle' | t">{{
+            'billing.legacy' | t
+          }}</span>
         }
       </td>
     </ng-container>
@@ -100,11 +100,11 @@
       (click)="open(row)"
       (keydown.enter)="open(row)"
       tabindex="0"
-      [attr.aria-label]="(row.number ?? 'Draft') + ', ' + row.customerName"
+      [attr.aria-label]="(row.number ?? ('billing.state.Draft' | t)) + ', ' + row.customerName"
     ></tr>
   </table>
 } @else {
-  <ul class="cards" aria-label="Invoices">
+  <ul class="cards" [attr.aria-label]="'billing.list' | t">
     @for (i of invoices(); track i.id) {
       <li>
         <a class="invoice-card" [routerLink]="['/billing', i.id]">
@@ -112,7 +112,7 @@
             <div>
               <div class="name">{{ i.customerName }}</div>
               <div class="muted">
-                {{ i.number ?? 'Draft' }}
+                {{ i.number ?? ('billing.state.Draft' | t) }}
                 @if (i.issueDate) {
                   · {{ asDate(i.issueDate) | date: 'd MMM' }}
                 }
@@ -123,7 +123,9 @@
               @let s = state(i);
               <span class="pill pill--{{ s.tone }}">{{ s.label }}</span>
               @if (i.isLegacy) {
-                <span class="pill pill--legacy" title="Imported from the old app">Legacy</span>
+                <span class="pill pill--legacy" [title]="'billing.legacyTitle' | t">{{
+                  'billing.legacy' | t
+                }}</span>
               }
             </div>
           </div>
@@ -140,6 +142,6 @@
     [pageSize]="pageSize()"
     [pageSizeOptions]="[10, 25, 50, 100]"
     (page)="onPage($event)"
-    aria-label="Select page of invoices"
+    [attr.aria-label]="'billing.paginator' | t"
   />
 }

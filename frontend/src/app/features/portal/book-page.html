@@ -31,7 +31,7 @@
           @for (h of s.openingHours; track h.day) {
             <li>
               <span>{{ weekday(h.day) | date: 'EEEE' }}</span><span
-                >{{ hhmm(h.opens) }}–{{ hhmm(h.closes) }}</span
+                ><bdi dir="ltr">{{ hhmm(h.opens) }}–{{ hhmm(h.closes) }}</bdi></span
               >
             </li>
           }

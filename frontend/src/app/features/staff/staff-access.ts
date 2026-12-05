@@ -19,6 +19,7 @@ import { firstValueFrom } from 'rxjs';
 import { StaffRole } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/http/problem';
+import { TranslatePipe, translate } from '../../core/i18n/i18n';
 import { StaffMember } from './staff.models';
 
 interface StaffAccount {
@@ -28,16 +29,17 @@ interface StaffAccount {
 }
 
 const ROLE_HELP: Record<StaffRole, string> = {
-  Owner: 'Everything, including settings, refunds and inviting managers',
-  Manager: 'Everything except inviting owners or managers',
-  Receptionist: 'Calendar, customers and billing; no staff or settings changes',
-  Staff: 'Their own day on the phone (My day): check in and complete their appointments',
+  Owner: translate('staffAccess.help.Owner'),
+  Manager: translate('staffAccess.help.Manager'),
+  Receptionist: translate('staffAccess.help.Receptionist'),
+  Staff: translate('staffAccess.help.Staff'),
 };
 
 /** Who can sign in as this staff member: invite by email, see status, resend. */
 @Component({
   selector: 'app-staff-access',
   imports: [
+    TranslatePipe,
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
@@ -51,23 +53,15 @@ const ROLE_HELP: Record<StaffRole, string> = {
         @switch (a.status) {
           @case ('Active') {
             <mat-icon class="ok">verified_user</mat-icon>
-            <span
-              ><strong>{{ a.email }}</strong> can sign in as <strong>{{ a.role }}</strong>.</span
-            >
+            <span>{{ 'staffAccess.active' | t: { email: a.email, role: roleName(a.role) } }}</span>
           }
           @case ('Invited') {
             <mat-icon class="pending">schedule_send</mat-icon>
-            <span
-              >Invitation sent to <strong>{{ a.email }}</strong> ({{ a.role }}). Waiting for them to
-              set a password.</span
-            >
+            <span>{{ 'staffAccess.invited' | t: { email: a.email, role: roleName(a.role) } }}</span>
           }
           @default {
             <mat-icon>no_accounts</mat-icon>
-            <span
-              >No login yet. Invite {{ member().firstName }} to give them access to the back
-              office.</span
-            >
+            <span>{{ 'staffAccess.none' | t: { name: member().firstName } }}</span>
           }
         }
       </p>
@@ -75,21 +69,21 @@ const ROLE_HELP: Record<StaffRole, string> = {
       @if (a.status !== 'Active' && !readonly()) {
         <form [formGroup]="form" (ngSubmit)="invite()" class="invite" novalidate>
           <mat-form-field appearance="outline">
-            <mat-label>Email</mat-label>
+            <mat-label>{{ 'common.email' | t }}</mat-label>
             <input matInput type="email" formControlName="email" required />
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>Role</mat-label>
+            <mat-label>{{ 'staffAccess.role' | t }}</mat-label>
             <mat-select formControlName="role">
               @for (r of roles(); track r) {
-                <mat-option [value]="r">{{ r }}</mat-option>
+                <mat-option [value]="r">{{ roleName(r) }}</mat-option>
               }
             </mat-select>
             <mat-hint>{{ help[form.controls.role.value] }}</mat-hint>
           </mat-form-field>
           <button mat-flat-button type="submit" [disabled]="busy()">
             <mat-icon>send</mat-icon>
-            {{ a.status === 'Invited' ? 'Resend invitation' : 'Send invitation' }}
+            {{ (a.status === 'Invited' ? 'staffAccess.resend' : 'staffAccess.send') | t }}
           </button>
         </form>
       }
@@ -132,6 +126,11 @@ export class StaffAccess {
   readonly readonly = input(false);
 
   readonly help = ROLE_HELP;
+
+  /** Role names in the user's language (the API sends the English role name). */
+  roleName(role: string | null | undefined): string {
+    return role ? translate(`roles.${role as StaffRole}`) : '';
+  }
   readonly account = signal<StaffAccount | null>(null);
   readonly busy = signal(false);
   /** Only owners may grant owner or manager rights (enforced by the API too). */
@@ -166,11 +165,15 @@ export class StaffAccess {
           ),
         ),
       );
-      this.snackBar.open(`Invitation sent to ${this.form.controls.email.value}`, undefined, {
-        duration: 4000,
-      });
+      this.snackBar.open(
+        translate('staffAccess.sent', { email: this.form.controls.email.value }),
+        undefined,
+        {
+          duration: 4000,
+        },
+      );
     } catch (e) {
-      this.snackBar.open(errorMessage(e), 'Close');
+      this.snackBar.open(errorMessage(e), translate('common.close'));
     } finally {
       this.busy.set(false);
     }

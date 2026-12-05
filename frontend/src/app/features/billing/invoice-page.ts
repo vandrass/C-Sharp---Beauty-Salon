@@ -15,6 +15,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Observable, catchError, firstValueFrom, of, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/http/problem';
+import { TranslatePipe, translate } from '../../core/i18n/i18n';
 import { PhonePipe } from '../../shared/phone.pipe';
 import { asDate } from '../calendar/time';
 import { BillingApi } from './billing-api';
@@ -25,6 +26,7 @@ import { RefundDialog } from './refund-dialog';
 @Component({
   selector: 'app-invoice-page',
   imports: [
+    TranslatePipe,
     CurrencyPipe,
     DatePipe,
     PercentPipe,
@@ -84,7 +86,7 @@ export class InvoicePage {
         switchMap((id) =>
           this.api.get(id).pipe(
             catchError((e: unknown) => {
-              this.error.set(errorMessage(e, 'Could not load this invoice.'));
+              this.error.set(errorMessage(e, translate('billing.invoice.couldNotLoad')));
               return of(null);
             }),
           ),
@@ -112,7 +114,9 @@ export class InvoicePage {
   issue(): void {
     const i = this.invoice();
     if (i) {
-      void this.run(this.api.issue(i), (issued) => `Invoice ${issued.number} issued`);
+      void this.run(this.api.issue(i), (issued) =>
+        translate('billing.invoice.issuedToast', { number: issued.number }),
+      );
     }
   }
 
@@ -128,7 +132,11 @@ export class InvoicePage {
         if (updated) {
           this.set(updated);
           this.snackBar.open(
-            updated.balance === 0 ? 'Paid in full' : 'Payment recorded',
+            translate(
+              updated.balance === 0
+                ? 'billing.invoice.paidInFull'
+                : 'billing.invoice.paymentRecorded',
+            ),
             undefined,
             { duration: 3000 },
           );
@@ -147,7 +155,9 @@ export class InvoicePage {
       .subscribe((updated) => {
         if (updated) {
           this.set(updated);
-          this.snackBar.open('Refund recorded', undefined, { duration: 3000 });
+          this.snackBar.open(translate('billing.invoice.refundRecorded'), undefined, {
+            duration: 3000,
+          });
         }
       });
   }
@@ -167,9 +177,13 @@ export class InvoicePage {
     this.busy.set(true);
     try {
       await firstValueFrom(this.api.email(i.id, this.emailTo.trim()));
-      this.snackBar.open(`Receipt will be emailed to ${this.emailTo.trim()}`, undefined, {
-        duration: 4000,
-      });
+      this.snackBar.open(
+        translate('billing.invoice.emailQueued', { email: this.emailTo.trim() }),
+        undefined,
+        {
+          duration: 4000,
+        },
+      );
       this.emailing.set(false);
     } catch (e) {
       this.error.set(errorMessage(e));
@@ -181,9 +195,8 @@ export class InvoicePage {
   confirmVoid(): void {
     const i = this.invoice();
     if (i) {
-      void this.run(
-        this.api.void(i.id, this.voidReason.trim() || null),
-        () => 'Invoice voided',
+      void this.run(this.api.void(i.id, this.voidReason.trim() || null), () =>
+        translate('billing.invoice.voidedToast'),
       ).then(() => this.voiding.set(false));
     }
   }
@@ -193,7 +206,7 @@ export class InvoicePage {
     if (!i) return;
     try {
       await firstValueFrom(this.api.deleteDraft(i.id));
-      this.snackBar.open('Draft deleted', undefined, { duration: 3000 });
+      this.snackBar.open(translate('billing.invoice.draftDeleted'), undefined, { duration: 3000 });
       await this.router.navigate(['/billing']);
     } catch (e) {
       this.error.set(errorMessage(e));

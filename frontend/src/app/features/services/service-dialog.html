@@ -1,9 +1,9 @@
-<h2 mat-dialog-title>{{ isEdit ? 'Edit service' : 'New service' }}</h2>
+<h2 mat-dialog-title>{{ (isEdit ? 'services.edit' : 'services.new') | t }}</h2>
 
 <form [formGroup]="form" (ngSubmit)="save()" novalidate>
   <mat-dialog-content class="form-fields">
     <mat-form-field appearance="outline">
-      <mat-label>Name</mat-label>
+      <mat-label>{{ 'list.name' | t }}</mat-label>
       <input
         matInput
         formControlName="name"
@@ -12,12 +12,12 @@
         cdkFocusInitial
       />
       @if (form.controls.name.hasError('required')) {
-        <mat-error>Name is required</mat-error>
+        <mat-error>{{ 'list.nameRequired' | t }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Description (optional)</mat-label>
+      <mat-label>{{ 'services.description' | t }}</mat-label>
       <textarea
         matInput
         formControlName="description"
@@ -28,7 +28,7 @@
 
     <div class="form-row">
       <mat-form-field appearance="outline">
-        <mat-label>Duration</mat-label>
+        <mat-label>{{ 'services.duration' | t }}</mat-label>
         <input
           matInput
           type="number"
@@ -36,20 +36,20 @@
           [step]="rules.durationStep"
           required
         />
-        <span matTextSuffix>min</span>
+        <span matTextSuffix>{{ 'services.min' | t }}</span>
         @if (form.controls.durationMinutes.invalid) {
-          <mat-error
-            >{{ rules.minDuration }}–{{ rules.maxDuration }} min, steps of
-            {{ rules.durationStep }}</mat-error
-          >
+          <mat-error>{{
+            'services.durationRange'
+              | t: { min: rules.minDuration, max: rules.maxDuration, step: rules.durationStep }
+          }}</mat-error>
         }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-label>Price</mat-label>
+        <mat-label>{{ 'services.price' | t }}</mat-label>
         <input matInput type="number" formControlName="price" step="0.01" min="0" required />
         @if (form.controls.price.hasError('decimals')) {
-          <mat-error>At most 2 decimals</mat-error>
+          <mat-error>{{ 'services.decimals' | t }}</mat-error>
         } @else if (form.controls.price.invalid) {
           <mat-error>0 – {{ rules.maxPrice }}</mat-error>
         }
@@ -62,9 +62,9 @@
   </mat-dialog-content>
 
   <mat-dialog-actions align="end">
-    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-button type="button" mat-dialog-close>{{ 'common.cancel' | t }}</button>
     <button mat-flat-button type="submit" [disabled]="saving()">
-      {{ saving() ? 'Saving…' : 'Save' }}
+      {{ (saving() ? 'common.saving' : 'common.save') | t }}
     </button>
   </mat-dialog-actions>
 </form>

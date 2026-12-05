@@ -1,9 +1,9 @@
 <a mat-button routerLink="/staff" class="back"
-  ><mat-icon class="dir-icon">arrow_back</mat-icon> All staff</a
+  ><mat-icon class="dir-icon">arrow_back</mat-icon> {{ 'staff.allStaff' | t }}</a
 >
 
 @if (loading()) {
-  <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+  <mat-progress-bar mode="indeterminate" [attr.aria-label]="'staff.loadingOne' | t" />
 }
 
 @if (loadError(); as message) {
@@ -23,11 +23,11 @@
         <h1>
           {{ m.fullName }}
           @if (m.isArchived) {
-            <span class="chip chip--archived">Archived</span>
+            <span class="chip chip--archived">{{ 'list.archived' | t }}</span>
           }
         </h1>
         <p class="muted">
-          {{ m.jobTitle || 'No job title' }}
+          {{ m.jobTitle || ('staff.noJobTitle' | t) }}
           @if (m.phone) {
             · <a [href]="'tel:' + m.phone">{{ m.phone | phone }}</a>
           }
@@ -40,15 +40,21 @@
     @if (canManage()) {
       <div class="header-actions">
         @if (!m.isArchived) {
-          <button mat-stroked-button (click)="edit()"><mat-icon>edit</mat-icon> Edit</button>
+          <button mat-stroked-button (click)="edit()">
+            <mat-icon>edit</mat-icon> {{ 'list.edit' | t }}
+          </button>
         }
-        <button mat-icon-button [matMenuTriggerFor]="more" aria-label="More actions">
+        <button
+          mat-icon-button
+          [matMenuTriggerFor]="more"
+          [attr.aria-label]="'staff.moreActions' | t"
+        >
           <mat-icon>more_vert</mat-icon>
         </button>
         <mat-menu #more="matMenu" xPosition="before">
           <button mat-menu-item (click)="archive()">
             <mat-icon>{{ m.isArchived ? 'unarchive' : 'archive' }}</mat-icon>
-            {{ m.isArchived ? 'Restore' : 'Archive' }}
+            {{ (m.isArchived ? 'list.restore' : 'list.archive') | t }}
           </button>
         </mat-menu>
       </div>
@@ -57,7 +63,7 @@
 
   <mat-card appearance="outlined">
     <mat-tab-group mat-stretch-tabs="false" animationDuration="150ms">
-      <mat-tab label="Working hours">
+      <mat-tab [label]="'staff.tabs.hours' | t">
         <div class="tab">
           <app-working-hours-editor
             [member]="m"
@@ -66,12 +72,12 @@
           />
         </div>
       </mat-tab>
-      <mat-tab label="Time off">
+      <mat-tab [label]="'staff.tabs.timeOff' | t">
         <div class="tab">
           <app-time-off-editor [staffId]="m.id" [readonly]="!canManage() || m.isArchived" />
         </div>
       </mat-tab>
-      <mat-tab label="Services">
+      <mat-tab [label]="'staff.tabs.services' | t">
         <div class="tab">
           <app-staff-services-editor
             [member]="m"
@@ -81,7 +87,7 @@
         </div>
       </mat-tab>
       @if (canManage()) {
-        <mat-tab label="Login access">
+        <mat-tab [label]="'staff.tabs.access' | t">
           <div class="tab">
             <app-staff-access [member]="m" [readonly]="m.isArchived" />
           </div>
