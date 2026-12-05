@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../core/i18n/i18n';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -19,6 +20,7 @@ export interface StaffDialogData {
 @Component({
   selector: 'app-staff-dialog',
   imports: [
+    TranslatePipe,
     ReactiveFormsModule,
     MatDialogModule,
     MatFormFieldModule,

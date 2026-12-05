@@ -1,3 +1,4 @@
+import { translate } from '../../core/i18n/i18n';
 import { addDays } from '../calendar/time';
 
 export type ReportGrouping = 'Day' | 'Week' | 'Month';
@@ -42,11 +43,11 @@ export const MAX_RANGE_DAYS = 400;
 export type RangePreset = 'thisMonth' | 'lastMonth' | 'last30' | 'thisYear' | 'custom';
 
 export const PRESET_LABELS: Record<RangePreset, string> = {
-  thisMonth: 'This month',
-  lastMonth: 'Last month',
-  last30: 'Last 30 days',
-  thisYear: 'This year',
-  custom: 'Custom',
+  thisMonth: translate('reports.presets.thisMonth'),
+  lastMonth: translate('reports.presets.lastMonth'),
+  last30: translate('reports.presets.last30'),
+  thisYear: translate('reports.presets.thisYear'),
+  custom: translate('reports.presets.custom'),
 };
 
 /** Date range and a sensible grouping for a preset, relative to `today` ("yyyy-MM-dd"). */

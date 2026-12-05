@@ -11,6 +11,7 @@ import { Router, RouterLink } from '@angular/router';
 import { catchError, combineLatest, of, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/http/problem';
+import { TranslatePipe, translate } from '../../core/i18n/i18n';
 import { DurationPipe } from '../../shared/duration.pipe';
 import { PhonePipe } from '../../shared/phone.pipe';
 import { StaffApi } from './staff-api';
@@ -20,6 +21,7 @@ import { StaffMember, StaffSummary } from './staff.models';
 @Component({
   selector: 'app-staff-page',
   imports: [
+    TranslatePipe,
     RouterLink,
     DurationPipe,
     PhonePipe,
@@ -54,7 +56,7 @@ export class StaffPage {
       switchMap(([includeArchived]) =>
         this.api.list(includeArchived).pipe(
           catchError((e: unknown) => {
-            this.loadError.set(errorMessage(e, 'Could not load staff.'));
+            this.loadError.set(errorMessage(e, translate('staff.couldNotLoad')));
             return of<StaffSummary[]>([]);
           }),
         ),
@@ -74,7 +76,7 @@ export class StaffPage {
       .afterClosed()
       .subscribe((saved) => {
         if (saved) {
-          this.snackBar.open(`Added ${saved.fullName}. Now set their working hours.`, undefined, {
+          this.snackBar.open(translate('staff.added', { name: saved.fullName }), undefined, {
             duration: 4000,
           });
           void this.router.navigate(['/staff', saved.id]);

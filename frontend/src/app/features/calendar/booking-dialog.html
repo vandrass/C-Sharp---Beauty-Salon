@@ -1,7 +1,9 @@
-<h2 mat-dialog-title>{{ moving ? 'Reschedule appointment' : 'New appointment' }}</h2>
+<h2 mat-dialog-title>
+  {{ (moving ? 'calendar.book.reschedule' : 'calendar.newAppointment') | t }}
+</h2>
 
 @if (loadingSlots()) {
-  <mat-progress-bar mode="indeterminate" aria-label="Finding free times" />
+  <mat-progress-bar mode="indeterminate" [attr.aria-label]="'calendar.book.findingTimes' | t" />
 }
 
 <form [formGroup]="form" (ngSubmit)="save()" novalidate>
@@ -11,18 +13,20 @@
         <strong>{{ moving.customerName }}</strong> · {{ moving.serviceName }} ({{
           moving.durationMinutes | duration
         }})<br />
-        <span class="muted">Currently {{ hhmm(moving.start) }} with {{ moving.staffName }}</span>
+        <span class="muted">{{
+          'calendar.book.currently' | t: { time: hhmm(moving.start), staff: moving.staffName }
+        }}</span>
       </p>
     } @else {
       <div class="customer-row">
         <mat-form-field appearance="outline" class="grow">
-          <mat-label>Customer</mat-label>
+          <mat-label>{{ 'calendar.book.customer' | t }}</mat-label>
           <mat-icon matPrefix>person_search</mat-icon>
           <input
             matInput
             formControlName="customer"
             [matAutocomplete]="customers"
-            placeholder="Name or phone"
+            [placeholder]="'calendar.book.customerPlaceholder' | t"
             cdkFocusInitial
           />
           <mat-autocomplete #customers="matAutocomplete" [displayWith]="displayCustomer">
@@ -34,16 +38,16 @@
             }
           </mat-autocomplete>
           @if (form.controls.customer.touched && !customer()) {
-            <mat-error>Choose a customer from the list</mat-error>
+            <mat-error>{{ 'calendar.book.chooseCustomer' | t }}</mat-error>
           }
         </mat-form-field>
         <button mat-stroked-button type="button" (click)="newCustomer()" class="new-customer">
-          <mat-icon>person_add</mat-icon> New
+          <mat-icon>person_add</mat-icon> {{ 'calendar.book.new' | t }}
         </button>
       </div>
 
       <mat-form-field appearance="outline">
-        <mat-label>Service</mat-label>
+        <mat-label>{{ 'calendar.book.service' | t }}</mat-label>
         <mat-select formControlName="serviceId" required>
           @for (s of services(); track s.id) {
             <mat-option [value]="s.id">
@@ -57,13 +61,13 @@
 
     <div class="form-row">
       <mat-form-field appearance="outline">
-        <mat-label>Date</mat-label>
+        <mat-label>{{ 'calendar.book.date' | t }}</mat-label>
         <input matInput type="date" formControlName="date" required />
       </mat-form-field>
       <mat-form-field appearance="outline">
-        <mat-label>Staff</mat-label>
+        <mat-label>{{ 'calendar.book.staff' | t }}</mat-label>
         <mat-select formControlName="staffMemberId">
-          <mat-option value="">Anyone available</mat-option>
+          <mat-option value="">{{ 'calendar.book.anyone' | t }}</mat-option>
           @for (s of availability(); track s.staffMemberId) {
             <mat-option [value]="s.staffMemberId">{{ s.staffName }}</mat-option>
           }
@@ -71,14 +75,14 @@
       </mat-form-field>
     </div>
 
-    <section class="slots" aria-label="Free times">
+    <section class="slots" [attr.aria-label]="'calendar.book.freeTimes' | t">
       @if (!selectedService() && !moving) {
-        <p class="muted">Choose a service to see free times.</p>
+        <p class="muted">{{ 'calendar.book.chooseService' | t }}</p>
       } @else if (noSlots()) {
-        <p class="muted">No free times on this day. Try another date or staff member.</p>
+        <p class="muted">{{ 'calendar.book.noSlots' | t }}</p>
       } @else {
         @if (requestedTimeUnavailable()) {
-          <p class="form-error">That time isn't free. Pick one of these:</p>
+          <p class="form-error">{{ 'calendar.book.timeTaken' | t }}</p>
         }
         @for (group of visibleSlots(); track group.staffMemberId) {
           @if (group.slots.length > 0) {
@@ -87,7 +91,9 @@
                 <span class="dot" [style.background]="group.calendarColor"></span>
                 {{ group.staffName }}
               </div>
-              <mat-chip-listbox [attr.aria-label]="'Free times with ' + group.staffName">
+              <mat-chip-listbox
+                [attr.aria-label]="'calendar.book.freeWith' | t: { name: group.staffName }"
+              >
                 @for (time of group.slots; track time) {
                   <mat-chip-option
                     [selected]="isSelected(group.staffMemberId, time)"
@@ -104,7 +110,7 @@
 
     @if (!moving) {
       <mat-form-field appearance="outline">
-        <mat-label>Notes (optional)</mat-label>
+        <mat-label>{{ 'customers.notes' | t }}</mat-label>
         <textarea matInput formControlName="notes" rows="2" maxlength="1000"></textarea>
       </mat-form-field>
     }
@@ -115,14 +121,14 @@
   </mat-dialog-content>
 
   <mat-dialog-actions align="end">
-    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-button type="button" mat-dialog-close>{{ 'common.cancel' | t }}</button>
     <button mat-flat-button type="submit" [disabled]="!selection() || saving()">
       @if (saving()) {
-        Saving…
+        {{ 'common.saving' | t }}
       } @else if (selection(); as s) {
-        {{ moving ? 'Move to' : 'Book' }} {{ hhmm(s.time) }}
+        {{ (moving ? 'calendar.book.moveTo' : 'calendar.book.bookAt') | t: { time: hhmm(s.time) } }}
       } @else {
-        {{ moving ? 'Move' : 'Book' }}
+        {{ (moving ? 'calendar.book.move' : 'calendar.book.book') | t }}
       }
     </button>
   </mat-dialog-actions>

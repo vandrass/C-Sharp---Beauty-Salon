@@ -7,12 +7,12 @@
           [checked]="ranges.length > 0"
           [disabled]="readonly()"
           (change)="toggleDay(day, $event.checked)"
-          [attr.aria-label]="day + ' working'"
+          [attr.aria-label]="'hours.working' | t: { day: dayName(day) }"
         >
-          <span class="day__name">{{ day }}</span>
+          <span class="day__name">{{ dayName(day) }}</span>
         </mat-slide-toggle>
         @if (ranges.length === 0) {
-          <span class="muted day__off">Day off</span>
+          <span class="muted day__off">{{ 'calendar.dayOff' | t }}</span>
         }
       </div>
 
@@ -21,7 +21,9 @@
           @for (range of ranges; track $index) {
             <div class="range">
               <label>
-                <span class="visually-hidden">{{ day }} period {{ $index + 1 }} start</span>
+                <span class="visually-hidden">{{
+                  'hours.periodStart' | t: { day: dayName(day), n: $index + 1 }
+                }}</span>
                 <input
                   type="time"
                   step="300"
@@ -32,7 +34,9 @@
               </label>
               <span aria-hidden="true">–</span>
               <label>
-                <span class="visually-hidden">{{ day }} period {{ $index + 1 }} end</span>
+                <span class="visually-hidden">{{
+                  'hours.periodEnd' | t: { day: dayName(day), n: $index + 1 }
+                }}</span>
                 <input
                   type="time"
                   step="300"
@@ -46,7 +50,7 @@
                   mat-icon-button
                   type="button"
                   (click)="removeRange(day, $index)"
-                  [attr.aria-label]="'Remove ' + day + ' period ' + ($index + 1)"
+                  [attr.aria-label]="'hours.removePeriod' | t: { day: dayName(day), n: $index + 1 }"
                 >
                   <mat-icon>close</mat-icon>
                 </button>
@@ -55,7 +59,7 @@
           }
           @if (!readonly() && ranges.length < maxPeriods) {
             <button mat-button type="button" class="add" (click)="addRange(day)">
-              <mat-icon>add</mat-icon> Add break / second shift
+              <mat-icon>add</mat-icon> {{ 'hours.addPeriod' | t }}
             </button>
           }
           @if (errors()[day]; as error) {
@@ -70,7 +74,7 @@
 <div class="footer">
   <span class="total">
     <mat-icon inline>schedule</mat-icon>
-    {{ total() ? (total() | duration) + ' per week' : 'No working hours' }}
+    {{ total() ? ('hours.perWeek' | t: { hours: total() | duration }) : ('hours.none' | t) }}
   </span>
   @if (!readonly()) {
     <span class="spacer"></span>
@@ -78,18 +82,20 @@
       mat-button
       type="button"
       (click)="copyFirstToWorkingDays()"
-      matTooltip="Use the first working day's hours on every working day"
+      [matTooltip]="'hours.copyTip' | t"
     >
-      <mat-icon>content_copy</mat-icon> Same hours every day
+      <mat-icon>content_copy</mat-icon> {{ 'hours.copy' | t }}
     </button>
-    <button mat-button type="button" (click)="reset()" [disabled]="!dirty()">Reset</button>
+    <button mat-button type="button" (click)="reset()" [disabled]="!dirty()">
+      {{ 'hours.reset' | t }}
+    </button>
     <button
       mat-flat-button
       type="button"
       (click)="save()"
       [disabled]="!dirty() || !valid() || saving()"
     >
-      {{ saving() ? 'Saving…' : 'Save hours' }}
+      {{ (saving() ? 'common.saving' : 'hours.save') | t }}
     </button>
   }
 </div>

@@ -5,43 +5,50 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { errorMessage } from '../../core/http/problem';
+import { TranslatePipe, translate } from '../../core/i18n/i18n';
 import { Customer } from './customer.models';
 import { CustomersApi } from './customers-api';
 
 /** Confirms the irreversible "right to be forgotten" request. Closes with true when done. */
 @Component({
   selector: 'app-anonymize-dialog',
-  imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatDialogModule, MatIconModule],
+  imports: [
+    TranslatePipe,
+    FormsModule,
+    MatButtonModule,
+    MatCheckboxModule,
+    MatDialogModule,
+    MatIconModule,
+  ],
   template: `
-    <h2 mat-dialog-title>Anonymize {{ customer.fullName }}?</h2>
+    <h2 mat-dialog-title>{{ 'customers.anonymize.title' | t: { name: customer.fullName } }}</h2>
     <mat-dialog-content>
       <p>
-        This erases the customer's personal data on their request.
-        <strong>It can't be undone.</strong>
+        {{ 'customers.anonymize.intro' | t }}
+        <strong>{{ 'customers.anonymize.final' | t }}</strong>
       </p>
       <ul class="anon-list">
-        <li>Name, phone, email, birthday, notes and marketing consent are removed.</li>
-        <li>Appointment notes and queued emails to them are deleted.</li>
-        <li>
-          Visits and invoices stay for your records and revenue. Issued invoices keep the name, as
-          tax law requires.
-        </li>
+        <li>{{ 'customers.anonymize.removed' | t }}</li>
+        <li>{{ 'customers.anonymize.deleted' | t }}</li>
+        <li>{{ 'customers.anonymize.kept' | t }}</li>
       </ul>
-      <p class="muted">Tip: download their data first if they asked for a copy.</p>
-      <mat-checkbox [(ngModel)]="understood">I understand this can't be undone</mat-checkbox>
+      <p class="muted">{{ 'customers.anonymize.tip' | t }}</p>
+      <mat-checkbox [(ngModel)]="understood">{{
+        'customers.anonymize.understood' | t
+      }}</mat-checkbox>
       @if (error(); as message) {
         <p class="form-error" role="alert">{{ message }}</p>
       }
     </mat-dialog-content>
     <mat-dialog-actions align="end">
-      <button mat-button mat-dialog-close>Cancel</button>
+      <button mat-button mat-dialog-close>{{ 'common.cancel' | t }}</button>
       <button
         mat-flat-button
         class="danger-button"
         (click)="confirm()"
         [disabled]="!understood || busy()"
       >
-        <mat-icon>person_remove</mat-icon> Anonymize
+        <mat-icon>person_remove</mat-icon> {{ 'customers.anonymize.confirm' | t }}
       </button>
     </mat-dialog-actions>
   `,
@@ -76,7 +83,7 @@ export class AnonymizeDialog {
       next: () => this.ref.close(true),
       error: (e: unknown) => {
         this.busy.set(false);
-        this.error.set(errorMessage(e, 'Could not anonymize the customer.'));
+        this.error.set(errorMessage(e, translate('customers.anonymize.failed')));
       },
     });
   }

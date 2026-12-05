@@ -71,7 +71,7 @@
       <mat-menu #userMenu="matMenu" xPosition="before">
         <div class="shell__menu-header" mat-menu-item disabled>
           <span>{{ user()?.email }}</span>
-          <small>{{ user()?.roles?.join(', ') }}</small>
+          <small>{{ roleNames() }}</small>
         </div>
         <button mat-menu-item (click)="changePassword()">
           <mat-icon>key</mat-icon>

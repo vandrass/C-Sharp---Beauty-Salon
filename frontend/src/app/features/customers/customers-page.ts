@@ -28,6 +28,7 @@ import {
 } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/http/problem';
+import { TranslatePipe, translate } from '../../core/i18n/i18n';
 import { Paged } from '../../shared/paged';
 import { PhonePipe } from '../../shared/phone.pipe';
 import { Customer } from './customer.models';
@@ -40,6 +41,7 @@ const EMPTY: Paged<Customer> = { items: [], page: 1, pageSize: 25, total: 0 };
 @Component({
   selector: 'app-customers-page',
   imports: [
+    TranslatePipe,
     DatePipe,
     NgTemplateOutlet,
     PhonePipe,
@@ -108,7 +110,7 @@ export class CustomersPage {
       switchMap(([search, includeArchived, page, pageSize]) =>
         this.api.list({ search, includeArchived, page, pageSize }).pipe(
           catchError((e: unknown) => {
-            this.loadError.set(errorMessage(e, 'Could not load customers.'));
+            this.loadError.set(errorMessage(e, translate('customers.couldNotLoad')));
             return of(EMPTY);
           }),
         ),
@@ -135,7 +137,11 @@ export class CustomersPage {
       .afterClosed()
       .subscribe((saved) => {
         if (saved) {
-          this.snackBar.open(`Saved ${saved.fullName}`, undefined, { duration: 3000 });
+          this.snackBar.open(
+            translate('customers.savedName', { name: saved.fullName }),
+            undefined,
+            { duration: 3000 },
+          );
           this.refresh();
         }
       });
@@ -145,12 +151,16 @@ export class CustomersPage {
     this.api.archive(customer.id).subscribe({
       next: () => {
         this.snackBar
-          .open(`Archived ${customer.fullName}`, 'Undo', { duration: 5000 })
+          .open(
+            translate('customers.archivedName', { name: customer.fullName }),
+            translate('list.undo'),
+            { duration: 5000 },
+          )
           .onAction()
           .subscribe(() => this.restore(customer));
         this.refresh();
       },
-      error: (e: unknown) => this.snackBar.open(errorMessage(e), 'Close'),
+      error: (e: unknown) => this.snackBar.open(errorMessage(e), translate('common.close')),
     });
   }
 
@@ -164,7 +174,7 @@ export class CustomersPage {
       .afterClosed()
       .subscribe((done) => {
         if (done) {
-          this.snackBar.open('Personal data erased', undefined, { duration: 3000 });
+          this.snackBar.open(translate('customers.erased'), undefined, { duration: 3000 });
           this.reload.update((n) => n + 1);
         }
       });
@@ -173,10 +183,14 @@ export class CustomersPage {
   restore(customer: Customer): void {
     this.api.restore(customer.id).subscribe({
       next: () => {
-        this.snackBar.open(`Restored ${customer.fullName}`, undefined, { duration: 3000 });
+        this.snackBar.open(
+          translate('customers.restoredName', { name: customer.fullName }),
+          undefined,
+          { duration: 3000 },
+        );
         this.refresh();
       },
-      error: (e: unknown) => this.snackBar.open(errorMessage(e), 'Close'),
+      error: (e: unknown) => this.snackBar.open(errorMessage(e), translate('common.close')),
     });
   }
 

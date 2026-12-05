@@ -1,3 +1,4 @@
+import { translate } from '../../core/i18n/i18n';
 import { AppointmentStatus } from '../calendar/calendar.models';
 
 export interface DashboardAppointments {
@@ -49,5 +50,11 @@ export function changeVsLastMonth(thisMonth: number, lastMonth: number): string 
 }
 
 export function greeting(hour: number): string {
-  return hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  return translate(
+    hour < 12
+      ? 'dashboard.goodMorning'
+      : hour < 18
+        ? 'dashboard.goodAfternoon'
+        : 'dashboard.goodEvening',
+  );
 }

@@ -34,7 +34,9 @@
         <li class="appt" [class.appt--new]="a.id === booked()">
           <div class="appt__when">
             <span class="appt__day">{{ asDate(a.date) | date: 'EEE d MMM' }}</span>
-            <span class="appt__time">{{ hhmm(a.startTime) }}–{{ hhmm(a.endTime) }}</span>
+            <span class="appt__time"
+              ><bdi dir="ltr">{{ hhmm(a.startTime) }}–{{ hhmm(a.endTime) }}</bdi></span
+            >
           </div>
           <div class="appt__what">
             <strong>{{ a.serviceName }}</strong>

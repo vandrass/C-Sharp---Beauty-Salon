@@ -12,6 +12,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/http/problem';
+import { TranslatePipe, translate } from '../../core/i18n/i18n';
 import { SalonProfile, SalonSettings } from '../../core/salon-settings';
 import { asDate, today } from '../calendar/time';
 import { DataImportPanel } from './data-import-panel';
@@ -28,6 +29,7 @@ interface TaxRate {
 @Component({
   selector: 'app-settings-page',
   imports: [
+    TranslatePipe,
     DataImportPanel,
     OnlineBookingPanel,
     DatePipe,
@@ -121,9 +123,9 @@ export class SettingsPage {
       this.version = saved.version;
       this.salon.profile.set(saved);
       this.profile.markAsPristine();
-      this.snackBar.open('Salon details saved', undefined, { duration: 3000 });
+      this.snackBar.open(translate('settings.saved'), undefined, { duration: 3000 });
     } catch (e) {
-      this.snackBar.open(errorMessage(e), 'Close');
+      this.snackBar.open(errorMessage(e), translate('common.close'));
     } finally {
       this.saving.set(false);
     }
@@ -139,9 +141,9 @@ export class SettingsPage {
         this.http.post('/api/v1/settings/tax-rates', this.newRate.getRawValue()),
       );
       this.rates.set(await firstValueFrom(this.http.get<TaxRate[]>('/api/v1/settings/tax-rates')));
-      this.snackBar.open('VAT rate scheduled', undefined, { duration: 3000 });
+      this.snackBar.open(translate('settings.rateScheduled'), undefined, { duration: 3000 });
     } catch (e) {
-      this.snackBar.open(errorMessage(e), 'Close');
+      this.snackBar.open(errorMessage(e), translate('common.close'));
     }
   }
 
@@ -150,7 +152,7 @@ export class SettingsPage {
       await firstValueFrom(this.http.delete(`/api/v1/settings/tax-rates/${rate.id}`));
       this.rates.update((list) => list.filter((r) => r.id !== rate.id));
     } catch (e) {
-      this.snackBar.open(errorMessage(e), 'Close');
+      this.snackBar.open(errorMessage(e), translate('common.close'));
     }
   }
 }

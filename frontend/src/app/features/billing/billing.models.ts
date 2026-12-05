@@ -1,3 +1,4 @@
+import { translate } from '../../core/i18n/i18n';
 export type InvoiceStatus = 'Draft' | 'Issued' | 'Void';
 export type PaymentStatus = 'Unpaid' | 'PartiallyPaid' | 'Paid' | 'Refunded';
 export type DiscountType = 'None' | 'Percent' | 'Amount';
@@ -69,17 +70,21 @@ export interface Invoice extends InvoiceSummary {
 }
 
 export const PAYMENT_METHODS: { value: PaymentMethod; label: string; icon: string }[] = [
-  { value: 'Cash', label: 'Cash', icon: 'payments' },
-  { value: 'Card', label: 'Card', icon: 'credit_card' },
-  { value: 'BankTransfer', label: 'Bank transfer', icon: 'account_balance' },
-  { value: 'Other', label: 'Other', icon: 'more_horiz' },
+  { value: 'Cash', label: translate('billing.methods.Cash'), icon: 'payments' },
+  { value: 'Card', label: translate('billing.methods.Card'), icon: 'credit_card' },
+  {
+    value: 'BankTransfer',
+    label: translate('billing.methods.BankTransfer'),
+    icon: 'account_balance',
+  },
+  { value: 'Other', label: translate('billing.methods.Other'), icon: 'more_horiz' },
 ];
 
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
-  Unpaid: 'Unpaid',
-  PartiallyPaid: 'Partly paid',
-  Paid: 'Paid',
-  Refunded: 'Refunded',
+  Unpaid: translate('billing.state.Unpaid'),
+  PartiallyPaid: translate('billing.state.PartiallyPaid'),
+  Paid: translate('billing.state.Paid'),
+  Refunded: translate('billing.state.Refunded'),
 };
 
 /** One label for the list: drafts and voids by status, issued invoices by payment state. */
@@ -87,10 +92,12 @@ export function invoiceState(i: Pick<InvoiceSummary, 'status' | 'paymentStatus'>
   label: string;
   tone: 'draft' | 'open' | 'partial' | 'paid' | 'void' | 'refunded';
 } {
-  if (i.status === 'Draft') return { label: 'Draft', tone: 'draft' };
-  if (i.status === 'Void') return { label: 'Void', tone: 'void' };
-  if (i.paymentStatus === 'Refunded') return { label: 'Refunded', tone: 'refunded' };
-  if (i.paymentStatus === 'Paid') return { label: 'Paid', tone: 'paid' };
-  if (i.paymentStatus === 'PartiallyPaid') return { label: 'Partly paid', tone: 'partial' };
-  return { label: 'Unpaid', tone: 'open' };
+  if (i.status === 'Draft') return { label: translate('billing.state.Draft'), tone: 'draft' };
+  if (i.status === 'Void') return { label: translate('billing.state.Void'), tone: 'void' };
+  if (i.paymentStatus === 'Refunded')
+    return { label: translate('billing.state.Refunded'), tone: 'refunded' };
+  if (i.paymentStatus === 'Paid') return { label: translate('billing.state.Paid'), tone: 'paid' };
+  if (i.paymentStatus === 'PartiallyPaid')
+    return { label: translate('billing.state.PartiallyPaid'), tone: 'partial' };
+  return { label: translate('billing.state.Unpaid'), tone: 'open' };
 }

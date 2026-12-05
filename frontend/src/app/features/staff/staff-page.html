@@ -1,42 +1,42 @@
 <header class="page-header">
   <div>
-    <h1>Staff</h1>
-    <p class="muted">Who works here, when, and which services they perform.</p>
+    <h1>{{ 'nav.staff' | t }}</h1>
+    <p class="muted">{{ 'staff.lead' | t }}</p>
   </div>
   @if (canManage()) {
     <button mat-flat-button (click)="create()">
       <mat-icon>person_add</mat-icon>
-      New staff member
+      {{ 'staff.new' | t }}
     </button>
   }
 </header>
 
 <div class="filters">
   <mat-slide-toggle [checked]="includeArchived()" (change)="includeArchived.set($event.checked)">
-    Show archived
+    {{ 'list.showArchived' | t }}
   </mat-slide-toggle>
 </div>
 
 @if (loading()) {
-  <mat-progress-bar mode="indeterminate" aria-label="Loading staff" />
+  <mat-progress-bar mode="indeterminate" [attr.aria-label]="'staff.loading' | t" />
 }
 
 @if (loadError(); as message) {
   <mat-card appearance="outlined" class="state state--error" role="alert">
     <mat-icon>error</mat-icon>
     <span>{{ message }}</span>
-    <button mat-button (click)="refresh()">Retry</button>
+    <button mat-button (click)="refresh()">{{ 'list.retry' | t }}</button>
   </mat-card>
 } @else if (!loading() && staff().length === 0) {
   <mat-card appearance="outlined" class="state">
     <mat-icon>badge</mat-icon>
-    <span>No staff members yet.</span>
+    <span>{{ 'staff.none' | t }}</span>
     @if (canManage()) {
-      <button mat-button (click)="create()">Add the first one</button>
+      <button mat-button (click)="create()">{{ 'customers.addFirst' | t }}</button>
     }
   </mat-card>
 } @else {
-  <ul class="grid" aria-label="Staff">
+  <ul class="grid" [attr.aria-label]="'nav.staff' | t">
     @for (s of staff(); track s.id) {
       <li>
         <a class="member" [routerLink]="['/staff', s.id]" [class.row--archived]="s.isArchived">
@@ -50,24 +50,26 @@
           </span>
           <span class="member__body">
             <span class="name">{{ s.fullName }}</span>
-            <span class="muted">{{ s.jobTitle || 'No job title' }}</span>
+            <span class="muted">{{ s.jobTitle || ('staff.noJobTitle' | t) }}</span>
             <span class="member__stats">
               <span
                 ><mat-icon inline>schedule</mat-icon>
                 {{
-                  s.weeklyMinutes ? (s.weeklyMinutes | duration) + ' / week' : 'No hours set'
+                  s.weeklyMinutes
+                    ? ('staff.perWeek' | t: { hours: s.weeklyMinutes | duration })
+                    : ('staff.noHours' | t)
                 }}</span
               >
               <span
-                ><mat-icon inline>spa</mat-icon> {{ s.serviceCount }}
-                {{ s.serviceCount === 1 ? 'service' : 'services' }}</span
+                ><mat-icon inline>spa</mat-icon>
+                {{ 'staff.serviceCount' | t: { count: s.serviceCount } }}</span
               >
             </span>
             @if (s.phone) {
               <span class="muted">{{ s.phone | phone }}</span>
             }
             @if (s.isArchived) {
-              <span class="chip chip--archived">Archived</span>
+              <span class="chip chip--archived">{{ 'list.archived' | t }}</span>
             }
           </span>
           <mat-icon class="member__chevron dir-icon" aria-hidden="true">chevron_right</mat-icon>

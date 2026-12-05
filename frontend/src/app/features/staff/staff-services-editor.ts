@@ -16,6 +16,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { firstValueFrom } from 'rxjs';
 import { errorMessage } from '../../core/http/problem';
+import { TranslatePipe, translate } from '../../core/i18n/i18n';
 import { DurationPipe } from '../../shared/duration.pipe';
 import { SalonService } from '../services/service.models';
 import { ServicesApi } from '../services/services-api';
@@ -25,7 +26,7 @@ import { StaffMember } from './staff.models';
 /** Which services this person can perform (used later to offer only qualified staff when booking). */
 @Component({
   selector: 'app-staff-services-editor',
-  imports: [CurrencyPipe, DurationPipe, MatCheckboxModule, MatButtonModule],
+  imports: [TranslatePipe, CurrencyPipe, DurationPipe, MatCheckboxModule, MatButtonModule],
   templateUrl: './staff-services-editor.html',
   styleUrl: './staff-services-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -79,10 +80,10 @@ export class StaffServicesEditor {
       const updated = await firstValueFrom(
         this.staffApi.setServices(m.id, [...this.selected()], m.version),
       );
-      this.snackBar.open('Services saved', undefined, { duration: 3000 });
+      this.snackBar.open(translate('staffServices.saved'), undefined, { duration: 3000 });
       this.saved.emit(updated);
     } catch (e) {
-      this.snackBar.open(errorMessage(e), 'Close');
+      this.snackBar.open(errorMessage(e), translate('common.close'));
     } finally {
       this.saving.set(false);
     }

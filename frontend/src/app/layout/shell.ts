@@ -75,6 +75,10 @@ export class Shell {
       .toUpperCase(),
   );
 
+  readonly roleNames = computed(() =>
+    (this.user()?.roles ?? []).map((r) => this.i18n.t(`roles.${r}`)).join(', '),
+  );
+
   readonly nav = computed<NavItem[]>(() =>
     (
       [

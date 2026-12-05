@@ -20,6 +20,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { catchError, debounceTime, map, of, switchMap, tap } from 'rxjs';
 import { errorMessage } from '../../core/http/problem';
+import { Key, TranslatePipe, translate } from '../../core/i18n/i18n';
 import { BarChart, BarDatum } from '../../shared/chart/bar-chart';
 import { asDate, today } from '../calendar/time';
 import { ReportsApi } from './reports-api';
@@ -39,6 +40,7 @@ import {
 @Component({
   selector: 'app-reports-page',
   imports: [
+    TranslatePipe,
     CurrencyPipe,
     FormsModule,
     BarChart,
@@ -75,9 +77,9 @@ export class ReportsPage {
     const { from, to } = this.query();
     const days = rangeDays(from, to);
     if (days === 0) {
-      return 'The end date must be on or after the start date.';
+      return translate('reports.endBeforeStart');
     }
-    return days > MAX_RANGE_DAYS ? `A report can cover at most ${MAX_RANGE_DAYS} days.` : null;
+    return days > MAX_RANGE_DAYS ? translate('reports.tooLong', { days: MAX_RANGE_DAYS }) : null;
   });
 
   readonly report = toSignal(
@@ -92,7 +94,7 @@ export class ReportsPage {
           ? of(null)
           : this.api.revenue(q).pipe(
               catchError((e: unknown) => {
-                this.error.set(errorMessage(e, 'Could not load the report.'));
+                this.error.set(errorMessage(e, translate('reports.couldNotLoad')));
                 return of(null);
               }),
             ),
@@ -108,7 +110,7 @@ export class ReportsPage {
     return r && r.invoices > 0 ? r.revenue / r.invoices : 0;
   });
 
-  readonly chartTitle = computed(() => `Revenue per ${this.query().groupBy.toLowerCase()}`);
+  readonly chartTitle = computed(() => translate(`reports.per.${this.query().groupBy}`));
 
   readonly bars = computed<BarDatum[]>(() => {
     const r = this.report();
@@ -148,6 +150,10 @@ export class ReportsPage {
     return this.api.exportUrl(this.query(), format);
   }
 
+  periodHeading(grouping: ReportGrouping): Key {
+    return grouping === 'Week' ? 'reports.weekStarting' : `reports.${grouping}`;
+  }
+
   periodLabel(start: string, grouping: ReportGrouping, short: boolean): string {
     const d = asDate(start);
     switch (grouping) {
@@ -156,7 +162,7 @@ export class ReportsPage {
       case 'Week':
         return short
           ? (this.date.transform(d, 'd MMM') ?? start)
-          : `Week of ${this.date.transform(d, 'd MMM y')}`;
+          : translate('reports.weekOf', { date: this.date.transform(d, 'd MMM y') });
       default:
         return this.date.transform(d, short ? 'd MMM' : 'EEEE, d MMM y') ?? start;
     }

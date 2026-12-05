@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../core/i18n/i18n';
 import { SalonSettings } from '../../core/salon-settings';
 import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
@@ -59,6 +60,7 @@ interface Selection {
 @Component({
   selector: 'app-booking-dialog',
   imports: [
+    TranslatePipe,
     CurrencyPipe,
     DurationPipe,
     PhonePipe,

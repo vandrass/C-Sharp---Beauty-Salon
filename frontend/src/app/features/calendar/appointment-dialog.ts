@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../core/i18n/i18n';
 import { SalonSettings } from '../../core/salon-settings';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
@@ -28,6 +29,7 @@ import { asDate, hhmm, nowMinutes, today, toMinutes } from './time';
 @Component({
   selector: 'app-appointment-dialog',
   imports: [
+    TranslatePipe,
     CurrencyPipe,
     DatePipe,
     DurationPipe,

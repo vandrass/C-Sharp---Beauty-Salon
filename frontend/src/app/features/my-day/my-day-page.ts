@@ -16,6 +16,8 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { catchError, filter, merge, of, switchMap, tap } from 'rxjs';
 import { errorMessage } from '../../core/http/problem';
+import { TranslatePipe, translate } from '../../core/i18n/i18n';
+import { DurationPipe } from '../../shared/duration.pipe';
 import { PhonePipe } from '../../shared/phone.pipe';
 import { CalendarApi, StatusAction } from '../calendar/calendar-api';
 import { CalendarLive } from '../calendar/calendar-live';
@@ -33,8 +35,10 @@ export interface MyDay {
 @Component({
   selector: 'app-my-day-page',
   imports: [
+    TranslatePipe,
     DatePipe,
     PhonePipe,
+    DurationPipe,
     MatButtonModule,
     MatCardModule,
     MatIconModule,
@@ -84,7 +88,7 @@ export class MyDayPage {
         switchMap(() =>
           this.http.get<MyDay>('/api/v1/my/day', { params: { date: this.date() } }).pipe(
             catchError((e: unknown) => {
-              this.error.set(errorMessage(e, 'Could not load your day.'));
+              this.error.set(errorMessage(e, translate('myDay.couldNotLoad')));
               return of(null);
             }),
           ),
@@ -117,7 +121,10 @@ export class MyDayPage {
             : d,
         );
         this.snackBar.open(
-          `${updated.customerName}: ${this.labels[updated.status].toLowerCase()}`,
+          translate('appt.statusChanged', {
+            name: updated.customerName,
+            status: this.labels[updated.status],
+          }),
           undefined,
           {
             duration: 2500,
@@ -126,9 +133,13 @@ export class MyDayPage {
       },
       error: (e: unknown) => {
         this.busyId.set(null);
-        this.snackBar.open(errorMessage(e, 'Could not update the appointment.'), 'OK', {
-          duration: 5000,
-        });
+        this.snackBar.open(
+          errorMessage(e, translate('appt.couldNotUpdate')),
+          translate('common.ok'),
+          {
+            duration: 5000,
+          },
+        );
         this.reload.update((n) => n + 1);
       },
     });

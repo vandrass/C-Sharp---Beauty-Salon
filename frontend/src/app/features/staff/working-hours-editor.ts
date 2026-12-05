@@ -15,6 +15,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { firstValueFrom } from 'rxjs';
 import { errorMessage } from '../../core/http/problem';
+import { TranslatePipe, translate } from '../../core/i18n/i18n';
 import { DurationPipe } from '../../shared/duration.pipe';
 import { DayName, WEEK_DAYS } from '../../shared/settings';
 import { StaffApi } from './staff-api';
@@ -26,7 +27,14 @@ const DEFAULT_RANGE: TimeRange = { start: '09:00', end: '17:00' };
 /** Weekly schedule editor: each day is off or has 1–3 working periods (split shifts). */
 @Component({
   selector: 'app-working-hours-editor',
-  imports: [DurationPipe, MatButtonModule, MatIconModule, MatSlideToggleModule, MatTooltipModule],
+  imports: [
+    TranslatePipe,
+    DurationPipe,
+    MatButtonModule,
+    MatIconModule,
+    MatSlideToggleModule,
+    MatTooltipModule,
+  ],
   templateUrl: './working-hours-editor.html',
   styleUrl: './working-hours-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,6 +48,10 @@ export class WorkingHoursEditor {
   readonly saved = output<StaffMember>();
 
   readonly days = WEEK_DAYS;
+
+  dayName(day: DayName): string {
+    return translate(`weekdays.${day}`);
+  }
   readonly maxPeriods = STAFF_RULES.maxPeriodsPerDay;
   readonly week = signal<Week>(toWeek([]));
   readonly saving = signal(false);
@@ -115,10 +127,10 @@ export class WorkingHoursEditor {
       const updated = await firstValueFrom(
         this.api.setWorkingHours(m.id, fromWeek(this.week()), m.version),
       );
-      this.snackBar.open('Working hours saved', undefined, { duration: 3000 });
+      this.snackBar.open(translate('hours.saved'), undefined, { duration: 3000 });
       this.saved.emit(updated);
     } catch (e) {
-      this.snackBar.open(errorMessage(e), 'Close');
+      this.snackBar.open(errorMessage(e), translate('common.close'));
     } finally {
       this.saving.set(false);
     }

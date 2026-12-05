@@ -10,12 +10,14 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { errorMessage } from '../../core/http/problem';
+import { TranslatePipe, translate } from '../../core/i18n/i18n';
 import { BookingRules } from '../portal/portal.models';
 
 /** The owner's rules for the client portal (E8-6, ADR 0011). Limits mirror OnlineBookingPolicy on the server. */
 @Component({
   selector: 'app-online-booking-panel',
   imports: [
+    TranslatePipe,
     ReactiveFormsModule,
     RouterLink,
     MatCardModule,
@@ -26,21 +28,23 @@ import { BookingRules } from '../portal/portal.models';
   ],
   template: `
     <mat-card appearance="outlined" class="ob">
-      <h2>Online booking</h2>
+      <h2>{{ 'settings.online.title' | t }}</h2>
       <p class="muted">
-        Rules for customers booking themselves at <a routerLink="/book">/book</a>. The front desk
-        can always book and cancel.
+        {{ 'settings.online.leadBefore' | t }} <a routerLink="/book">/book</a
+        >{{ 'settings.online.leadAfter' | t }}
       </p>
       <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-        <mat-slide-toggle formControlName="enabled">Customers can book online</mat-slide-toggle>
+        <mat-slide-toggle formControlName="enabled">{{
+          'settings.online.enabled' | t
+        }}</mat-slide-toggle>
         <div class="ob__grid">
           <mat-form-field appearance="outline">
-            <mat-label>Book up to</mat-label>
+            <mat-label>{{ 'settings.online.bookUpTo' | t }}</mat-label>
             <input matInput type="number" formControlName="maxDaysAhead" min="1" max="365" />
-            <span matTextSuffix>days ahead</span>
+            <span matTextSuffix>{{ 'settings.online.daysAhead' | t }}</span>
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>Minimum notice</mat-label>
+            <mat-label>{{ 'settings.online.minNotice' | t }}</mat-label>
             <input
               matInput
               type="number"
@@ -49,16 +53,16 @@ import { BookingRules } from '../portal/portal.models';
               max="168"
               step="0.5"
             />
-            <span matTextSuffix>hours</span>
+            <span matTextSuffix>{{ 'settings.online.hours' | t }}</span>
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>Cancel online up to</mat-label>
+            <mat-label>{{ 'settings.online.cancelUpTo' | t }}</mat-label>
             <input matInput type="number" formControlName="cancellationHours" min="0" max="168" />
-            <span matTextSuffix>hours before</span>
+            <span matTextSuffix>{{ 'settings.online.hoursBefore' | t }}</span>
           </mat-form-field>
         </div>
         <mat-slide-toggle formControlName="requiresApproval">
-          Approve each booking (requests wait in the calendar until you confirm)
+          {{ 'settings.online.approval' | t }}
         </mat-slide-toggle>
         @if (error(); as message) {
           <p class="form-error" role="alert">{{ message }}</p>
@@ -70,7 +74,7 @@ import { BookingRules } from '../portal/portal.models';
               type="submit"
               [disabled]="form.pristine || form.invalid || saving()"
             >
-              Save
+              {{ 'common.save' | t }}
             </button>
           </div>
         }
@@ -133,7 +137,7 @@ export class OnlineBookingPanel {
         await firstValueFrom(this.http.get<BookingRules>('/api/v1/settings/online-booking')),
       );
     } catch (e) {
-      this.error.set(errorMessage(e, 'Could not load the online booking rules.'));
+      this.error.set(errorMessage(e, translate('settings.online.couldNotLoad')));
     }
   }
 
@@ -166,9 +170,9 @@ export class OnlineBookingPanel {
         }),
       );
       this.apply(saved);
-      this.snackBar.open('Online booking rules saved', undefined, { duration: 3000 });
+      this.snackBar.open(translate('settings.online.saved'), undefined, { duration: 3000 });
     } catch (e) {
-      this.error.set(errorMessage(e, 'Could not save.'));
+      this.error.set(errorMessage(e, translate('settings.online.couldNotSave')));
     } finally {
       this.saving.set(false);
     }

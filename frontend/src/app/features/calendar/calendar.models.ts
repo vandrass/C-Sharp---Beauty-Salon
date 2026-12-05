@@ -1,3 +1,4 @@
+import { translate } from '../../core/i18n/i18n';
 export type AppointmentStatus =
   | 'Booked'
   | 'CheckedIn'
@@ -75,11 +76,12 @@ export interface BookRequest {
   notes: string | null;
 }
 
+/** In the active language (fixed per page load, so a constant is safe; ADR 0013). */
 export const STATUS_LABELS: Record<AppointmentStatus, string> = {
-  Booked: 'Booked',
-  CheckedIn: 'Checked in',
-  Completed: 'Completed',
-  Cancelled: 'Cancelled',
-  NoShow: 'No-show',
-  Requested: 'Request',
+  Booked: translate('status.Booked'),
+  CheckedIn: translate('status.CheckedIn'),
+  Completed: translate('status.Completed'),
+  Cancelled: translate('status.Cancelled'),
+  NoShow: translate('status.NoShow'),
+  Requested: translate('status.Requested'),
 };

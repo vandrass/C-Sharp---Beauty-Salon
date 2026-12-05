@@ -1,57 +1,55 @@
 <header class="page-header">
   <div>
-    <h1>Settings</h1>
-    <p class="muted">
-      Salon details printed on receipts, VAT, online booking, and the import from the old app.
-    </p>
+    <h1>{{ 'nav.settings' | t }}</h1>
+    <p class="muted">{{ 'settings.lead' | t }}</p>
   </div>
 </header>
 
 <div class="grid">
   <mat-card appearance="outlined" class="panel">
-    <h2>Salon details</h2>
+    <h2>{{ 'settings.details' | t }}</h2>
     <form [formGroup]="profile" (ngSubmit)="saveProfile()" novalidate class="form-fields">
       <mat-form-field appearance="outline">
-        <mat-label>Salon name</mat-label>
+        <mat-label>{{ 'settings.salonName' | t }}</mat-label>
         <input matInput formControlName="name" required />
       </mat-form-field>
       <mat-form-field appearance="outline">
-        <mat-label>Address</mat-label>
+        <mat-label>{{ 'settings.address' | t }}</mat-label>
         <input matInput formControlName="address" />
       </mat-form-field>
       <div class="form-row">
         <mat-form-field appearance="outline">
-          <mat-label>Phone</mat-label>
+          <mat-label>{{ 'common.phone' | t }}</mat-label>
           <input matInput type="tel" formControlName="phone" />
         </mat-form-field>
         <mat-form-field appearance="outline">
-          <mat-label>Email</mat-label>
+          <mat-label>{{ 'common.email' | t }}</mat-label>
           <input matInput type="email" formControlName="email" />
         </mat-form-field>
       </div>
       <div class="form-row">
         <mat-form-field appearance="outline">
-          <mat-label>Business ID</mat-label>
+          <mat-label>{{ 'settings.businessId' | t }}</mat-label>
           <input matInput formControlName="businessId" />
-          <mat-hint>Printed on every receipt</mat-hint>
+          <mat-hint>{{ 'settings.onReceipts' | t }}</mat-hint>
         </mat-form-field>
         <mat-form-field appearance="outline">
-          <mat-label>Currency</mat-label>
+          <mat-label>{{ 'settings.currency' | t }}</mat-label>
           <input matInput formControlName="currency" maxlength="3" />
-          <mat-hint>ISO code, e.g. ILS, EUR</mat-hint>
+          <mat-hint>{{ 'settings.currencyHint' | t }}</mat-hint>
         </mat-form-field>
       </div>
-      <mat-checkbox formControlName="pricesIncludeTax"
-        >Service prices already include VAT</mat-checkbox
-      >
+      <mat-checkbox formControlName="pricesIncludeTax">{{
+        'settings.pricesIncludeTax' | t
+      }}</mat-checkbox>
       <mat-form-field appearance="outline">
-        <mat-label>Receipt footer</mat-label>
+        <mat-label>{{ 'settings.receiptFooter' | t }}</mat-label>
         <textarea matInput formControlName="receiptFooter" rows="2" maxlength="500"></textarea>
       </mat-form-field>
       @if (canEdit()) {
         <div class="form-actions">
           <button mat-flat-button type="submit" [disabled]="saving() || profile.pristine">
-            Save
+            {{ 'common.save' | t }}
           </button>
         </div>
       }
@@ -59,27 +57,24 @@
   </mat-card>
 
   <mat-card appearance="outlined" class="panel">
-    <h2>VAT</h2>
-    <p class="muted">
-      Each invoice uses the rate valid on its issue date. Past rates can't change, so old invoices
-      stay correct.
-    </p>
+    <h2>{{ 'settings.vat' | t }}</h2>
+    <p class="muted">{{ 'settings.vatLead' | t }}</p>
     <ul class="rates">
       @for (r of rates(); track r.id) {
         <li [class.current]="r.isCurrent">
           <strong>{{ r.percent }}%</strong>
-          <span>from {{ asDate(r.validFrom) | date: 'd MMM y' }}</span>
+          <span>{{ 'settings.from' | t: { date: asDate(r.validFrom) | date: 'd MMM y' } }}</span>
           @if (r.isCurrent) {
-            <span class="pill pill--paid">Current</span>
+            <span class="pill pill--paid">{{ 'settings.current' | t }}</span>
           } @else if (r.canDelete) {
-            <span class="pill pill--partial">Scheduled</span>
+            <span class="pill pill--partial">{{ 'settings.scheduled' | t }}</span>
           }
           <span class="spacer"></span>
           @if (r.canDelete && canEdit()) {
             <button
               mat-icon-button
               (click)="deleteRate(r)"
-              [attr.aria-label]="'Delete ' + r.percent + '% rate'"
+              [attr.aria-label]="'settings.deleteRate' | t: { percent: r.percent }"
             >
               <mat-icon>delete</mat-icon>
             </button>
@@ -91,15 +86,15 @@
     @if (canEdit()) {
       <form [formGroup]="newRate" (ngSubmit)="addRate()" class="new-rate" novalidate>
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>New rate</mat-label>
+          <mat-label>{{ 'settings.newRate' | t }}</mat-label>
           <input matInput type="number" step="0.01" formControlName="percent" />
           <span matTextSuffix>%</span>
         </mat-form-field>
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Valid from</mat-label>
+          <mat-label>{{ 'settings.validFrom' | t }}</mat-label>
           <input matInput type="date" formControlName="validFrom" [min]="today" />
         </mat-form-field>
-        <button mat-stroked-button type="submit">Schedule</button>
+        <button mat-stroked-button type="submit">{{ 'settings.schedule' | t }}</button>
       </form>
     }
   </mat-card>

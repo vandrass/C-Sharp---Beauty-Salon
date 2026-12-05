@@ -1,3 +1,4 @@
+import { translate } from './i18n/i18n';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
@@ -21,7 +22,7 @@ export class SalonSettings {
   private readonly http = inject(HttpClient);
   readonly profile = signal<SalonProfile | null>(null);
   readonly currency = computed(() => this.profile()?.currency ?? 'ILS');
-  readonly name = computed(() => this.profile()?.name ?? 'Beauty Salon');
+  readonly name = computed(() => this.profile()?.name ?? translate('app.name'));
 
   async load(): Promise<void> {
     try {

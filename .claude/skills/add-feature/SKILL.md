@@ -35,6 +35,9 @@ inside-out. Use an existing module as the template: **Customers** for simple CRU
   (`BreakpointObserver`), shared list styles from `styles.scss`.
 - Dialog for create/edit: reactive form with validators mirroring the server, `errorMessage(e)` for API errors.
 - Route in `app.routes.ts` (lazy `loadComponent`), nav item in `layout/shell.ts`, permissions via `AuthService`.
+- Text: every user-visible string goes in `core/i18n/messages/en.ts` **and** `he.ts`/`ru.ts` (the build fails if a
+  language is missing a key). Use `{{ 'module.key' | t }}` in templates and `translate('module.key')` in code;
+  plurals are `Intl.PluralRules` objects. Use logical CSS properties (`margin-inline-start`), never left/right (ADR 0013).
 - Specs: pure logic in a plain `.ts` module with its own spec, plus component specs with `HttpTestingController`.
 
 ## 5. Finish

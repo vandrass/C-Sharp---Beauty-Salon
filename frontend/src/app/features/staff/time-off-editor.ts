@@ -11,6 +11,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
 import { catchError, firstValueFrom, of, switchMap } from 'rxjs';
 import { errorMessage } from '../../core/http/problem';
+import { TranslatePipe, translate } from '../../core/i18n/i18n';
 import { asDate, hhmm, today } from '../calendar/time';
 import { TimeOff, TimeOffApi } from './time-off-api';
 
@@ -34,6 +35,7 @@ const validRange: ValidatorFn = (group) => {
 @Component({
   selector: 'app-time-off-editor',
   imports: [
+    TranslatePipe,
     DatePipe,
     RouterLink,
     ReactiveFormsModule,
@@ -102,13 +104,13 @@ export class TimeOffEditor {
       this.form.reset();
       this.snackBar.open(
         created.conflictingAppointments
-          ? `Time off saved. ${created.conflictingAppointments} booked appointment(s) in this period need to be moved.`
-          : 'Time off saved',
-        'OK',
+          ? translate('timeOff.savedConflicts', { count: created.conflictingAppointments })
+          : translate('timeOff.saved'),
+        translate('common.ok'),
         { duration: created.conflictingAppointments ? 8000 : 3000 },
       );
     } catch (e) {
-      this.snackBar.open(errorMessage(e), 'Close');
+      this.snackBar.open(errorMessage(e), translate('common.close'));
     } finally {
       this.saving.set(false);
     }
@@ -119,7 +121,7 @@ export class TimeOffEditor {
       await firstValueFrom(this.api.delete(this.staffId(), item.id));
       this.items.update((list) => list.filter((t) => t.id !== item.id));
     } catch (e) {
-      this.snackBar.open(errorMessage(e), 'Close');
+      this.snackBar.open(errorMessage(e), translate('common.close'));
     }
   }
 }

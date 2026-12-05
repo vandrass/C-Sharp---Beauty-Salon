@@ -22,6 +22,7 @@ import { Router } from '@angular/router';
 import { catchError, filter, interval, map, merge, of, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/http/problem';
+import { TranslatePipe, translate } from '../../core/i18n/i18n';
 import { AppointmentDialog } from './appointment-dialog';
 import { BookingDialog, BookingDialogData } from './booking-dialog';
 import { CalendarApi } from './calendar-api';
@@ -49,6 +50,7 @@ function savedDensity(): CalendarDensity {
 @Component({
   selector: 'app-calendar-page',
   imports: [
+    TranslatePipe,
     DatePipe,
     MatButtonModule,
     MatButtonToggleModule,
@@ -166,7 +168,7 @@ export class CalendarPage {
           this.loading.set(true);
           return this.api.day(this.selectedDate()).pipe(
             catchError((e: unknown) => {
-              this.error.set(errorMessage(e, 'Could not load the calendar.'));
+              this.error.set(errorMessage(e, translate('calendar.couldNotLoad')));
               return of(null);
             }),
           );
@@ -236,7 +238,11 @@ export class CalendarPage {
       .subscribe((booked) => {
         if (booked) {
           this.snackBar.open(
-            `Booked ${booked.customerName} at ${hhmm(booked.start)} with ${booked.staffName}`,
+            translate('calendar.booked', {
+              customer: booked.customerName,
+              time: hhmm(booked.start),
+              staff: booked.staffName,
+            }),
             undefined,
             { duration: 3500 },
           );

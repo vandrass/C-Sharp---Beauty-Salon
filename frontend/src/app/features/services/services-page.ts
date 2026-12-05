@@ -28,6 +28,7 @@ import {
 } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/http/problem';
+import { TranslatePipe, translate } from '../../core/i18n/i18n';
 import { DurationPipe } from '../../shared/duration.pipe';
 import { SalonService } from './service.models';
 import { ServiceDialog, ServiceDialogData } from './service-dialog';
@@ -36,6 +37,7 @@ import { ServicesApi } from './services-api';
 @Component({
   selector: 'app-services-page',
   imports: [
+    TranslatePipe,
     CurrencyPipe,
     NgTemplateOutlet,
     DurationPipe,
@@ -90,7 +92,7 @@ export class ServicesPage {
       switchMap(([search, includeArchived]) =>
         this.api.list({ search, includeArchived }).pipe(
           catchError((e: unknown) => {
-            this.loadError.set(errorMessage(e, 'Could not load services.'));
+            this.loadError.set(errorMessage(e, translate('services.couldNotLoad')));
             return of<SalonService[]>([]);
           }),
         ),
@@ -109,7 +111,9 @@ export class ServicesPage {
     });
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
-        this.snackBar.open(`Saved "${saved.name}"`, undefined, { duration: 3000 });
+        this.snackBar.open(translate('list.saved', { name: saved.name }), undefined, {
+          duration: 3000,
+        });
         this.refresh();
       }
     });
@@ -118,21 +122,27 @@ export class ServicesPage {
   archive(service: SalonService): void {
     this.api.archive(service.id).subscribe({
       next: () => {
-        const ref = this.snackBar.open(`Archived "${service.name}"`, 'Undo', { duration: 5000 });
+        const ref = this.snackBar.open(
+          translate('list.archivedName', { name: service.name }),
+          translate('list.undo'),
+          { duration: 5000 },
+        );
         ref.onAction().subscribe(() => this.restore(service));
         this.refresh();
       },
-      error: (e: unknown) => this.snackBar.open(errorMessage(e), 'Close'),
+      error: (e: unknown) => this.snackBar.open(errorMessage(e), translate('common.close')),
     });
   }
 
   restore(service: SalonService): void {
     this.api.restore(service.id).subscribe({
       next: () => {
-        this.snackBar.open(`Restored "${service.name}"`, undefined, { duration: 3000 });
+        this.snackBar.open(translate('list.restoredName', { name: service.name }), undefined, {
+          duration: 3000,
+        });
         this.refresh();
       },
-      error: (e: unknown) => this.snackBar.open(errorMessage(e), 'Close'),
+      error: (e: unknown) => this.snackBar.open(errorMessage(e), translate('common.close')),
     });
   }
 

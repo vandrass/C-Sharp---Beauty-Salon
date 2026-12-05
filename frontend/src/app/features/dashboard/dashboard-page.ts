@@ -17,6 +17,7 @@ import { RouterLink } from '@angular/router';
 import { catchError, of, tap } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/http/problem';
+import { TranslatePipe, translate } from '../../core/i18n/i18n';
 import { BarChart, BarDatum } from '../../shared/chart/bar-chart';
 import { STATUS_LABELS } from '../calendar/calendar.models';
 import { asDate, hhmm } from '../calendar/time';
@@ -25,6 +26,7 @@ import { Dashboard, changeVsLastMonth, greeting } from './dashboard.models';
 @Component({
   selector: 'app-dashboard-page',
   imports: [
+    TranslatePipe,
     CurrencyPipe,
     DatePipe,
     RouterLink,
@@ -59,7 +61,7 @@ export class DashboardPage {
       .get<Dashboard>('/api/v1/dashboard')
       .pipe(
         catchError((e: unknown) => {
-          this.error.set(errorMessage(e, 'Could not load the dashboard.'));
+          this.error.set(errorMessage(e, translate('dashboard.couldNotLoad')));
           return of(null);
         }),
         tap(() => this.loading.set(false)),

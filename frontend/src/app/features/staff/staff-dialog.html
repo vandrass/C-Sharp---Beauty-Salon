@@ -1,46 +1,46 @@
-<h2 mat-dialog-title>{{ isEdit ? 'Edit staff member' : 'New staff member' }}</h2>
+<h2 mat-dialog-title>{{ (isEdit ? 'staff.edit' : 'staff.new') | t }}</h2>
 
 <form [formGroup]="form" (ngSubmit)="save()" novalidate>
   <mat-dialog-content class="form-fields">
     <div class="form-row">
       <mat-form-field appearance="outline">
-        <mat-label>First name</mat-label>
+        <mat-label>{{ 'common.firstName' | t }}</mat-label>
         <input matInput formControlName="firstName" autocomplete="off" required cdkFocusInitial />
         @if (form.controls.firstName.hasError('required')) {
-          <mat-error>Required</mat-error>
+          <mat-error>{{ 'customers.required' | t }}</mat-error>
         }
       </mat-form-field>
       <mat-form-field appearance="outline">
-        <mat-label>Last name</mat-label>
+        <mat-label>{{ 'common.lastName' | t }}</mat-label>
         <input matInput formControlName="lastName" autocomplete="off" required />
         @if (form.controls.lastName.hasError('required')) {
-          <mat-error>Required</mat-error>
+          <mat-error>{{ 'customers.required' | t }}</mat-error>
         }
       </mat-form-field>
     </div>
 
     <mat-form-field appearance="outline">
-      <mat-label>Job title (optional)</mat-label>
-      <input matInput formControlName="jobTitle" placeholder="Nail technician" />
+      <mat-label>{{ 'staff.jobTitle' | t }}</mat-label>
+      <input matInput formControlName="jobTitle" [placeholder]="'staff.jobPlaceholder' | t" />
     </mat-form-field>
 
     <div class="form-row">
       <mat-form-field appearance="outline">
-        <mat-label>Phone (optional)</mat-label>
+        <mat-label>{{ 'staff.phoneOptional' | t }}</mat-label>
         <input matInput type="tel" formControlName="phone" />
       </mat-form-field>
       <mat-form-field appearance="outline">
-        <mat-label>Email (optional)</mat-label>
+        <mat-label>{{ 'staff.emailOptional' | t }}</mat-label>
         <input matInput type="email" formControlName="email" />
         @if (form.controls.email.hasError('email')) {
-          <mat-error>Not a valid email</mat-error>
+          <mat-error>{{ 'customers.emailInvalid' | t }}</mat-error>
         }
       </mat-form-field>
     </div>
 
     <fieldset class="colors">
-      <legend>Calendar colour</legend>
-      <div class="colors__list" role="radiogroup" aria-label="Calendar colour">
+      <legend>{{ 'staff.color' | t }}</legend>
+      <div class="colors__list" role="radiogroup" [attr.aria-label]="'staff.color' | t">
         @for (color of colors; track color) {
           <button
             type="button"
@@ -65,9 +65,9 @@
   </mat-dialog-content>
 
   <mat-dialog-actions align="end">
-    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-button type="button" mat-dialog-close>{{ 'common.cancel' | t }}</button>
     <button mat-flat-button type="submit" [disabled]="saving()">
-      {{ saving() ? 'Saving…' : 'Save' }}
+      {{ (saving() ? 'common.saving' : 'common.save') | t }}
     </button>
   </mat-dialog-actions>
 </form>
