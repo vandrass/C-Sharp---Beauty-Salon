@@ -36,11 +36,12 @@ const MARGIN = { top: 12, right: 8, bottom: 26, left: 52 };
         <svg
           [attr.width]="width()"
           [attr.height]="height()"
-          role="img"
+          role="group"
           [attr.aria-label]="ariaLabel()"
         >
           @for (t of geometry().ticks; track t.value) {
             <line
+              aria-hidden="true"
               class="grid"
               [attr.x1]="m.left"
               [attr.x2]="width() - m.right"
@@ -48,6 +49,7 @@ const MARGIN = { top: 12, right: 8, bottom: 26, left: 52 };
               [attr.y2]="t.y"
             />
             <text
+              aria-hidden="true"
               class="axis"
               [attr.x]="m.left - 8"
               [attr.y]="t.y"
@@ -62,6 +64,7 @@ const MARGIN = { top: 12, right: 8, bottom: 26, left: 52 };
               class="bar"
               [class.bar--dim]="active() !== null && active() !== i"
               tabindex="0"
+              role="img"
               [attr.aria-label]="b.title + ': ' + format()(b.value)"
               (mouseenter)="active.set(i)"
               (mouseleave)="active.set(null)"
@@ -78,7 +81,13 @@ const MARGIN = { top: 12, right: 8, bottom: 26, left: 52 };
               <path class="mark" [attr.d]="b.path" />
             </g>
             @if (b.showLabel) {
-              <text class="axis" [attr.x]="b.cx" [attr.y]="height() - 6" text-anchor="middle">
+              <text
+                class="axis"
+                aria-hidden="true"
+                [attr.x]="b.cx"
+                [attr.y]="height() - 6"
+                text-anchor="middle"
+              >
                 {{ b.label }}
               </text>
             }

@@ -1,16 +1,31 @@
 @use '@angular/material' as mat;
+@use './theme-colors' as salon;
 
-// Salon brand theme (Material 3). Light / dark follows the user's OS setting.
+// Self-hosted fonts (no requests to Google; OFL / Apache licences). Latin + Cyrillic + Hebrew.
+@use '@fontsource-variable/inter';
+@use '@fontsource-variable/playfair-display';
+@use '@fontsource-variable/noto-sans-hebrew';
+@use '@fontsource-variable/frank-ruhl-libre';
+@use 'material-symbols/outlined';
+
+// Design system "soft & elegant" (ADR 0012): plum accent on warm cream, serif headings, clean sans text.
+// Colours come from the generated Material 3 palettes in _theme-colors.scss (plum, rose-gold, warm grey).
 html {
   height: 100%;
   color-scheme: light dark;
   @include mat.theme(
     (
       color: (
-        primary: mat.$rose-palette,
-        tertiary: mat.$violet-palette,
+        primary: salon.$primary-palette,
+        tertiary: salon.$tertiary-palette,
       ),
-      typography: Roboto,
+      typography: (
+        brand-family: "'Playfair Display Variable', 'Frank Ruhl Libre Variable', Georgia, serif",
+        plain-family: "'Inter Variable', 'Noto Sans Hebrew Variable', system-ui, sans-serif",
+        bold-weight: 600,
+        medium-weight: 500,
+        regular-weight: 400,
+      ),
       density: 0,
     )
   );
@@ -21,19 +36,56 @@ html {
       list-item-disabled-state-layer-opacity: 0,
     )
   );
+
+  // Design tokens used by pages and components (see /styleguide).
+  --salon-font-display: 'Playfair Display Variable', 'Frank Ruhl Libre Variable', Georgia, serif;
+  --salon-radius-sm: 8px;
+  --salon-radius-md: 14px;
+  --salon-radius-lg: 22px;
+  --salon-space-1: 4px;
+  --salon-space-2: 8px;
+  --salon-space-3: 12px;
+  --salon-space-4: 16px;
+  --salon-space-5: 24px;
+  --salon-space-6: 40px;
+  --salon-shadow-soft: 0 1px 2px rgb(60 0 40 / 6%), 0 8px 24px rgb(60 0 40 / 8%);
+  --salon-cream: light-dark(#fbf6f3, #1d1a19);
+  // "Success" (paid, live, done): Material has no success role, so it is defined here for both schemes (AA contrast).
+  --salon-success: light-dark(#1e6b2a, #9ed8a4);
+  --salon-success-container: light-dark(#dcefdc, #1f3a24);
+}
+
+// Users who ask the OS for more contrast get the high-contrast palette.
+@media (prefers-contrast: more) {
+  html {
+    @include salon.high-contrast-overrides(light);
+
+    @media (prefers-color-scheme: dark) {
+      @include salon.high-contrast-overrides(dark);
+    }
+  }
 }
 
 body {
   height: 100%;
   margin: 0;
   background: var(--mat-sys-surface);
+  -webkit-font-smoothing: antialiased;
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
 }
 
 h1 {
   font: var(--mat-sys-headline-small);
+  font-family: var(--salon-font-display);
+  letter-spacing: -0.01em;
   margin: 0;
+}
+
+// Keyboard focus is always visible (WCAG 2.4.7 / 2.4.11).
+:focus-visible {
+  outline: 3px solid var(--mat-sys-primary);
+  outline-offset: 2px;
 }
 
 .muted {
@@ -149,8 +201,8 @@ table.table .num {
 }
 
 .pill--paid {
-  background: color-mix(in srgb, #2e7d32 18%, var(--mat-sys-surface));
-  color: color-mix(in srgb, #2e7d32 80%, var(--mat-sys-on-surface));
+  background: var(--salon-success-container);
+  color: var(--salon-success);
 }
 
 .pill--refunded {
@@ -274,6 +326,11 @@ a.stat-tile:focus-visible {
 
 .stat-tile__value {
   font: var(--mat-sys-headline-small);
+  // Figures in the text face with even-width digits: the display serif's old-style numerals are hard to scan.
+  font-family: var(--mat-sys-body-large-font);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 .stat-tile__hint {

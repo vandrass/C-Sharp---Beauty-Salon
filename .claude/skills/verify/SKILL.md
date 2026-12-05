@@ -49,6 +49,9 @@ Look at every screenshot. Things that have broken before in this project:
   elements page-specific names (`invoice-actions`) and scope global helpers (`table.table .num`);
 - a flex row inside `mat-card` stretching vertically (`mat-card` is a flex *column*): set `flex-direction: row`.
 
+Accessibility: `e2e/a11y.spec.ts` runs axe-core (WCAG 2.2 AA) in light and dark mode; add new pages to it. Use colour
+roles and `--salon-*` tokens (see `/styleguide`), never hex values, so dark mode and high contrast keep working.
+
 End-to-end tests: `cd frontend && npm run e2e` (Playwright, desktop + phone) against a running app
 (`E2E_BASE_URL`, default `http://localhost:5065`). CI runs them against the Docker image. Run the suite twice
 locally: tests must pass on a database that already has data from earlier runs (only touch data the test created, and

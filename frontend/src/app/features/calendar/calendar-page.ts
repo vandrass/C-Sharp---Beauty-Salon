@@ -30,8 +30,21 @@ import { DayRange, layout, minutesAt, visibleRange } from './calendar-layout';
 import { Appointment, CalendarDay, CalendarStaff, STATUS_LABELS } from './calendar.models';
 import { addDays, asDate, fromMinutes, hhmm, nowMinutes, toMinutes, today } from './time';
 
-/** 1.2 px per minute: an hour is 72 px, a 15-minute slot 18 px. */
-const PX_PER_MINUTE = 1.2;
+/**
+ * Calendar density (backlog E9-3), remembered per device. Comfortable: 1.2 px per minute (an hour is 72 px, a
+ * 15-minute slot 18 px). Compact: 0.8 px per minute, so a long day fits on a small laptop without scrolling.
+ */
+export type CalendarDensity = 'comfortable' | 'compact';
+const DENSITY_PPM: Record<CalendarDensity, number> = { comfortable: 1.2, compact: 0.8 };
+const DENSITY_KEY = 'calendar.density';
+
+function savedDensity(): CalendarDensity {
+  try {
+    return localStorage.getItem(DENSITY_KEY) === 'compact' ? 'compact' : 'comfortable';
+  } catch {
+    return 'comfortable'; // storage blocked: just use the default
+  }
+}
 
 @Component({
   selector: 'app-calendar-page',
@@ -61,7 +74,8 @@ export class CalendarPage {
   readonly canManage = inject(AuthService).canManageSchedule;
   readonly liveConnected = this.live.connected;
   readonly labels = STATUS_LABELS;
-  readonly ppm = PX_PER_MINUTE;
+  readonly density = signal<CalendarDensity>(savedDensity());
+  readonly ppm = computed(() => DENSITY_PPM[this.density()]);
   readonly hhmm = hhmm;
   readonly hourLabel = fromMinutes;
   readonly asDate = asDate;
@@ -91,7 +105,7 @@ export class CalendarPage {
     const { start, end } = this.range();
     return Array.from({ length: (end - start) / 60 }, (_, i) => start + i * 60);
   });
-  readonly height = computed(() => (this.range().end - this.range().start) * PX_PER_MINUTE);
+  readonly height = computed(() => (this.range().end - this.range().start) * this.ppm());
 
   readonly columns = computed(() => {
     const day = this.day();
@@ -99,17 +113,18 @@ export class CalendarPage {
       return [];
     }
     const range = this.range();
+    const ppm = this.ppm();
     const visible = this.isWide()
       ? day.staff
       : day.staff.filter((s) => s.id === (this.selectedStaffId() ?? day.staff[0]?.id));
     return visible.map((staff) => ({
       staff,
-      working: layout(staff.workingHours, range, PX_PER_MINUTE, (w) => w),
-      timeOff: layout(staff.timeOff, range, PX_PER_MINUTE, (t) => t),
+      working: layout(staff.workingHours, range, ppm, (w) => w),
+      timeOff: layout(staff.timeOff, range, ppm, (t) => t),
       appointments: layout(
         day.appointments.filter((a) => a.staffMemberId === staff.id),
         range,
-        PX_PER_MINUTE,
+        ppm,
         (a) => ({
           // Appointments crossing midnight are clipped to this day.
           start: a.date === day.date ? a.start : '00:00:00',
@@ -128,7 +143,7 @@ export class CalendarPage {
     const minutes = nowMinutes();
     const { start, end } = this.range();
     return this.isToday() && minutes >= start && minutes <= end
-      ? (minutes - start) * PX_PER_MINUTE
+      ? (minutes - start) * this.ppm()
       : null;
   });
 
@@ -178,6 +193,15 @@ export class CalendarPage {
     );
   }
 
+  setDensity(density: CalendarDensity): void {
+    this.density.set(density);
+    try {
+      localStorage.setItem(DENSITY_KEY, density);
+    } catch {
+      // storage blocked: the choice lasts for this visit only
+    }
+  }
+
   onColumnClick(event: MouseEvent, staff: CalendarStaff): void {
     if (!this.canManage()) {
       return;
@@ -186,7 +210,7 @@ export class CalendarPage {
     const minutes = minutesAt(
       event.clientY - column.getBoundingClientRect().top,
       this.range(),
-      PX_PER_MINUTE,
+      this.ppm(),
     );
     if (!this.isWorking(staff, minutes)) {
       this.snackBar.open(
