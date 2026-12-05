@@ -1,5 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
+using BeautySalon.Api.Features.Portal;
+using BeautySalon.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace BeautySalon.IntegrationTests;
 
@@ -211,6 +215,91 @@ public class PortalTests(ApiFactory factory)
             new { enabled = true, maxDaysAhead = 0, minNoticeMinutes = 120, cancellationHours = 24, requiresApproval = false, version = current.Version }, ct);
         (await invalid.Content.ReadAsStringAsync(ct)).ShouldContain("online_booking.max_days");
     }
+
+    [Fact]
+    public async Task Reminder_email_goes_out_the_day_before_once()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await SetRulesAsync(ct);
+        var (serviceId, _, name) = await _data.BookableServiceAsync(ct);
+        var email = $"remind.{TestData.Unique()}@example.com";
+        var (client, _) = await SignUpAsync(email, ct);
+        var booked = await TestData.Read<MyAppointmentDto>(await client.PostAsJsonAsync("/api/portal/appointments",
+            new { serviceId, date = TestData.Day, startTime = "16:00" }, ct), ct);
+
+        DateTimeOffset startsAt;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            startsAt = (await db.Appointments.SingleAsync(a => a.Id == booked.Id, ct)).StartsAt;
+            (await AppointmentReminderService.SendDueAsync(scope.ServiceProvider, startsAt.AddHours(-30), ct)).ShouldBe(0, "not yet");
+        }
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            (await AppointmentReminderService.SendDueAsync(scope.ServiceProvider, startsAt.AddHours(-20), ct)).ShouldBeGreaterThan(0);
+        }
+
+        var reminder = await factory.Emails.WaitForAsync(email, m => (m.Subject ?? string.Empty).StartsWith("Reminder:", StringComparison.Ordinal));
+        (reminder.Subject ?? string.Empty).ShouldContain(name);
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            await AppointmentReminderService.SendDueAsync(scope.ServiceProvider, startsAt.AddHours(-19), ct);
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            (await db.Appointments.SingleAsync(a => a.Id == booked.Id, ct)).ReminderSentAt.ShouldNotBeNull();
+        }
+
+        await Task.Delay(1000, ct); // let the outbox run once more
+        factory.Emails.Sent.Count(m => m.To.Mailboxes.Any(a => a.Address == email) && (m.Subject ?? string.Empty).StartsWith("Reminder:", StringComparison.Ordinal))
+            .ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Customer_edits_profile_downloads_data_and_deletes_the_account()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await SetRulesAsync(ct);
+        var (serviceId, _, _) = await _data.BookableServiceAsync(ct);
+        var email = $"profile.{TestData.Unique()}@example.com";
+        var (client, user) = await SignUpAsync(email, ct);
+
+        var profile = await TestData.Read<ProfileDto>(await client.GetAsync("/api/portal/profile", ct), ct);
+        profile.Email.ShouldBe(email);
+        profile.MarketingConsent.ShouldBeFalse();
+        var updated = await TestData.Read<ProfileDto>(await client.PutAsJsonAsync("/api/portal/profile",
+            new { firstName = "Noa", lastName = "Renamed", phone = "052-777-8899", birthDate = "1990-05-01", marketingConsent = true, version = profile.Version }, ct), ct);
+        updated.LastName.ShouldBe("Renamed");
+        updated.Phone.ShouldBe("0527778899");
+        updated.MarketingConsent.ShouldBeTrue();
+        (await client.PutAsJsonAsync("/api/portal/profile",
+            new { firstName = "Noa", lastName = "Stale", phone = (string?)null, birthDate = (string?)null, marketingConsent = false, version = profile.Version }, ct))
+            .StatusCode.ShouldBe(HttpStatusCode.Conflict);
+
+        var export = await client.GetAsync("/api/portal/profile/export", ct);
+        export.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await export.Content.ReadAsStringAsync(ct)).ShouldContain("Renamed");
+
+        var booked = await TestData.Read<MyAppointmentDto>(await client.PostAsJsonAsync("/api/portal/appointments",
+            new { serviceId, date = TestData.Day, startTime = "17:00" }, ct), ct);
+
+        (await client.PostAsJsonAsync("/api/portal/profile/delete", new { password = "wrong-password" }, ct)).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await client.PostAsJsonAsync("/api/portal/profile/delete", new { password = Password }, ct)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        // Signed out, can't sign in again, the record is anonymized and the slot is free again.
+        (await client.GetAsync("/api/portal/profile", ct)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        (await factory.CreateAnonymousClient().PostAsJsonAsync("/api/auth/login", new { email, password = Password }, ct)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        var customer = await TestData.Read<CustomerDto>(await factory.Owner.GetAsync($"/api/v1/customers/{user.CustomerId}", ct), ct);
+        customer.FullName.ShouldBe("Anonymized customer");
+        var appointment = await TestData.Read<StatusDto>(await factory.Owner.GetAsync($"/api/v1/appointments/{booked.Id}", ct), ct);
+        appointment.Status.ShouldBe("Cancelled");
+    }
+
+    private sealed record ProfileDto(string FirstName, string LastName, string Email, string? Phone, bool MarketingConsent, uint Version);
+
+    private sealed record CustomerDto(string FullName);
+
+    private sealed record StatusDto(string Status);
 
     private sealed record UserDto(Guid Id, string Email, IReadOnlyList<string> Roles, Guid? CustomerId);
 

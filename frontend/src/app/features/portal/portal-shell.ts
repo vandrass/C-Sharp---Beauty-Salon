@@ -41,6 +41,7 @@ import { PortalApi } from './portal-api';
             <div class="portal-menu-name" mat-menu-item disabled>
               {{ auth.currentUser()?.displayName }}
             </div>
+            <a mat-menu-item routerLink="/my/profile"><mat-icon>person</mat-icon>My profile</a>
             <button mat-menu-item (click)="logout()"><mat-icon>logout</mat-icon>Sign out</button>
           </mat-menu>
         } @else if (!auth.isAuthenticated()) {

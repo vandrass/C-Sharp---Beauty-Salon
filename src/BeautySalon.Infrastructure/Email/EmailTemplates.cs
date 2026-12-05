@@ -115,6 +115,22 @@ public static class EmailTemplates
         return new EmailMessage(to, name, confirmed ? $"Confirmed: {booking.ServiceName}, {booking.When}" : $"Not confirmed: {booking.ServiceName}", html, text);
     }
 
+    /// <summary>"See you tomorrow" (backlog E8-7). Includes how to cancel, so a no-show becomes a free slot.</summary>
+    public static EmailMessage AppointmentReminder(string to, string name, BookingSummary booking, string manageLink, SalonProfile salon)
+    {
+        ArgumentNullException.ThrowIfNull(booking);
+        ArgumentNullException.ThrowIfNull(salon);
+        var html = Layout(salon, $"""
+            <p>Hi {E(name)},</p>
+            <p>A reminder of your appointment tomorrow:</p>
+            {Details(booking)}
+            <p>Can't make it? Please let us know so someone else can have the time.</p>
+            {Button(manageLink, "My appointments")}
+            """);
+        var text = $"Hi {name},\n\nA reminder of your appointment tomorrow:\n\n{booking.Text}\n\nCan't make it? Please let us know: {manageLink}";
+        return new EmailMessage(to, name, $"Reminder: {booking.ServiceName}, {booking.When}", html, text);
+    }
+
     private static string Details(BookingSummary b) => $"""
         <table style="border-collapse:collapse;margin:12px 0">
           <tr><td style="padding:4px 12px 4px 0;color:#666">Service</td><td><strong>{E(b.ServiceName)}</strong></td></tr>

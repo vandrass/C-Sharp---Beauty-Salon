@@ -30,7 +30,9 @@ Working with Claude Code: [docs/claude-code.md](docs/claude-code.md)
   export, customer data export/anonymize, stylist "my day", staff-only back office.
 - **Sprint 7, leave the old app** ✅ legacy data importer with reconciliation report, go-live runbook, `v1.0.0`
   release notes.
-- **Next, Sprint 8:** client portal: customers sign up, log in and book online.
+- **Sprint 8, client portal** ✅ customers sign up, book online (with optional approval), cancel, get reminders
+  and manage their profile and data; owner-set booking rules.
+- **Next, Sprint 9:** design refresh (design system, client portal look, accessibility, Hebrew/RTL).
 
 ## Run it locally
 

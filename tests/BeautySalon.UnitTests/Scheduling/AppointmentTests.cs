@@ -113,4 +113,26 @@ public class AppointmentTests
 
         Appointment.BookOnline(_f.Yael, _f.Dana, _f.Manicure, At(14), requiresApproval: false, _f.Clock).Status.ShouldBe(AppointmentStatus.Booked);
     }
+
+    [Fact]
+    public void Reminder_is_due_the_day_before_only_once_and_only_for_early_bookings()
+    {
+        _f.Clock.Now = At(10).AddDays(-3); // booked three days ahead
+        var appointment = Book();
+
+        AppointmentReminders.IsDue(appointment, At(10).AddHours(-25)).ShouldBeFalse(); // too early
+        AppointmentReminders.IsDue(appointment, At(10).AddHours(-20)).ShouldBeTrue();
+        AppointmentReminders.IsDue(appointment, At(10).AddMinutes(1)).ShouldBeFalse(); // already started
+
+        appointment.MarkReminderSent(_f.Clock);
+        AppointmentReminders.IsDue(appointment, At(10).AddHours(-20)).ShouldBeFalse(); // never twice
+
+        _f.Clock.Now = At(10).AddHours(-5); // booked the same day: the confirmation is enough
+        AppointmentReminders.IsDue(Book(), At(10).AddHours(-4)).ShouldBeFalse();
+
+        _f.Clock.Now = At(10).AddDays(-3);
+        var cancelled = Book();
+        cancelled.Cancel(null, _f.Clock);
+        AppointmentReminders.IsDue(cancelled, At(10).AddHours(-20)).ShouldBeFalse();
+    }
 }

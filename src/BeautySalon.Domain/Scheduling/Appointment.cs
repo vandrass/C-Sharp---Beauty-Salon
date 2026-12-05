@@ -37,6 +37,9 @@ public sealed class Appointment : Entity
     /// <summary>Made by the customer in the client portal (not by the front desk).</summary>
     public bool BookedOnline { get; private set; }
 
+    /// <summary>When the "see you tomorrow" email was queued (backlog E8-7); never sent twice.</summary>
+    public DateTimeOffset? ReminderSentAt { get; private set; }
+
     /// <summary>Books an appointment. Working-hours and time-off rules are checked by <see cref="BookingRules"/>.</summary>
     public static Appointment Book(Customer customer, StaffMember staff, Service service, DateTimeOffset startsAt, string? notes, TimeProvider clock)
     {
@@ -140,6 +143,12 @@ public sealed class Appointment : Entity
         Notes = null;
         CancelReason = CancelReason is null ? null : "(erased)";
         UpdatedAt = clock.GetUtcNow();
+    }
+
+    public void MarkReminderSent(TimeProvider clock)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        ReminderSentAt = clock.GetUtcNow();
     }
 
     /// <summary>The salon accepts an online request.</summary>
