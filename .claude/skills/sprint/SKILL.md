@@ -6,7 +6,8 @@ description: Run the team process for this project: plan a sprint from the backl
 # Sprint workflow
 
 ## Plan
-1. Read `docs/backlog.md`, the last `docs/sprints/sprint-N.md` (carried-over items, retro actions) and open PRs.
+1. Read `docs/backlog.md`, the last `docs/sprints/sprint-N.md` (carried-over items, retro actions) and open PRs,
+   including Dependabot's: plan a dependency-update story when any are waiting (LTS policy in `.github/dependabot.yml`).
 2. Pick a sprint goal (one sentence) and the stories that serve it; pull in carried-over items first.
 3. Make sure `master` is current: the previous sprint's PR is merged (ask the user; never merge without their explicit
    request) and the work branch starts from the latest `master`:

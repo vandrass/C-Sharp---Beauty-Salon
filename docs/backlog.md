@@ -84,10 +84,10 @@ Done: E9-1 … E9-5. Moved: emails in the customer's language, native-speaker re
 
 ---
 
-## Sprint 10: Ready for go-live 🚧 in progress
+## Sprint 10: Ready for go-live ✅ done (see [sprint notes](sprints/sprint-10.md))
 
 Goal: customers get emails in their own language, dependencies are current, and the app sends a
-Content-Security-Policy header. Stories: E10-1 … E10-3.
+Content-Security-Policy header. Done: E10-1 … E10-3.
 
 ---
 
@@ -180,9 +180,9 @@ no-double-booking constraints.
   - Given I signed up with the app in Hebrew, my confirmation, booking and reminder emails are in Hebrew, right to left.
   - The front desk can set a customer's email language; the owner sets the salon's language for everyone else.
 - **E10-2** As the team, we want dependencies current before go-live: merge the open Dependabot updates and stay on
-  LTS lines (.NET 10, Node 24). *(3)*
+  LTS lines (.NET 10, Node 24). *(3)* ✅
 - **E10-3** As the owner, I want a Content-Security-Policy header, so injected scripts can't run (from the technical
-  backlog; possible since ADR 0012 self-hosts fonts and icons). *(3)*
+  backlog; possible since ADR 0012 self-hosts fonts and icons; ADR 0014). *(3)* ✅
 
 ## Later (post-1.0)
 

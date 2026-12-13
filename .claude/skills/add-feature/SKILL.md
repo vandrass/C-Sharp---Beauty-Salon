@@ -28,6 +28,7 @@ inside-out. Use an existing module as the template: **Customers** for simple CRU
   `db.ExpectVersion(entity, version)`. Register in `Program.cs`.
 - Integration tests in `tests/BeautySalon.IntegrationTests/` using `ApiFactory` (`Owner`, `Receptionist` clients,
   `CreateUserAsync`/`LoginAsync` for other roles): happy path, each role, validation 400, conflict 409, not found 404.
+  Test classes share one database and run in parallel: assert on the rows your test created, never on totals.
 
 ## 4. Frontend (`frontend/src/app/features/<module>/`)
 - `x.models.ts` (interfaces + rule constants mirroring the domain), `x-api.ts` (`@Injectable({providedIn:'root'})`).

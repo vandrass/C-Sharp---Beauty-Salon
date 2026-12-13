@@ -59,7 +59,8 @@ Then remove the `[allowlist]` commit from `.gitleaks.toml` (the old hash no long
   first names only and is rate-limited.
 - Input: validated by the API (data annotations + domain rules); all SQL via EF Core parameters; `LIKE` wildcards
   escaped.
-- Headers: `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, HSTS outside development.
+- Headers: `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, HSTS outside development, and a
+  Content-Security-Policy that only runs our own scripts ([ADR 0014](adr/0014-content-security-policy.md)).
 - Personal data: customers are archived, never deleted. On request the Owner can export a customer's data (JSON) or
   anonymize them (profile, appointment notes, invoice contact, queued emails; issued invoices keep the name). ADR 0009.
 - Exports: CSV cells starting with `=`, `+`, `-` or `@` are prefixed with `'` (spreadsheet formula injection).
