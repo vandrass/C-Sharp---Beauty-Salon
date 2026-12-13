@@ -145,26 +145,27 @@
                 [style.width]="'calc(' + 100 / p.lanes + '% - 6px)'"
                 [style.--color]="p.item.staffColor"
                 (click)="open(p.item, $event)"
-                [attr.aria-label]="
-                  hhmm(p.item.start) +
-                  ' ' +
-                  p.item.customerName +
-                  ', ' +
-                  p.item.serviceName +
-                  ', ' +
-                  labels[p.item.status]
-                "
               >
+                <!-- The visible text is the button's name (voice control users say what they see); parts that a short
+                     block hides stay for screen readers. -->
                 <span class="appt__time"
                   ><bdi dir="ltr">{{ hhmm(p.item.start) }}–{{ hhmm(p.item.end) }}</bdi></span
-                >
-                <span class="appt__who">{{ p.item.customerName }}</span>
+                ><span class="visually-hidden">, </span>
+                <span class="appt__who">{{ p.item.customerName }}</span><span
+                  class="visually-hidden"
+                  >,
+                </span>
                 <!-- Status before service: in a short block the status matters more and the service is clipped. -->
                 @if (p.item.status !== 'Booked' && p.height >= 44) {
                   <span class="appt__status">{{ labels[p.item.status] }}</span>
+                } @else {
+                  <span class="visually-hidden">{{ labels[p.item.status] }}</span>
                 }
+                <span class="visually-hidden">, </span>
                 @if (p.height >= 48) {
                   <span class="appt__what">{{ p.item.serviceName }}</span>
+                } @else {
+                  <span class="visually-hidden">{{ p.item.serviceName }}</span>
                 }
               </button>
             }

@@ -16,9 +16,15 @@ export default defineConfig({
     baseURL: process.env['E2E_BASE_URL'] ?? 'http://localhost:5065',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    // The salon's time zone (demo data), so "today" in the browser is the salon's today, also around midnight UTC.
+    timezoneId: 'Asia/Jerusalem',
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }, testIgnore: /phone\.spec/ },
+    {
+      name: 'desktop',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+      testIgnore: /phone\.spec/,
+    },
     { name: 'phone', use: { ...devices['Pixel 7'] }, testMatch: /phone\.spec/ },
   ],
 });
