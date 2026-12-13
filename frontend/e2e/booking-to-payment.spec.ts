@@ -10,7 +10,7 @@ test('book an appointment, complete it, invoice it and take payment', async ({ p
   // Book through the dialog: first free time with anyone qualified
   await page.getByRole('button', { name: /New appointment/ }).click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Customer').fill('Shira');
+  await dialog.getByRole('combobox', { name: 'Customer' }).fill('Shira');
   await page.getByRole('option', { name: /Shira Goldberg/ }).click();
   await dialog.getByLabel('Service').click();
   await page.getByRole('option', { name: /Classic manicure/ }).click();
