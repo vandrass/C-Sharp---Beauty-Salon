@@ -28,6 +28,9 @@ public sealed partial class SalonProfile : Entity
     public bool PricesIncludeTax { get; private set; } = true;
 
     public string? ReceiptFooter { get; private set; }
+
+    /// <summary>Language of emails to people without a preference of their own, such as staff invitations (ADR 0013).</summary>
+    public string Language { get; private set; } = Languages.Default;
     public DateTimeOffset UpdatedAt { get; private set; }
 
     public static SalonProfile Create(SalonProfileDetails details, TimeProvider clock)
@@ -57,6 +60,7 @@ public sealed partial class SalonProfile : Entity
 
         Currency = currency;
         PricesIncludeTax = details.PricesIncludeTax;
+        Language = Languages.Required(details.Language);
         UpdatedAt = clock.GetUtcNow();
     }
 
@@ -72,4 +76,5 @@ public sealed record SalonProfileDetails(
     string? BusinessId,
     string Currency,
     bool PricesIncludeTax,
-    string? ReceiptFooter);
+    string? ReceiptFooter,
+    string Language = Languages.Default);

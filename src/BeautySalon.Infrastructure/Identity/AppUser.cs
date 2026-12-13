@@ -17,4 +17,7 @@ public sealed class AppUser : IdentityUser<Guid>
 
     /// <summary>The customer record of a client-portal account, linked when the email address is confirmed.</summary>
     public Guid? CustomerId { get; set; }
+
+    /// <summary>The language the user last chose in the app; account emails (password reset) use it. Null: the salon's.</summary>
+    public string? Language { get; set; }
 }

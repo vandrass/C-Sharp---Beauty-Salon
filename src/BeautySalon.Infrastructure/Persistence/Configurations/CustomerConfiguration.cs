@@ -1,3 +1,4 @@
+using BeautySalon.Domain.Common;
 using BeautySalon.Domain.Customers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -20,6 +21,7 @@ internal sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.Property(c => c.Phone).HasMaxLength(16);
         builder.Property(c => c.Email).HasMaxLength(254);
         builder.Property(c => c.Notes).HasMaxLength(Customer.NotesMaxLength);
+        builder.Property(c => c.PreferredLanguage).HasMaxLength(Languages.MaxLength);
         builder.Ignore(c => c.IsArchived);
         builder.Ignore(c => c.FullName);
 

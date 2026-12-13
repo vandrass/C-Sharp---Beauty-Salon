@@ -13,6 +13,7 @@ describe('AuthService', () => {
     email: 'owner@salon.local',
     displayName: 'Owner',
     roles: ['Owner'],
+    language: 'en',
   };
 
   beforeEach(() => {
@@ -32,6 +33,17 @@ describe('AuthService', () => {
 
     expect(service.isAuthenticated()).toBe(true);
     expect(service.canManageCatalog()).toBe(true);
+  });
+
+  it('saves the app language on the account when it differs, so emails follow it', async () => {
+    const restoring = service.restoreSession();
+    http.expectOne('/api/auth/me').flush({ ...owner, language: 'ru' });
+    await restoring;
+
+    const save = http.expectOne('/api/auth/language');
+    expect(save.request.method).toBe('PUT');
+    expect(save.request.body).toEqual({ language: 'en' });
+    save.flush(null, { status: 204, statusText: 'No Content' });
   });
 
   it('treats a 401 from /me as signed out', async () => {

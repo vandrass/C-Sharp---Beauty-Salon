@@ -84,6 +84,13 @@ Done: E9-1 … E9-5. Moved: emails in the customer's language, native-speaker re
 
 ---
 
+## Sprint 10: Ready for go-live 🚧 in progress
+
+Goal: customers get emails in their own language, dependencies are current, and the app sends a
+Content-Security-Policy header. Stories: E10-1 … E10-3.
+
+---
+
 ## Epic E1: Identity and settings
 
 - **E1-1** As an owner, I want to invite staff members by email with a role, so they get their own accounts. *(5)* ✅
@@ -167,10 +174,19 @@ no-double-booking constraints.
 - **E9-4** Accessibility pass (WCAG 2.2 AA): contrast, focus order, screen-reader labels; dark mode review. *(3)* ✅ (axe-core in CI)
 - **E9-5** Hebrew/Russian UI with right-to-left layout (moved here from "Later"; ADR 0013). *(8)* ✅ (emails stay English → Later)
 
+## Epic E10: Ready for go-live (Sprint 10)
+
+- **E10-1** As a customer, I want emails in the language I use the app in (moved here from "Later"; ADR 0013). *(5)* ✅
+  - Given I signed up with the app in Hebrew, my confirmation, booking and reminder emails are in Hebrew, right to left.
+  - The front desk can set a customer's email language; the owner sets the salon's language for everyone else.
+- **E10-2** As the team, we want dependencies current before go-live: merge the open Dependabot updates and stay on
+  LTS lines (.NET 10, Node 24). *(3)*
+- **E10-3** As the owner, I want a Content-Security-Policy header, so injected scripts can't run (from the technical
+  backlog; possible since ADR 0012 self-hosts fonts and icons). *(3)*
+
 ## Later (post-1.0)
 
 - Illustrations for empty states (needs a designer or a licensed illustration set)
-- Emails in the customer's language (store the language with the account; ADR 0013)
 - Native-speaker review of the Hebrew and Russian texts before go-live
 - SMS appointment reminders (email reminders done in Sprint 8; SMS needs a paid provider)
 - PWA install for a front-desk tablet
@@ -182,4 +198,4 @@ no-double-booking constraints.
 - Drag-and-drop rescheduling in the calendar
 - OpenTelemetry tracing + free Grafana Cloud / Sentry error tracking
 - Audit log (who changed what)
-- Content-Security-Policy header (possible now that fonts and icons are self-hosted, ADR 0012)
+- ~~Content-Security-Policy header~~ → Sprint 10 (E10-3)

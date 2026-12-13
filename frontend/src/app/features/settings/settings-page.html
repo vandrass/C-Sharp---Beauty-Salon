@@ -42,9 +42,26 @@
       <mat-checkbox formControlName="pricesIncludeTax">{{
         'settings.pricesIncludeTax' | t
       }}</mat-checkbox>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'settings.emailLanguage' | t }}</mat-label>
+        <mat-select formControlName="language">
+          @for (l of languages; track l.code) {
+            <mat-option [value]="l.code"
+              ><span [attr.lang]="l.code" [attr.dir]="l.dir">{{ l.nativeName }}</span></mat-option
+            >
+          }
+        </mat-select>
+        <mat-hint>{{ 'settings.emailLanguageHint' | t }}</mat-hint>
+      </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'settings.receiptFooter' | t }}</mat-label>
-        <textarea matInput formControlName="receiptFooter" rows="2" maxlength="500"></textarea>
+        <textarea
+          matInput
+          formControlName="receiptFooter"
+          rows="2"
+          maxlength="500"
+          dir="auto"
+        ></textarea>
       </mat-form-field>
       @if (canEdit()) {
         <div class="form-actions">

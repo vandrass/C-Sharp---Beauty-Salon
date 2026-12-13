@@ -40,17 +40,26 @@ public static class PortalAccountEndpoints
         // Validate everything first, so the answer doesn't depend on whether the account exists.
         string? phone;
         string email;
+        string? language;
         try
         {
             phone = Guard.OptionalPhone(request.Phone, "customer.phone");
             email = Guard.OptionalEmail(request.Email, "customer.email") ?? throw new DomainException("customer.email", "Enter your email.");
+            language = Languages.Optional(request.Language);
         }
         catch (DomainException e)
         {
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { [e.Code == "customer.phone" ? "phone" : "email"] = [e.Message] });
+            var field = e.Code switch { "customer.phone" => "phone", "language.unsupported" => "language", _ => "email" };
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { [field] = [e.Message] });
         }
 
-        var candidate = new AppUser { UserName = email, Email = email, DisplayName = $"{request.FirstName.Trim()} {request.LastName.Trim()}" };
+        var candidate = new AppUser
+        {
+            UserName = email,
+            Email = email,
+            DisplayName = $"{request.FirstName.Trim()} {request.LastName.Trim()}",
+            Language = language,
+        };
         var passwordErrors = new List<string>();
         foreach (var validator in users.PasswordValidators)
         {
@@ -70,7 +79,7 @@ public static class PortalAccountEndpoints
         {
             if (existing.EmailConfirmed)
             {
-                outbox.Enqueue(EmailTemplates.AccountAlreadyExists(email, existing.DisplayName, $"{publicUrl}/login", $"{publicUrl}/forgot-password", salon));
+                outbox.Enqueue(EmailTemplates.AccountAlreadyExists(email, existing.DisplayName, $"{publicUrl}/login", $"{publicUrl}/forgot-password", salon, language ?? existing.Language));
             }
             else if (await users.IsInRoleAsync(existing, Roles.Customer))
             {
@@ -124,7 +133,7 @@ public static class PortalAccountEndpoints
             var names = user.DisplayName.Split(' ', 2);
             pending ??= new PendingSignUp(names[0], names.Length > 1 ? names[1] : names[0], null, false);
 
-            user.CustomerId = (await LinkCustomerAsync(db, user.Email!, pending, clock, ct)).Id;
+            user.CustomerId = (await LinkCustomerAsync(db, user.Email!, pending, user.Language, clock, ct)).Id;
             await users.UpdateAsync(user);
             if (claim is not null)
             {
@@ -156,7 +165,8 @@ public static class PortalAccountEndpoints
     /// The confirmed address matches a customer the salon already knows (not anonymized, not linked to another account):
     /// link it, so the customer sees their history. Otherwise a new customer record is created.
     /// </summary>
-    private static async Task<Customer> LinkCustomerAsync(AppDbContext db, string email, PendingSignUp pending, TimeProvider clock, CancellationToken ct)
+    private static async Task<Customer> LinkCustomerAsync(
+        AppDbContext db, string email, PendingSignUp pending, string? language, TimeProvider clock, CancellationToken ct)
     {
         var normalized = email.ToLowerInvariant();
         var existing = await db.Customers
@@ -176,12 +186,18 @@ public static class PortalAccountEndpoints
                     existing.BirthDate, existing.Notes, MarketingConsent: true), clock);
             }
 
+            if (language is not null)
+            {
+                existing.SetPreferredLanguage(language, clock); // the customer's own choice wins over the salon's guess
+            }
+
             await db.SaveChangesAsync(ct);
             return existing;
         }
 
         var customer = Customer.Create(
             new CustomerDetails(pending.FirstName, pending.LastName, pending.Phone, normalized, null, null, pending.MarketingConsent), clock);
+        customer.SetPreferredLanguage(language, clock);
         db.Customers.Add(customer);
         await db.SaveChangesAsync(ct);
         return customer;
@@ -190,7 +206,7 @@ public static class PortalAccountEndpoints
     private static async Task SendConfirmationAsync(AppUser user, UserManager<AppUser> users, IEmailOutbox outbox, string publicUrl, Domain.Settings.SalonProfile salon)
     {
         var token = await users.GenerateEmailConfirmationTokenAsync(user);
-        outbox.Enqueue(EmailTemplates.ConfirmEmail(user.Email!, user.DisplayName, AccountTokens.Link(publicUrl, "confirm-email", user.Email!, token), salon));
+        outbox.Enqueue(EmailTemplates.ConfirmEmail(user.Email!, user.DisplayName, AccountTokens.Link(publicUrl, "confirm-email", user.Email!, token), salon, user.Language));
     }
 
     private static ValidationProblem InvalidLink() =>

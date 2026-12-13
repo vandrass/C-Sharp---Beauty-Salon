@@ -107,7 +107,7 @@ public static class PortalBookingEndpoints
         {
             outbox.Enqueue(EmailTemplates.BookingReceived(
                 email, customer.FullName, Summary(appointment, staff.FirstName, salon.Currency, zone), policy.RequiresApproval,
-                MyAppointmentsLink(urls.Value), salon));
+                MyAppointmentsLink(urls.Value), salon, customer.PreferredLanguage));
         }
 
         await db.SaveChangesAsync(ct); // exclusion constraints reject a slot taken a moment ago → 409

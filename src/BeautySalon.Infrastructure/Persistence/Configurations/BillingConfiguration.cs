@@ -1,4 +1,5 @@
 using BeautySalon.Domain.Billing;
+using BeautySalon.Domain.Common;
 using BeautySalon.Domain.Customers;
 using BeautySalon.Domain.Settings;
 using Microsoft.EntityFrameworkCore;
@@ -112,6 +113,7 @@ internal sealed class SalonProfileConfiguration : IEntityTypeConfiguration<Salon
         builder.Property(s => s.BusinessId).HasMaxLength(SalonProfile.BusinessIdMaxLength);
         builder.Property(s => s.Currency).HasMaxLength(3).IsFixedLength();
         builder.Property(s => s.ReceiptFooter).HasMaxLength(SalonProfile.FooterMaxLength);
+        builder.Property(s => s.Language).HasMaxLength(Languages.MaxLength).HasDefaultValue(Languages.Default);
     }
 }
 

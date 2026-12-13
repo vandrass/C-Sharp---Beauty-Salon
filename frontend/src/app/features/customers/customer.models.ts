@@ -13,6 +13,8 @@ export interface Customer {
   isAnonymized?: boolean;
   version: number;
   createdAt: string;
+  /** Language for emails to this customer ("en", "he", "ru"); null means the salon's language. */
+  preferredLanguage?: string | null;
 }
 
 export interface SaveCustomerRequest {
@@ -23,6 +25,7 @@ export interface SaveCustomerRequest {
   birthDate: string | null;
   notes: string | null;
   marketingConsent: boolean;
+  preferredLanguage: string | null;
 }
 
 export const CUSTOMER_RULES = { nameMaxLength: 50, notesMaxLength: 2000 } as const;

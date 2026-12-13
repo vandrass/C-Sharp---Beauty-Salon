@@ -8,11 +8,13 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/http/problem';
 import { TranslatePipe, translate } from '../../core/i18n/i18n';
+import { LANGUAGES } from '../../core/i18n/languages';
 import { SalonProfile, SalonSettings } from '../../core/salon-settings';
 import { asDate, today } from '../calendar/time';
 import { DataImportPanel } from './data-import-panel';
@@ -40,6 +42,7 @@ interface TaxRate {
     MatCheckboxModule,
     MatButtonModule,
     MatIconModule,
+    MatSelectModule,
   ],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',
@@ -52,6 +55,7 @@ export class SettingsPage {
   private readonly fb = inject(FormBuilder);
 
   readonly canEdit = inject(AuthService).canManageSettings;
+  readonly languages = LANGUAGES;
   readonly asDate = asDate;
   readonly today = today();
   readonly rates = signal<TaxRate[]>([]);
@@ -67,6 +71,7 @@ export class SettingsPage {
     currency: ['ILS', [Validators.required, Validators.pattern(/^[A-Za-z]{3}$/)]],
     pricesIncludeTax: [true],
     receiptFooter: [''],
+    language: ['en'],
   });
 
   readonly newRate = this.fb.nonNullable.group({
@@ -93,6 +98,7 @@ export class SettingsPage {
       currency: profile.currency,
       pricesIncludeTax: profile.pricesIncludeTax,
       receiptFooter: profile.receiptFooter ?? '',
+      language: profile.language ?? 'en',
     });
     if (!this.canEdit()) {
       this.profile.disable();

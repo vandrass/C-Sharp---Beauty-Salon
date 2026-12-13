@@ -295,6 +295,39 @@ public class PortalTests(ApiFactory factory)
         appointment.Status.ShouldBe("Cancelled");
     }
 
+    [Fact]
+    public async Task Emails_follow_the_language_the_customer_picked()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await SetRulesAsync(ct);
+        var (serviceId, _, _) = await _data.BookableServiceAsync(ct);
+        var email = $"hebrew.{TestData.Unique()}@example.com";
+        var client = factory.CreateAnonymousClient();
+
+        // Signed up with the app in Hebrew: the confirmation email is in Hebrew, right to left.
+        (await client.PostAsJsonAsync("/api/portal/sign-up",
+            new { firstName = "Noa", lastName = "Lang" + TestData.Unique(), email, password = Password, marketingConsent = false, language = "he" }, ct))
+            .StatusCode.ShouldBe(HttpStatusCode.Accepted);
+        var confirmation = await factory.Emails.WaitForAsync(email);
+        (confirmation.Subject ?? string.Empty).ShouldStartWith("אימות כתובת המייל");
+        (confirmation.HtmlBody ?? string.Empty).ShouldContain("dir=\"rtl\"");
+        var (_, token) = CapturingEmailTransport.LinkParameters(confirmation);
+        var user = await TestData.Read<UserDto>(await client.PostAsJsonAsync("/api/portal/confirm-email", new { email, token }, ct), ct);
+
+        // The linked customer record remembers it, so the front desk sees it too.
+        var customer = await TestData.Read<CustomerLanguageDto>(await factory.Owner.GetAsync($"/api/v1/customers/{user.CustomerId}", ct), ct);
+        customer.PreferredLanguage.ShouldBe("he");
+
+        // Switching the app to Russian switches the emails too.
+        (await client.PutAsJsonAsync("/api/auth/language", new { language = "fr" }, ct)).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await client.PutAsJsonAsync("/api/auth/language", new { language = "ru" }, ct)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await client.PostAsJsonAsync("/api/portal/appointments",
+            new { serviceId, staffMemberId = (Guid?)null, date = TestData.Day, startTime = "14:00" }, ct)).IsSuccessStatusCode.ShouldBeTrue();
+        await factory.Emails.WaitForAsync(email, m => (m.Subject ?? string.Empty).StartsWith("Вы записаны:", StringComparison.Ordinal));
+    }
+
+    private sealed record CustomerLanguageDto(string? PreferredLanguage);
+
     private sealed record ProfileDto(string FirstName, string LastName, string Email, string? Phone, bool MarketingConsent, uint Version);
 
     private sealed record CustomerDto(string FullName);

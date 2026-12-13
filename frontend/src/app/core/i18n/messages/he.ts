@@ -300,6 +300,8 @@ export const he: Translation<Messages> = {
     couldNotLoad: 'לא ניתן לטעון את השירותים.',
   },
   customers: {
+    emailLanguage: 'שפת המיילים',
+    salonLanguage: 'כמו הסלון',
     title: 'לקוחות',
     count: {
       one: 'לקוח/ה אחד/ת',
@@ -347,6 +349,8 @@ export const he: Translation<Messages> = {
     },
   },
   settings: {
+    emailLanguage: 'שפת המיילים',
+    emailLanguageHint: 'ללקוחות שלא בחרו שפה משלהם, ולהזמנות לצוות.',
     lead: 'פרטי הסלון שמודפסים על הקבלות, מע״מ, קביעת תורים אונליין והייבוא מהתוכנה הישנה.',
     details: 'פרטי הסלון',
     salonName: 'שם הסלון',

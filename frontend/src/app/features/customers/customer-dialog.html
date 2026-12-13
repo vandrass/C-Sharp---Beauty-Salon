@@ -58,6 +58,18 @@
       ></textarea>
     </mat-form-field>
 
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'customers.emailLanguage' | t }}</mat-label>
+      <mat-select formControlName="preferredLanguage">
+        <mat-option value="">{{ 'customers.salonLanguage' | t }}</mat-option>
+        @for (l of languages; track l.code) {
+          <mat-option [value]="l.code"
+            ><span [attr.lang]="l.code" [attr.dir]="l.dir">{{ l.nativeName }}</span></mat-option
+          >
+        }
+      </mat-select>
+    </mat-form-field>
+
     <mat-checkbox formControlName="marketingConsent">
       {{ 'customers.marketing' | t }}
     </mat-checkbox>

@@ -20,6 +20,9 @@ public sealed class Customer : Entity
     /// <summary>Customer agreed to receive marketing messages (privacy law: opt-in, never assumed).</summary>
     public bool MarketingConsent { get; private set; }
 
+    /// <summary>Language for emails to this customer; null means the salon's language (ADR 0013).</summary>
+    public string? PreferredLanguage { get; private set; }
+
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public DateTimeOffset? ArchivedAt { get; private set; }
@@ -68,6 +71,7 @@ public sealed class Customer : Entity
         BirthDate = null;
         Notes = null;
         MarketingConsent = false;
+        PreferredLanguage = null;
         ArchivedAt ??= now;
         AnonymizedAt = now;
         UpdatedAt = now;
@@ -79,6 +83,21 @@ public sealed class Customer : Entity
         {
             throw new DomainException("customer.anonymized", "This customer's personal data was erased; the record can't be changed.");
         }
+    }
+
+    /// <summary>Set by the salon, or by the customer when they pick a language in the client portal.</summary>
+    public void SetPreferredLanguage(string? language, TimeProvider clock)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        EnsureNotAnonymized();
+        var code = Languages.Optional(language);
+        if (code == PreferredLanguage)
+        {
+            return;
+        }
+
+        PreferredLanguage = code;
+        UpdatedAt = clock.GetUtcNow();
     }
 
     public void Archive(TimeProvider clock)

@@ -96,9 +96,28 @@ public class CustomersTests(ApiFactory factory)
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
 
+    [Fact]
+    public async Task Email_language_is_saved_and_validated()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var created = await factory.Receptionist.PostAsJsonAsync("/api/v1/customers",
+            new { firstName = "Olga", lastName = "Lang" + Unique(), phone = "0507778899", preferredLanguage = "ru" }, ct);
+        var customer = (await created.Content.ReadFromJsonAsync<CustomerDto>(ct))!;
+        customer.PreferredLanguage.ShouldBe("ru");
+
+        var invalid = await factory.Receptionist.PutAsJsonAsync($"/api/v1/customers/{customer.Id}",
+            new { firstName = "Olga", lastName = customer.LastName, phone = customer.Phone, preferredLanguage = "fr", version = customer.Version }, ct);
+        invalid.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await invalid.Content.ReadAsStringAsync(ct)).ShouldContain("language.unsupported");
+
+        var cleared = await factory.Receptionist.PutAsJsonAsync($"/api/v1/customers/{customer.Id}",
+            new { firstName = "Olga", lastName = customer.LastName, phone = customer.Phone, version = customer.Version }, ct);
+        (await cleared.Content.ReadFromJsonAsync<CustomerDto>(ct))!.PreferredLanguage.ShouldBeNull();
+    }
+
     private sealed record CustomerDto(
         Guid Id, string FirstName, string LastName, string? Phone, string? Email, DateOnly? BirthDate, string? Notes,
-        bool MarketingConsent, bool IsArchived, uint Version);
+        bool MarketingConsent, bool IsArchived, uint Version, string? PreferredLanguage = null);
 
     private sealed record Page(List<CustomerDto> Items, int PageSize, int Total);
 }

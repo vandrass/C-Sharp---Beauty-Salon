@@ -1,7 +1,10 @@
 using System.ComponentModel.DataAnnotations;
+using BeautySalon.Domain.Common;
 using BeautySalon.Infrastructure.Identity;
+using BeautySalon.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace BeautySalon.Api.Auth;
 
@@ -14,8 +17,12 @@ public sealed record ChangePasswordRequest(
     [property: Required] string CurrentPassword,
     [property: Required, StringLength(128, MinimumLength = 10)] string NewPassword);
 
+/// <summary>The language picked in the app (ADR 0013): "en", "he" or "ru".</summary>
+public sealed record ChangeLanguageRequest([property: Required, StringLength(Languages.MaxLength)] string Language);
+
 public sealed record CurrentUserResponse(
-    Guid Id, string Email, string DisplayName, IReadOnlyList<string> Roles, Guid? StaffMemberId = null, Guid? CustomerId = null);
+    Guid Id, string Email, string DisplayName, IReadOnlyList<string> Roles, Guid? StaffMemberId = null, Guid? CustomerId = null,
+    string? Language = null);
 
 public static class AuthEndpoints
 {
@@ -29,6 +36,7 @@ public static class AuthEndpoints
         group.MapPost("/logout", LogoutAsync).RequireAuthorization();
         group.MapGet("/me", MeAsync).RequireAuthorization();
         group.MapPost("/change-password", ChangePasswordAsync).RequireAuthorization().RequireRateLimiting(LoginRateLimitPolicy);
+        group.MapPut("/language", ChangeLanguageAsync).RequireAuthorization();
 
         return app;
     }
@@ -101,9 +109,48 @@ public static class AuthEndpoints
         return TypedResults.NoContent();
     }
 
+    /// <summary>
+    /// Remembers the language the user picked, so emails reach them in it (password reset; for client-portal
+    /// accounts also booking emails and reminders, through the linked customer record).
+    /// </summary>
+    internal static async Task<Results<NoContent, UnauthorizedHttpResult, ValidationProblem>> ChangeLanguageAsync(
+        ChangeLanguageRequest request, HttpContext http, UserManager<AppUser> users, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    {
+        var user = await users.GetUserAsync(http.User);
+        if (user is null)
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        string language;
+        try
+        {
+            language = Languages.Required(request.Language);
+        }
+        catch (DomainException e)
+        {
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["language"] = [e.Message] });
+        }
+
+        if (user.CustomerId is { } customerId)
+        {
+            var customer = await db.Customers.FirstOrDefaultAsync(c => c.Id == customerId && c.AnonymizedAt == null, ct);
+            customer?.SetPreferredLanguage(language, clock);
+            await db.SaveChangesAsync(ct);
+        }
+
+        if (user.Language != language)
+        {
+            user.Language = language;
+            await users.UpdateAsync(user);
+        }
+
+        return TypedResults.NoContent();
+    }
+
     internal static async Task<CurrentUserResponse> ToResponseAsync(AppUser user, UserManager<AppUser> users)
     {
         var roles = await users.GetRolesAsync(user);
-        return new CurrentUserResponse(user.Id, user.Email!, user.DisplayName, [.. roles], user.StaffMemberId, user.CustomerId);
+        return new CurrentUserResponse(user.Id, user.Email!, user.DisplayName, [.. roles], user.StaffMemberId, user.CustomerId, user.Language);
     }
 }

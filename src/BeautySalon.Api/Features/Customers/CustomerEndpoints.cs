@@ -74,6 +74,7 @@ public static class CustomerEndpoints
         SaveCustomerRequest request, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
         var customer = Customer.Create(request.ToDetails(), clock);
+        customer.SetPreferredLanguage(request.PreferredLanguage, clock);
         db.Customers.Add(customer);
         await db.SaveChangesAsync(ct);
         return TypedResults.Created($"/api/v1/customers/{customer.Id}", CustomerResponse.From(customer));
@@ -95,6 +96,7 @@ public static class CustomerEndpoints
 
         db.ExpectVersion(customer, version);
         customer.Update(request.ToDetails(), clock);
+        customer.SetPreferredLanguage(request.PreferredLanguage, clock);
         await db.SaveChangesAsync(ct);
         return TypedResults.Ok(CustomerResponse.From(customer));
     }
