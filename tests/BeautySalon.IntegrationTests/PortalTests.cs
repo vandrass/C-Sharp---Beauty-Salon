@@ -232,7 +232,9 @@ public class PortalTests(ApiFactory factory)
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             startsAt = (await db.Appointments.SingleAsync(a => a.Id == booked.Id, ct)).StartsAt;
-            (await AppointmentReminderService.SendDueAsync(scope.ServiceProvider, startsAt.AddHours(-30), ct)).ShouldBe(0, "not yet");
+            // Other test classes share the database, so check this appointment rather than the total count.
+            await AppointmentReminderService.SendDueAsync(scope.ServiceProvider, startsAt.AddHours(-30), ct);
+            (await db.Appointments.AsNoTracking().SingleAsync(a => a.Id == booked.Id, ct)).ReminderSentAt.ShouldBeNull("not yet");
         }
 
         using (var scope = factory.Services.CreateScope())
