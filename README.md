@@ -34,6 +34,8 @@ Working with Claude Code: [docs/claude-code.md](docs/claude-code.md)
   and manage their profile and data; owner-set booking rules.
 - **Sprint 9, design and languages** ✅ "soft & elegant" design system, WCAG 2.2 AA checks in CI, the whole app in
   English, Hebrew (right to left) and Russian.
+- **Sprint 10, ready for go-live** ✅ emails in the customer's language, dependencies updated on LTS lines,
+  Content-Security-Policy header.
 - **Next:** go live (`v1.0.0`, production hosting, import of the real data). See `docs/go-live.md`.
 
 ## Run it locally

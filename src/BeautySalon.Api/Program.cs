@@ -86,12 +86,22 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+var contentSecurityPolicy = ContentSecurityPolicy.Build(app.Environment.WebRootPath);
 app.Use(async (ctx, next) =>
 {
     var headers = ctx.Response.Headers;
     headers.XContentTypeOptions = "nosniff";
     headers.XFrameOptions = "DENY";
     headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    ctx.Response.OnStarting(() =>
+    {
+        if (ContentSecurityPolicy.AppliesTo(ctx))
+        {
+            ctx.Response.Headers[ContentSecurityPolicy.HeaderName] = contentSecurityPolicy;
+        }
+
+        return Task.CompletedTask;
+    });
     await next();
 });
 

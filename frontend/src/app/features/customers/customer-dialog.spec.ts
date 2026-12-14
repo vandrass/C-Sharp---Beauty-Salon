@@ -49,6 +49,7 @@ describe('CustomerDialog', () => {
       birthDate: null,
       notes: null,
       marketingConsent: false,
+      preferredLanguage: null,
     });
     req.flush({ id: '1', fullName: 'Yael Cohen' });
     await saving;

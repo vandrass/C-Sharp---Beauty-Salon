@@ -50,9 +50,13 @@ describe('LoginPage', () => {
     page.form.setValue({ email: 'owner@salon.local', password: 'right', rememberMe: false });
 
     const submitting = page.submit();
-    http
-      .expectOne('/api/auth/login')
-      .flush({ id: '1', email: 'owner@salon.local', displayName: 'O', roles: ['Owner'] });
+    http.expectOne('/api/auth/login').flush({
+      id: '1',
+      email: 'owner@salon.local',
+      displayName: 'O',
+      roles: ['Owner'],
+      language: 'en',
+    });
     await submitting;
 
     expect(navigate).toHaveBeenCalledWith('/');
@@ -63,9 +67,13 @@ describe('LoginPage', () => {
     page.form.setValue({ email: 'owner@salon.local', password: 'right', rememberMe: false });
 
     const submitting = page.submit();
-    http
-      .expectOne('/api/auth/login')
-      .flush({ id: '1', email: 'owner@salon.local', displayName: 'O', roles: ['Owner'] });
+    http.expectOne('/api/auth/login').flush({
+      id: '1',
+      email: 'owner@salon.local',
+      displayName: 'O',
+      roles: ['Owner'],
+      language: 'en',
+    });
     await submitting;
 
     expect(navigate).toHaveBeenCalledWith('/services');

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using BeautySalon.Domain.Common;
 using BeautySalon.Domain.Customers;
 using BeautySalon.Domain.Scheduling;
 using BeautySalon.Domain.Settings;
@@ -39,7 +40,8 @@ public sealed record SignUpRequest(
     [property: Required, EmailAddress, StringLength(254)] string Email,
     [property: StringLength(30)] string? Phone,
     [property: Required, StringLength(128, MinimumLength = 10)] string Password,
-    bool MarketingConsent);
+    bool MarketingConsent,
+    [property: StringLength(Languages.MaxLength)] string? Language = null);
 
 public sealed record ConfirmEmailRequest([property: Required, EmailAddress] string Email, [property: Required] string Token);
 

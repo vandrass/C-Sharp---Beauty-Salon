@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using BeautySalon.Api.Auth;
 using BeautySalon.Api.Common;
 using BeautySalon.Api.Features.Portal;
+using BeautySalon.Domain.Common;
 using BeautySalon.Domain.Scheduling;
 using BeautySalon.Domain.Settings;
 using BeautySalon.Infrastructure.LegacyImport;
@@ -13,10 +14,10 @@ namespace BeautySalon.Api.Features.Settings;
 
 public sealed record SalonProfileResponse(
     string Name, string? Address, string? Phone, string? Email, string? BusinessId, string Currency,
-    bool PricesIncludeTax, string? ReceiptFooter, string TimeZone, uint Version)
+    bool PricesIncludeTax, string? ReceiptFooter, string TimeZone, uint Version, string Language)
 {
     public static SalonProfileResponse From(SalonProfile s, SalonTimeZone zone) =>
-        new(s.Name, s.Address, s.Phone, s.Email, s.BusinessId, s.Currency, s.PricesIncludeTax, s.ReceiptFooter, zone.Zone.Id, s.Version);
+        new(s.Name, s.Address, s.Phone, s.Email, s.BusinessId, s.Currency, s.PricesIncludeTax, s.ReceiptFooter, zone.Zone.Id, s.Version, s.Language);
 }
 
 public sealed record UpdateSalonProfileRequest(
@@ -28,7 +29,8 @@ public sealed record UpdateSalonProfileRequest(
     [property: Required, StringLength(3, MinimumLength = 3)] string Currency,
     bool PricesIncludeTax,
     [property: StringLength(SalonProfile.FooterMaxLength)] string? ReceiptFooter,
-    uint Version);
+    uint Version,
+    [property: StringLength(Languages.MaxLength)] string? Language = null);
 
 public sealed record TaxRateResponse(Guid Id, decimal Percent, DateOnly ValidFrom, bool IsCurrent, bool CanDelete);
 
@@ -77,7 +79,7 @@ public static class SettingsEndpoints
         var profile = await db.SalonProfiles.FirstAsync(ct);
         db.ExpectVersion(profile, request.Version);
         profile.Update(new SalonProfileDetails(request.Name, request.Address, request.Phone, request.Email, request.BusinessId,
-            request.Currency, request.PricesIncludeTax, request.ReceiptFooter), clock);
+            request.Currency, request.PricesIncludeTax, request.ReceiptFooter, request.Language ?? profile.Language), clock);
         await db.SaveChangesAsync(ct);
         return TypedResults.Ok(SalonProfileResponse.From(profile, zone));
     }

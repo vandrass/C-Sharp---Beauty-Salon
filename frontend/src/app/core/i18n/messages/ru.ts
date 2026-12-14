@@ -304,6 +304,8 @@ export const ru: Translation<Messages> = {
     couldNotLoad: 'Не удалось загрузить услуги.',
   },
   customers: {
+    emailLanguage: 'Язык писем',
+    salonLanguage: 'Как у салона',
     title: 'Клиенты',
     count: {
       one: '{count} клиент',
@@ -352,6 +354,8 @@ export const ru: Translation<Messages> = {
     },
   },
   settings: {
+    emailLanguage: 'Язык писем',
+    emailLanguageHint: 'Для клиентов, которые не выбрали свой язык, и для приглашений сотрудников.',
     lead: 'Данные салона для чеков, НДС, онлайн-запись и импорт из старой программы.',
     details: 'Данные салона',
     salonName: 'Название салона',

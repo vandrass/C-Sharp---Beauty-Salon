@@ -11,7 +11,7 @@ import { MatInputModule } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { errorMessage } from '../../core/http/problem';
-import { TranslatePipe, translate } from '../../core/i18n/i18n';
+import { I18n, TranslatePipe, translate } from '../../core/i18n/i18n';
 import { PASSWORD_MIN_LENGTH, passwordValidators } from '../auth/password-rules';
 
 /** Client portal sign-up (E8-2). The answer never says whether the email already has an account (ADR 0011). */
@@ -132,6 +132,7 @@ import { PASSWORD_MIN_LENGTH, passwordValidators } from '../auth/password-rules'
 })
 export class SignUpPage {
   private readonly http = inject(HttpClient);
+  private readonly lang = inject(I18n).lang;
   readonly minLength = PASSWORD_MIN_LENGTH;
   readonly form = inject(FormBuilder).nonNullable.group({
     firstName: ['', [Validators.required, Validators.maxLength(50)]],
@@ -155,7 +156,11 @@ export class SignUpPage {
     try {
       const v = this.form.getRawValue();
       await firstValueFrom(
-        this.http.post('/api/portal/sign-up', { ...v, phone: v.phone.trim() || null }),
+        this.http.post('/api/portal/sign-up', {
+          ...v,
+          phone: v.phone.trim() || null,
+          language: this.lang,
+        }),
       );
       this.sent.set(true);
     } catch (e) {

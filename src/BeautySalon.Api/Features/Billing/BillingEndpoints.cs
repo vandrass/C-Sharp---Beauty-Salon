@@ -229,7 +229,8 @@ public static class BillingEndpoints
         }
 
         var salon = await db.SalonProfiles.AsNoTracking().FirstAsync(ct);
-        outbox.Enqueue(EmailTemplates.InvoiceReceipt(invoice, salon, to));
+        var language = await db.Customers.Where(c => c.Id == invoice.CustomerId).Select(c => c.PreferredLanguage).FirstOrDefaultAsync(ct);
+        outbox.Enqueue(EmailTemplates.InvoiceReceipt(invoice, salon, to, language));
         await db.SaveChangesAsync(ct);
         return TypedResults.Accepted($"/api/v1/invoices/{id}");
     }

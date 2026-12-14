@@ -1,149 +1,164 @@
-using System.Globalization;
 using System.Net;
 using BeautySalon.Domain.Billing;
 using BeautySalon.Domain.Settings;
 
 namespace BeautySalon.Infrastructure.Email;
 
-/// <summary>Plain, mobile-friendly emails (HTML + text). All user data is HTML-encoded.</summary>
+/// <summary>
+/// Plain, mobile-friendly emails (HTML + text). All user data is HTML-encoded. Each email is written in the
+/// recipient's language when known, otherwise in the salon's language (ADR 0013); Hebrew emails are right to left.
+/// </summary>
 public static class EmailTemplates
 {
-    private static readonly CultureInfo Culture = CultureInfo.InvariantCulture;
-
-    public static EmailMessage InvoiceReceipt(Invoice invoice, SalonProfile salon, string to)
+    public static EmailMessage InvoiceReceipt(Invoice invoice, SalonProfile salon, string to, string? language = null)
     {
         ArgumentNullException.ThrowIfNull(invoice);
         ArgumentNullException.ThrowIfNull(salon);
-        var total = $"{invoice.Total.ToString("N2", Culture)} {invoice.Currency}";
-        var subject = $"Your receipt {invoice.Number} from {salon.Name}";
-        var html = Layout(salon, $"""
-            <p>Hi {E(invoice.CustomerName)},</p>
-            <p>Thank you for your visit. Your receipt <strong>{E(invoice.Number)}</strong> for <strong>{E(total)}</strong> is attached.</p>
+        var t = Text(language, salon);
+        var total = EmailText.Money(invoice.Total, invoice.Currency);
+        var html = Layout(salon, t, $"""
+            <p>{E(t.F(t.Hi, invoice.CustomerName))}</p>
+            <p>{E(t.F(t.ReceiptBody, invoice.Number, total))}</p>
             """);
-        var text = $"Hi {invoice.CustomerName},\n\nThank you for your visit. Your receipt {invoice.Number} for {total} is attached.\n\n{salon.Name}";
-        return new EmailMessage(to, invoice.CustomerName, subject, html, text,
+        var text = $"{t.F(t.Hi, invoice.CustomerName)}\n\n{t.F(t.ReceiptBody, invoice.Number, total)}\n\n{salon.Name}";
+        return new EmailMessage(to, invoice.CustomerName, t.F(t.ReceiptSubject, invoice.Number, salon.Name), html, text,
             [new EmailAttachmentRef(AttachmentKinds.InvoicePdf, invoice.Id, $"receipt-{invoice.Number}.pdf")]);
     }
 
-    public static EmailMessage PasswordReset(string to, string name, string link, SalonProfile salon)
+    public static EmailMessage PasswordReset(string to, string name, string link, SalonProfile salon, string? language = null)
     {
         ArgumentNullException.ThrowIfNull(salon);
-        var html = Layout(salon, $"""
-            <p>Hi {E(name)},</p>
-            <p>Someone asked to reset the password for your {E(salon.Name)} account. If it was you, choose a new password:</p>
-            {Button(link, "Choose a new password")}
-            <p style="color:#666">The link works for 1 day. If you didn't ask for this, ignore this email; your password stays the same.</p>
+        var t = Text(language, salon);
+        var html = Layout(salon, t, $"""
+            <p>{E(t.F(t.Hi, name))}</p>
+            <p>{E(t.F(t.ResetBody, salon.Name))}</p>
+            {Button(link, t.ResetButton)}
+            <p style="color:#666">{E(t.ResetNote)}</p>
             """);
-        var text = $"Hi {name},\n\nReset your password: {link}\n\nThe link works for 1 day. If you didn't ask for this, ignore this email.";
-        return new EmailMessage(to, name, $"Reset your {salon.Name} password", html, text);
+        var text = $"{t.F(t.Hi, name)}\n\n{t.F(t.ResetBody, salon.Name)}\n{link}\n\n{t.ResetNote}";
+        return new EmailMessage(to, name, t.F(t.ResetSubject, salon.Name), html, text);
     }
 
-    public static EmailMessage StaffInvitation(string to, string name, string role, string invitedBy, string link, SalonProfile salon)
+    public static EmailMessage StaffInvitation(string to, string name, string role, string invitedBy, string link, SalonProfile salon, string? language = null)
     {
         ArgumentNullException.ThrowIfNull(salon);
-        var html = Layout(salon, $"""
-            <p>Hi {E(name)},</p>
-            <p>{E(invitedBy)} invited you to the {E(salon.Name)} back office as <strong>{E(role)}</strong>.</p>
-            {Button(link, "Accept invitation")}
-            <p style="color:#666">The link works for 3 days.</p>
+        var t = Text(language, salon);
+        var body = t.F(t.InviteBody, invitedBy, salon.Name, t.Role(role));
+        var html = Layout(salon, t, $"""
+            <p>{E(t.F(t.Hi, name))}</p>
+            <p>{E(body)}</p>
+            {Button(link, t.InviteButton)}
+            <p style="color:#666">{E(t.InviteNote)}</p>
             """);
-        var text = $"Hi {name},\n\n{invitedBy} invited you to the {salon.Name} back office as {role}.\nAccept: {link}\n\nThe link works for 3 days.";
-        return new EmailMessage(to, name, $"You're invited to {salon.Name}", html, text);
+        var text = $"{t.F(t.Hi, name)}\n\n{body}\n{t.InviteButton}: {link}\n\n{t.InviteNote}";
+        return new EmailMessage(to, name, t.F(t.InviteSubject, salon.Name), html, text);
     }
 
     /// <summary>Client portal sign-up: confirms the address before the account can sign in.</summary>
-    public static EmailMessage ConfirmEmail(string to, string name, string link, SalonProfile salon)
+    public static EmailMessage ConfirmEmail(string to, string name, string link, SalonProfile salon, string? language = null)
     {
         ArgumentNullException.ThrowIfNull(salon);
-        var html = Layout(salon, $"""
-            <p>Hi {E(name)},</p>
-            <p>Welcome to {E(salon.Name)}! Confirm your email address to finish creating your account and book online:</p>
-            {Button(link, "Confirm my email")}
-            <p style="color:#666">The link works for 3 days. If you didn't sign up, ignore this email.</p>
+        var t = Text(language, salon);
+        var html = Layout(salon, t, $"""
+            <p>{E(t.F(t.Hi, name))}</p>
+            <p>{E(t.F(t.ConfirmBody, salon.Name))}</p>
+            {Button(link, t.ConfirmButton)}
+            <p style="color:#666">{E(t.ConfirmNote)}</p>
             """);
-        var text = $"Hi {name},\n\nConfirm your email to finish signing up at {salon.Name}: {link}\n\nThe link works for 3 days. If you didn't sign up, ignore this email.";
-        return new EmailMessage(to, name, $"Confirm your email for {salon.Name}", html, text);
+        var text = $"{t.F(t.Hi, name)}\n\n{t.F(t.ConfirmBody, salon.Name)}\n{link}\n\n{t.ConfirmNote}";
+        return new EmailMessage(to, name, t.F(t.ConfirmSubject, salon.Name), html, text);
     }
 
     /// <summary>Sent instead of a confirmation when someone signs up with an address that already has an account (no enumeration).</summary>
-    public static EmailMessage AccountAlreadyExists(string to, string name, string signInLink, string resetLink, SalonProfile salon)
+    public static EmailMessage AccountAlreadyExists(string to, string name, string signInLink, string resetLink, SalonProfile salon, string? language = null)
     {
         ArgumentNullException.ThrowIfNull(salon);
-        var html = Layout(salon, $"""
-            <p>Hi {E(name)},</p>
-            <p>Someone tried to create a {E(salon.Name)} account with this email address, but you already have one.</p>
-            {Button(signInLink, "Sign in")}
-            <p style="color:#666">Forgot your password? <a href="{E(resetLink)}">Reset it here</a>. If this wasn't you, ignore this email.</p>
+        var t = Text(language, salon);
+        var html = Layout(salon, t, $"""
+            <p>{E(t.F(t.Hi, name))}</p>
+            <p>{E(t.F(t.ExistsBody, salon.Name))}</p>
+            {Button(signInLink, t.SignIn)}
+            <p style="color:#666">{E(t.ForgotPassword)} <a href="{E(resetLink)}">{E(t.ResetItHere)}</a>. {E(t.ExistsNote)}</p>
             """);
-        var text = $"Hi {name},\n\nYou already have a {salon.Name} account. Sign in: {signInLink}\nForgot your password? {resetLink}";
-        return new EmailMessage(to, name, $"You already have a {salon.Name} account", html, text);
+        var text = $"{t.F(t.Hi, name)}\n\n{t.F(t.ExistsBody, salon.Name)}\n{t.SignIn}: {signInLink}\n{t.ForgotPassword} {resetLink}";
+        return new EmailMessage(to, name, t.F(t.ExistsSubject, salon.Name), html, text);
     }
 
     /// <summary>Online booking received: confirmed at once, or waiting for the salon's approval.</summary>
-    public static EmailMessage BookingReceived(string to, string name, BookingSummary booking, bool requested, string manageLink, SalonProfile salon)
+    public static EmailMessage BookingReceived(string to, string name, BookingSummary booking, bool requested, string manageLink, SalonProfile salon, string? language = null)
     {
         ArgumentNullException.ThrowIfNull(booking);
         ArgumentNullException.ThrowIfNull(salon);
-        var intro = requested
-            ? "We received your booking request. We'll email you as soon as the salon confirms it."
-            : "Your appointment is booked. See you soon!";
-        var html = Layout(salon, $"""
-            <p>Hi {E(name)},</p>
+        var t = Text(language, salon);
+        var intro = requested ? t.RequestedIntro : t.BookedIntro;
+        var html = Layout(salon, t, $"""
+            <p>{E(t.F(t.Hi, name))}</p>
             <p>{E(intro)}</p>
-            {Details(booking)}
-            {Button(manageLink, "My appointments")}
+            {Details(booking, t)}
+            {Button(manageLink, t.MyAppointments)}
             """);
-        var text = $"Hi {name},\n\n{intro}\n\n{booking.Text}\n\nManage your appointments: {manageLink}";
-        return new EmailMessage(to, name, requested ? $"Booking request: {booking.ServiceName}" : $"Booked: {booking.ServiceName}, {booking.When}", html, text);
+        var text = $"{t.F(t.Hi, name)}\n\n{intro}\n\n{DetailsText(booking, t)}\n\n{t.ManageAppointments}: {manageLink}";
+        var subject = requested ? t.F(t.RequestedSubject, booking.ServiceName) : t.F(t.BookedSubject, booking.ServiceName, t.Date(booking.LocalStart));
+        return new EmailMessage(to, name, subject, html, text);
     }
 
     /// <summary>The salon confirmed or declined an online request.</summary>
-    public static EmailMessage BookingDecision(string to, string name, BookingSummary booking, bool confirmed, string? reason, string manageLink, SalonProfile salon)
+    public static EmailMessage BookingDecision(string to, string name, BookingSummary booking, bool confirmed, string? reason, string manageLink, SalonProfile salon, string? language = null)
     {
         ArgumentNullException.ThrowIfNull(booking);
         ArgumentNullException.ThrowIfNull(salon);
-        var intro = confirmed
-            ? "Good news: the salon confirmed your appointment."
-            : $"Sorry, the salon couldn't accept your booking request{(string.IsNullOrWhiteSpace(reason) ? "." : $": {reason}")} Please choose another time.";
-        var html = Layout(salon, $"""
-            <p>Hi {E(name)},</p>
+        var t = Text(language, salon);
+        var intro = confirmed ? t.ConfirmedIntro
+            : string.IsNullOrWhiteSpace(reason) ? t.DeclinedIntro
+            : t.F(t.DeclinedReasonIntro, reason.Trim());
+        var html = Layout(salon, t, $"""
+            <p>{E(t.F(t.Hi, name))}</p>
             <p>{E(intro)}</p>
-            {Details(booking)}
-            {Button(manageLink, confirmed ? "My appointments" : "Book another time")}
+            {Details(booking, t)}
+            {Button(manageLink, confirmed ? t.MyAppointments : t.BookAnotherTime)}
             """);
-        var text = $"Hi {name},\n\n{intro}\n\n{booking.Text}\n\n{manageLink}";
-        return new EmailMessage(to, name, confirmed ? $"Confirmed: {booking.ServiceName}, {booking.When}" : $"Not confirmed: {booking.ServiceName}", html, text);
+        var text = $"{t.F(t.Hi, name)}\n\n{intro}\n\n{DetailsText(booking, t)}\n\n{manageLink}";
+        var subject = confirmed ? t.F(t.ConfirmedSubject, booking.ServiceName, t.Date(booking.LocalStart)) : t.F(t.DeclinedSubject, booking.ServiceName);
+        return new EmailMessage(to, name, subject, html, text);
     }
 
     /// <summary>"See you tomorrow" (backlog E8-7). Includes how to cancel, so a no-show becomes a free slot.</summary>
-    public static EmailMessage AppointmentReminder(string to, string name, BookingSummary booking, string manageLink, SalonProfile salon)
+    public static EmailMessage AppointmentReminder(string to, string name, BookingSummary booking, string manageLink, SalonProfile salon, string? language = null)
     {
         ArgumentNullException.ThrowIfNull(booking);
         ArgumentNullException.ThrowIfNull(salon);
-        var html = Layout(salon, $"""
-            <p>Hi {E(name)},</p>
-            <p>A reminder of your appointment tomorrow:</p>
-            {Details(booking)}
-            <p>Can't make it? Please let us know so someone else can have the time.</p>
-            {Button(manageLink, "My appointments")}
+        var t = Text(language, salon);
+        var html = Layout(salon, t, $"""
+            <p>{E(t.F(t.Hi, name))}</p>
+            <p>{E(t.ReminderIntro)}</p>
+            {Details(booking, t)}
+            <p>{E(t.ReminderCancel)}</p>
+            {Button(manageLink, t.MyAppointments)}
             """);
-        var text = $"Hi {name},\n\nA reminder of your appointment tomorrow:\n\n{booking.Text}\n\nCan't make it? Please let us know: {manageLink}";
-        return new EmailMessage(to, name, $"Reminder: {booking.ServiceName}, {booking.When}", html, text);
+        var text = $"{t.F(t.Hi, name)}\n\n{t.ReminderIntro}\n\n{DetailsText(booking, t)}\n\n{t.ReminderCancel} {manageLink}";
+        return new EmailMessage(to, name, t.F(t.ReminderSubject, booking.ServiceName, t.Date(booking.LocalStart)), html, text);
     }
 
-    private static string Details(BookingSummary b) => $"""
+    private static EmailText Text(string? language, SalonProfile salon) => EmailText.For(language ?? salon.Language);
+
+    private static string Details(BookingSummary b, EmailText t) => $"""
         <table style="border-collapse:collapse;margin:12px 0">
-          <tr><td style="padding:4px 12px 4px 0;color:#666">Service</td><td><strong>{E(b.ServiceName)}</strong></td></tr>
-          <tr><td style="padding:4px 12px 4px 0;color:#666">When</td><td>{E(b.When)}</td></tr>
-          <tr><td style="padding:4px 12px 4px 0;color:#666">With</td><td>{E(b.StaffName)}</td></tr>
-          <tr><td style="padding:4px 12px 4px 0;color:#666">Price</td><td>{E(b.PriceText)}</td></tr>
+          <tr><td style="padding:{t.LabelPadding};color:#666">{E(t.Service)}</td><td><strong>{E(b.ServiceName)}</strong></td></tr>
+          <tr><td style="padding:{t.LabelPadding};color:#666">{E(t.When)}</td><td>{E(t.Date(b.LocalStart))}</td></tr>
+          <tr><td style="padding:{t.LabelPadding};color:#666">{E(t.With)}</td><td>{E(b.StaffName)}</td></tr>
+          <tr><td style="padding:{t.LabelPadding};color:#666">{E(t.Price)}</td><td><bdi dir="ltr">{E(EmailText.Money(b.Price, b.Currency))}</bdi></td></tr>
         </table>
         """;
 
-    private static string Layout(SalonProfile salon, string content) => $"""
+    private static string DetailsText(BookingSummary b, EmailText t) =>
+        $"{t.Service}: {b.ServiceName}\n{t.When}: {t.Date(b.LocalStart)}\n{t.With}: {b.StaffName}\n{t.Price}: {EmailText.Money(b.Price, b.Currency)}";
+
+    private static string Layout(SalonProfile salon, EmailText t, string content) => $"""
         <!doctype html>
-        <html><body style="margin:0;padding:24px;background:#fdf7f8;font-family:Arial,Helvetica,sans-serif;color:#222">
-          <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:12px;padding:24px;border:1px solid #f1d9df">
+        <html lang="{t.Culture.TwoLetterISOLanguageName}" dir="{(t.RightToLeft ? "rtl" : "ltr")}">
+        <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+        <body style="margin:0;padding:24px;background:#fdf7f8;font-family:Arial,Helvetica,sans-serif;color:#222">
+          <div dir="{(t.RightToLeft ? "rtl" : "ltr")}" style="max-width:560px;margin:0 auto;background:#fff;border-radius:12px;padding:24px;border:1px solid #f1d9df;text-align:{(t.RightToLeft ? "right" : "left")}">
             <h1 style="margin:0 0 16px;font-size:20px;color:#b0004a">{E(salon.Name)}</h1>
             {content}
           </div>
@@ -159,12 +174,5 @@ public static class EmailTemplates
     private static string E(string? value) => WebUtility.HtmlEncode(value ?? string.Empty);
 }
 
-/// <summary>What an appointment email shows, already formatted in salon-local time.</summary>
-public sealed record BookingSummary(string ServiceName, DateTimeOffset LocalStart, string StaffName, decimal Price, string Currency)
-{
-    public string When => LocalStart.ToString("dddd d MMMM yyyy, HH:mm", CultureInfo.InvariantCulture);
-
-    public string PriceText => $"{Price.ToString("N2", CultureInfo.InvariantCulture)} {Currency}";
-
-    public string Text => $"{ServiceName}\n{When}\nWith {StaffName}\n{PriceText}";
-}
+/// <summary>What an appointment email shows, already in salon-local time; the template formats it in the email's language.</summary>
+public sealed record BookingSummary(string ServiceName, DateTimeOffset LocalStart, string StaffName, decimal Price, string Currency);

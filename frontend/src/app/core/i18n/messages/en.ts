@@ -299,6 +299,8 @@ export const en = {
     couldNotLoad: 'Could not load services.',
   },
   customers: {
+    emailLanguage: 'Email language',
+    salonLanguage: 'Same as the salon',
     title: 'Customers',
     count: {
       one: '{count} customer',
@@ -345,6 +347,8 @@ export const en = {
     },
   },
   settings: {
+    emailLanguage: 'Email language',
+    emailLanguageHint: "For customers who haven't chosen their own, and for staff invitations.",
     lead: 'Salon details printed on receipts, VAT, online booking, and the import from the old app.',
     details: 'Salon details',
     salonName: 'Salon name',

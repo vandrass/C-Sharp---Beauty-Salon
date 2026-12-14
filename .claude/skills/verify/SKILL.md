@@ -35,6 +35,8 @@ const { chromium, devices } = require('playwright');
     await context.addInitScript((l) => localStorage.setItem('lang', l), lang);
     const page = await context.newPage();
     page.on('pageerror', e => console.log(name, 'pageerror', e.message));
+    // "Refused to …" = blocked by the Content-Security-Policy (ADR 0014).
+    page.on('console', m => /Refused to/.test(m.text()) && console.log(name, 'CSP', m.text()));
     // Sign in through the API so the script works in every language.
     await page.request.post('http://localhost:5065/api/auth/login',
       { data: { email: 'owner@salon.local', password: 'ChangeMe-Dev-123' } });
@@ -63,7 +65,9 @@ roles and `--salon-*` tokens (see `/styleguide`), never hex values, so dark mode
 End-to-end tests: `cd frontend && npm run e2e` (Playwright, desktop + phone) against a running app
 (`E2E_BASE_URL`, default `http://localhost:5065`). CI runs them against the Docker image. Run the suite twice
 locally: tests must pass on a database that already has data from earlier runs (only touch data the test created, and
-wait for navigation before filling a form).
+wait for navigation before filling a form). If `@playwright/test` is newer than the browser preinstalled in a cloud
+session, run the suite with a throw-away config that sets `launchOptions.executablePath: '/opt/pw-browsers/chromium'`
+for each project (don't commit it; CI installs its own browser).
 
 Also exercise the flow you changed (click, fill, save) and assert on the result, not just the screenshot.
 Use data that is free in the demo set (e.g. a date a week ahead) so the script doesn't depend on seeded bookings.

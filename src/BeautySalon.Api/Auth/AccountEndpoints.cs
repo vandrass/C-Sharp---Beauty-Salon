@@ -44,7 +44,7 @@ public static class AccountEndpoints
             var token = await users.GeneratePasswordResetTokenAsync(user);
             var salon = await db.SalonProfiles.AsNoTracking().FirstAsync(ct);
             outbox.Enqueue(EmailTemplates.PasswordReset(user.Email!, user.DisplayName,
-                AccountTokens.Link(urls.Value.PublicUrl, "reset-password", user.Email!, token), salon));
+                AccountTokens.Link(urls.Value.PublicUrl, "reset-password", user.Email!, token), salon, user.Language));
             await db.SaveChangesAsync(ct);
         }
 

@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { I18n } from '../i18n/i18n';
 import { CurrentUser, LoginRequest, Role } from './auth.models';
 
 /**
@@ -10,6 +11,7 @@ import { CurrentUser, LoginRequest, Role } from './auth.models';
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
+  private readonly i18n = inject(I18n);
   private readonly user = signal<CurrentUser | null>(null);
 
   readonly currentUser = this.user.asReadonly();
@@ -34,7 +36,7 @@ export class AuthService {
   /** Called once at startup: restores the session if the auth cookie is still valid. */
   async restoreSession(): Promise<void> {
     try {
-      this.user.set(await firstValueFrom(this.http.get<CurrentUser>('/api/auth/me')));
+      this.signedIn(await firstValueFrom(this.http.get<CurrentUser>('/api/auth/me')));
     } catch {
       this.user.set(null);
     }
@@ -42,7 +44,7 @@ export class AuthService {
 
   async login(request: LoginRequest): Promise<CurrentUser> {
     const user = await firstValueFrom(this.http.post<CurrentUser>('/api/auth/login', request));
-    this.user.set(user);
+    this.signedIn(user);
     return user;
   }
 
@@ -51,7 +53,7 @@ export class AuthService {
     const user = await firstValueFrom(
       this.http.post<CurrentUser>('/api/portal/confirm-email', { email, token }),
     );
-    this.user.set(user);
+    this.signedIn(user);
     return user;
   }
 
@@ -60,7 +62,7 @@ export class AuthService {
     const user = await firstValueFrom(
       this.http.post<CurrentUser>('/api/auth/accept-invite', { email, token, password }),
     );
-    this.user.set(user);
+    this.signedIn(user);
     return user;
   }
 
@@ -75,6 +77,19 @@ export class AuthService {
   /** Used by the 401 interceptor when the session expires. */
   clearSession(): void {
     this.user.set(null);
+  }
+
+  /**
+   * Remembers the session and, when the app is in another language than the account's, saves the app's language
+   * on the account, so emails follow the language the user last picked (switching languages reloads the page).
+   */
+  private signedIn(user: CurrentUser): void {
+    this.user.set(user);
+    if (user.language !== this.i18n.lang) {
+      this.http.put<void>('/api/auth/language', { language: this.i18n.lang }).subscribe({
+        error: () => undefined, // best effort: the app works the same, emails just stay in the old language
+      });
+    }
   }
 
   hasAnyRole(...roles: Role[]): boolean {

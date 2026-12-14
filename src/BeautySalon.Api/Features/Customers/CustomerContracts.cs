@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using BeautySalon.Domain.Common;
 using BeautySalon.Domain.Customers;
 
 namespace BeautySalon.Api.Features.Customers;
@@ -16,11 +17,12 @@ public sealed record CustomerResponse(
     bool IsArchived,
     uint Version,
     DateTimeOffset CreatedAt,
-    bool IsAnonymized = false)
+    bool IsAnonymized = false,
+    string? PreferredLanguage = null)
 {
     public static CustomerResponse From(Customer c) => new(
         c.Id, c.FirstName, c.LastName, c.FullName, c.Phone, c.Email, c.BirthDate, c.Notes,
-        c.MarketingConsent, c.IsArchived, c.Version, c.CreatedAt, c.IsAnonymized);
+        c.MarketingConsent, c.IsArchived, c.Version, c.CreatedAt, c.IsAnonymized, c.PreferredLanguage);
 }
 
 public sealed record SaveCustomerRequest(
@@ -31,7 +33,8 @@ public sealed record SaveCustomerRequest(
     DateOnly? BirthDate,
     [property: StringLength(Customer.NotesMaxLength)] string? Notes,
     bool MarketingConsent = false,
-    uint? Version = null)
+    uint? Version = null,
+    [property: StringLength(Languages.MaxLength)] string? PreferredLanguage = null)
 {
     public CustomerDetails ToDetails() => new(FirstName, LastName, Phone, Email, BirthDate, Notes, MarketingConsent);
 }

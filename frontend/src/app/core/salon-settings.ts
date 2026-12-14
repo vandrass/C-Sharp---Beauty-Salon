@@ -14,6 +14,8 @@ export interface SalonProfile {
   receiptFooter: string | null;
   timeZone: string;
   version: number;
+  /** Language of emails to people without their own choice (ADR 0013). */
+  language: string;
 }
 
 /** Salon-wide settings (currency, name) shared by every page. Loaded after sign-in. */

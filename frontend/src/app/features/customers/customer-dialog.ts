@@ -1,4 +1,5 @@
 import { TranslatePipe } from '../../core/i18n/i18n';
+import { LANGUAGES } from '../../core/i18n/languages';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -6,6 +7,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { firstValueFrom } from 'rxjs';
 import { errorMessage } from '../../core/http/problem';
 import { CUSTOMER_RULES, Customer, SaveCustomerRequest } from './customer.models';
@@ -36,6 +38,7 @@ const PHONE_PATTERN = /^\+?[\d\s\-().]{7,25}$/;
     MatInputModule,
     MatButtonModule,
     MatCheckboxModule,
+    MatSelectModule,
   ],
   templateUrl: './customer-dialog.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,6 +49,7 @@ export class CustomerDialog {
   private readonly data = inject<CustomerDialogData>(MAT_DIALOG_DATA);
 
   readonly rules = CUSTOMER_RULES;
+  readonly languages = LANGUAGES;
   readonly isEdit = this.data.customer !== undefined && !this.data.prefillOnly;
   readonly today = new Date().toISOString().slice(0, 10);
   readonly saving = signal(false);
@@ -66,6 +70,7 @@ export class CustomerDialog {
       birthDate: [this.data.customer?.birthDate ?? ''],
       notes: [this.data.customer?.notes ?? '', Validators.maxLength(CUSTOMER_RULES.notesMaxLength)],
       marketingConsent: [this.data.customer?.marketingConsent ?? false],
+      preferredLanguage: [this.data.customer?.preferredLanguage ?? ''],
     },
     { validators: phoneOrEmail },
   );
@@ -84,6 +89,7 @@ export class CustomerDialog {
       birthDate: v.birthDate || null,
       notes: v.notes?.trim() || null,
       marketingConsent: !!v.marketingConsent,
+      preferredLanguage: v.preferredLanguage || null,
     };
 
     this.saving.set(true);

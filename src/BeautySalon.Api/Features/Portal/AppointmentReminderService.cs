@@ -69,7 +69,7 @@ public sealed partial class AppointmentReminderService(
             join c in db.Customers on a.CustomerId equals c.Id
             where c.Email != null && c.AnonymizedAt == null
             join s in db.StaffMembers on a.StaffMemberId equals s.Id
-            select new { Appointment = a, c.Email, Name = c.FirstName + " " + c.LastName, StaffName = s.FirstName })
+            select new { Appointment = a, c.Email, Name = c.FirstName + " " + c.LastName, StaffName = s.FirstName, c.PreferredLanguage })
             .ToListAsync(ct);
 
         var due = candidates.Where(x => AppointmentReminders.IsDue(x.Appointment, now)).ToList();
@@ -84,7 +84,7 @@ public sealed partial class AppointmentReminderService(
         {
             x.Appointment.MarkReminderSent(stamp);
             outbox.Enqueue(EmailTemplates.AppointmentReminder(
-                x.Email!, x.Name, PortalBookingEndpoints.Summary(x.Appointment, x.StaffName, salon.Currency, zone), link, salon));
+                x.Email!, x.Name, PortalBookingEndpoints.Summary(x.Appointment, x.StaffName, salon.Currency, zone), link, salon, x.PreferredLanguage));
         }
 
         await db.SaveChangesAsync(ct);

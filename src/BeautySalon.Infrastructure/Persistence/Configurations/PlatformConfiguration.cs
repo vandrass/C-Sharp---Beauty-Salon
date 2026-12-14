@@ -1,3 +1,4 @@
+using BeautySalon.Domain.Common;
 using BeautySalon.Domain.Customers;
 using BeautySalon.Domain.Settings;
 using BeautySalon.Domain.Staff;
@@ -35,6 +36,7 @@ internal sealed class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
     public void Configure(EntityTypeBuilder<AppUser> builder)
     {
         builder.Property(u => u.DisplayName).HasMaxLength(101);
+        builder.Property(u => u.Language).HasMaxLength(Languages.MaxLength);
         builder.HasOne<StaffMember>().WithMany().HasForeignKey(u => u.StaffMemberId).OnDelete(DeleteBehavior.SetNull);
         builder.HasIndex(u => u.StaffMemberId).IsUnique().HasFilter("staff_member_id IS NOT NULL");
         builder.HasOne<Customer>().WithMany().HasForeignKey(u => u.CustomerId).OnDelete(DeleteBehavior.SetNull);

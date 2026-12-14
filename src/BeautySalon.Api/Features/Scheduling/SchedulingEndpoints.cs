@@ -262,7 +262,7 @@ public static class SchedulingEndpoints
             var salon = await db.SalonProfiles.AsNoTracking().FirstAsync(ct);
             outbox.Enqueue(EmailTemplates.BookingDecision(
                 email, customer.FullName, PortalBookingEndpoints.Summary(appointment, staff, salon.Currency, zone), confirmed, reason,
-                PortalBookingEndpoints.MyAppointmentsLink(urls), salon));
+                PortalBookingEndpoints.MyAppointmentsLink(urls), salon, customer.PreferredLanguage));
         }
 
         await db.SaveChangesAsync(ct);
